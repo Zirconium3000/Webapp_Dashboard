@@ -1671,6 +1671,30 @@
   </div>
 </div>
 
+<section class="glass-card chart-card portfolio-intraday-card">
+  <div class="chart-header">
+    <div>
+      <div class="card-label"><span class="indicator"></span>ECHTZEIT · L&amp;S DEPOT</div>
+      <div class="chart-title">Intraday Kurs kum.</div>
+    </div>
+    <div class="chart-unit">€</div>
+  </div>
+  <div class="trend-graph-summary">
+    <div><span>Gesamtveränderung (L&amp;S)</span><strong id="portfolioIntradayTotal">–</strong></div>
+    <div><span>vs. Vortag</span><strong id="portfolioIntradayPercent">–</strong></div>
+  </div>
+  <div class="trend-selected-title">
+    <span id="portfolioIntradaySubtitle">Kumuliertes Depot</span>
+    <strong id="portfolioIntradayTime">–</strong>
+  </div>
+  <div id="portfolioIntradayChart" class="intraday-selected-chart"><div class="chart-loading">Lade L&amp;S Depot-Daten...</div></div>
+  <div class="intraday-axis-row">
+    <span id="portfolioIntradayAxisStart">–</span>
+    <span id="portfolioIntradayAxisRange">–</span>
+    <span id="portfolioIntradayAxisEnd">–</span>
+  </div>
+</section>
+
 <section class="glass-card chart-card intraday-graph-card">
   <div class="chart-header">
     <div>
@@ -1991,7 +2015,18 @@
           </div>
         </section>
 
-        <!-- Sektion 3: Info & System -->
+        <!-- Sektion 3: Depot-Stückzahlen (O2:O15) -->
+        <section class="glass-card menu-card">
+          <div class="card-label">
+            <span class="indicator"></span>
+            DEPOT · STÜCKZAHLEN
+          </div>
+          <div id="menuHoldingsList" class="menu-holdings-list">
+            <div class="menu-info-row"><span>Daten werden geladen...</span></div>
+          </div>
+        </section>
+
+        <!-- Sektion 4: Info & System -->
         <section class="glass-card menu-card menu-info-card">
           <div class="card-label">
             <span class="indicator"></span>
@@ -1999,7 +2034,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.21</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.22</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2103,7 +2138,9 @@ function loadDashboard(isManual) {
       renderCompactPeriod(data.weeklyData, "weeklyOnlyList", "week");
       renderTrendGraph(data.trendData);
       renderPreviousWeekTiles(data.trendData);
+      renderMenuHoldings(data.holdingsData || data.chartData);
       renderIntradayStockPicker(data.ytdData, data.lsIds || {});
+      renderPortfolioIntradayGraph();
     })
     .catch(function(error) {
       if (error.message === "AUTH_REQUIRED") {
@@ -2797,6 +2834,42 @@ function renderSelectedTrendTicker() {
 let intradayLsIds = {};
 let selectedIntradayStockName = "";
 let intradayRequestId = 0;
+let holdingsQuantities = {};
+let intradayLsSeriesCache = {};
+
+function formatQuantity(qty) {
+  const num = Number(qty) || 0;
+  return new Intl.NumberFormat("de-AT", { maximumFractionDigits: 4 }).format(num);
+}
+
+function renderMenuHoldings(holdingsData) {
+  const container = document.getElementById("menuHoldingsList");
+  holdingsQuantities = {};
+  if (!Array.isArray(holdingsData)) {
+    if (container) container.innerHTML = '<div class="menu-info-row"><span>Keine Daten</span></div>';
+    return;
+  }
+
+  const rows = [];
+  holdingsData.forEach(function(item) {
+    const name = String((item && item.name) || "").trim();
+    if (!name) return;
+    const qty = Number(item.quantity) || 0;
+    holdingsQuantities[name] = qty;
+    rows.push(
+      '<div class="menu-info-row">' +
+        '<span>' + escapeHtml(name) + '</span>' +
+        '<strong class="font-tabular">' + formatQuantity(qty) + ' Stk.</strong>' +
+      '</div>'
+    );
+  });
+
+  if (container) {
+    container.innerHTML = rows.length
+      ? rows.join("")
+      : '<div class="menu-info-row"><span>Keine Titel gefunden</span></div>';
+  }
+}
 
 function formatClockTime(tsMs) {
   if (!tsMs) return "–";
@@ -2865,6 +2938,10 @@ function fetchIntradayDotColor(stockName) {
 
 function updateIntradayDotColor(stockName, data) {
   updateCompactIntradayLsPrice(stockName, data);
+  if (data && data.ok && Array.isArray(data.points) && data.points.length) {
+    intradayLsSeriesCache[stockName] = data;
+    renderPortfolioIntradayGraph();
+  }
 
   const button = document.querySelector("#intradayStockPicker [data-intraday-name=\"" + stockName.replace(/"/g, '\\"') + "\"]");
   if (!button) return;
@@ -2925,6 +3002,237 @@ function loadIntradaySeries(stockName, isBackgroundRefresh) {
     });
 }
 
+function renderInteractiveAreaChart(opts) {
+  const chartEl = opts.chartEl;
+  const points = opts.points;
+  const prev = opts.previousValue;
+  const diff = opts.diffValue;
+
+  const prices = points.map(function(p) { return p.price; });
+  let minVal = Math.min.apply(null, prices);
+  let maxVal = Math.max.apply(null, prices);
+  if (prev !== null && prev !== undefined && !isNaN(prev)) {
+    minVal = Math.min(minVal, prev);
+    maxVal = Math.max(maxVal, prev);
+  }
+  const padVal = (maxVal - minVal) * 0.08 || (Math.abs(maxVal) * 0.01) || 1;
+  const yMin = minVal - padVal;
+  const yMax = maxVal + padVal;
+  const ySpan = yMax - yMin || 1;
+
+  const w = 320;
+  const h = 180;
+  const padX = 8;
+  const padTop = 14;
+  const padBottom = 14;
+  const plotW = w - padX * 2;
+  const plotH = h - padTop - padBottom;
+  const first = points[0];
+  const last = points[points.length - 1];
+  const tMin = first.ts;
+  const tMax = last.ts;
+  const tSpan = (tMax - tMin) || 1;
+
+  const coords = points.map(function(p, idx) {
+    const x = points.length === 1 ? padX + plotW / 2 : padX + ((p.ts - tMin) / tSpan) * plotW;
+    const y = padTop + (1 - (p.price - yMin) / ySpan) * plotH;
+    return { x: x, y: y, ts: p.ts, price: p.price, idx: idx };
+  });
+
+  const strokeColor = diff > 0 ? "#53faa2" : diff < 0 ? "#ff5169" : "#3a8eff";
+  const lineD = coords.map(function(c, i) {
+    return (i === 0 ? "M" : "L") + c.x.toFixed(2) + " " + c.y.toFixed(2);
+  }).join(" ");
+  const areaD = lineD + " L" + coords[coords.length - 1].x.toFixed(2) + " " + (h - padBottom) + " L" + coords[0].x.toFixed(2) + " " + (h - padBottom) + " Z";
+
+  let prevLineSvg = "";
+  if (prev !== null && prev !== undefined && !isNaN(prev)) {
+    const prevY = padTop + (1 - (prev - yMin) / ySpan) * plotH;
+    prevLineSvg = '<line x1="' + padX + '" y1="' + prevY.toFixed(2) + '" x2="' + (w - padX) + '" y2="' + prevY.toFixed(2) + '" stroke="rgba(255,255,255,0.34)" stroke-dasharray="4 4" />';
+  }
+
+  const lastCoord = coords[coords.length - 1];
+  const gradId = opts.gradId || "intradayAreaGrad";
+  chartEl.innerHTML =
+    '<div class="intraday-tooltip"></div>' +
+    '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + escapeHtml(opts.ariaLabel || "Intraday-Verlauf") + '">' +
+      '<defs>' +
+        '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="' + strokeColor + '" stop-opacity="0.32" />' +
+          '<stop offset="100%" stop-color="' + strokeColor + '" stop-opacity="0.01" />' +
+        '</linearGradient>' +
+      '</defs>' +
+      prevLineSvg +
+      '<path d="' + areaD + '" fill="url(#' + gradId + ')" />' +
+      '<path d="' + lineD + '" fill="none" stroke="' + strokeColor + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />' +
+      '<line class="js-hover-line" x1="0" y1="' + padTop + '" x2="0" y2="' + (h - padBottom) + '" stroke="rgba(255,255,255,0.35)" stroke-width="1" stroke-dasharray="2 2" style="display:none;" />' +
+      '<circle class="js-hover-dot" cx="' + lastCoord.x.toFixed(2) + '" cy="' + lastCoord.y.toFixed(2) + '" r="3.5" fill="' + strokeColor + '" stroke="#ffffff" stroke-width="1.5" />' +
+    '</svg>';
+
+  const svg = chartEl.querySelector("svg");
+  const tooltip = chartEl.querySelector(".intraday-tooltip");
+  const hoverLine = chartEl.querySelector(".js-hover-line");
+  const hoverDot = chartEl.querySelector(".js-hover-dot");
+
+  function showPointAtClientX(clientX) {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    const relX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * w;
+    let nearest = coords[0];
+    let bestDist = Math.abs(relX - nearest.x);
+    for (let i = 1; i < coords.length; i++) {
+      const d = Math.abs(relX - coords[i].x);
+      if (d < bestDist) {
+        bestDist = d;
+        nearest = coords[i];
+      }
+    }
+    hoverLine.setAttribute("x1", nearest.x.toFixed(2));
+    hoverLine.setAttribute("x2", nearest.x.toFixed(2));
+    hoverLine.style.display = "block";
+    hoverDot.setAttribute("cx", nearest.x.toFixed(2));
+    hoverDot.setAttribute("cy", nearest.y.toFixed(2));
+    tooltip.innerText = formatClockTime(nearest.ts) + " · " + opts.formatTooltipValue(nearest.price);
+    tooltip.classList.add("is-visible");
+  }
+
+  function resetHover() {
+    hoverLine.style.display = "none";
+    hoverDot.setAttribute("cx", lastCoord.x.toFixed(2));
+    hoverDot.setAttribute("cy", lastCoord.y.toFixed(2));
+    tooltip.classList.remove("is-visible");
+  }
+
+  svg.addEventListener("pointermove", function(e) { showPointAtClientX(e.clientX); });
+  svg.addEventListener("pointerdown", function(e) { showPointAtClientX(e.clientX); });
+  svg.addEventListener("pointerleave", resetHover);
+  svg.addEventListener("pointercancel", resetHover);
+}
+
+function renderPortfolioIntradayGraph() {
+  const chartEl = document.getElementById("portfolioIntradayChart");
+  const totalEl = document.getElementById("portfolioIntradayTotal");
+  const pctEl = document.getElementById("portfolioIntradayPercent");
+  const subEl = document.getElementById("portfolioIntradaySubtitle");
+  const timeEl = document.getElementById("portfolioIntradayTime");
+  const axisStartEl = document.getElementById("portfolioIntradayAxisStart");
+  const axisRangeEl = document.getElementById("portfolioIntradayAxisRange");
+  const axisEndEl = document.getElementById("portfolioIntradayAxisEnd");
+  if (!chartEl) return;
+
+  const activeSeries = [];
+  let totalConfiguredWithQty = 0;
+
+  Object.keys(holdingsQuantities).forEach(function(name) {
+    const qty = Number(holdingsQuantities[name]) || 0;
+    if (qty <= 0) return;
+    if (intradayLsIds[name]) totalConfiguredWithQty++;
+
+    const d = intradayLsSeriesCache[name];
+    if (!d || !d.ok || !Array.isArray(d.points) || !d.points.length) return;
+
+    const cleanPts = d.points.map(function(pt) {
+      return { ts: Number(pt[0]), price: Number(pt[1]) };
+    }).filter(function(pt) {
+      return !isNaN(pt.ts) && !isNaN(pt.price);
+    });
+    if (!cleanPts.length) return;
+
+    const prev = (d.previousDay !== null && d.previousDay !== undefined && !isNaN(Number(d.previousDay)) && Number(d.previousDay) > 0)
+      ? Number(d.previousDay)
+      : cleanPts[0].price;
+
+    activeSeries.push({
+      name: name,
+      qty: qty,
+      prev: prev,
+      points: cleanPts,
+      cursor: 0
+    });
+  });
+
+  if (!activeSeries.length) {
+    totalEl.innerText = "–";
+    pctEl.innerText = "–";
+    setValueColor(totalEl, 0);
+    setValueColor(pctEl, 0);
+    subEl.innerText = "Kumuliertes Depot";
+    timeEl.innerText = "Warte auf Daten";
+    axisStartEl.innerText = "–";
+    axisRangeEl.innerText = "–";
+    axisEndEl.innerText = "–";
+    return;
+  }
+
+  // Alle Zeitstempel sammeln, sortieren und deduplizieren
+  const tsSet = Object.create(null);
+  const allTs = [];
+  activeSeries.forEach(function(s) {
+    s.points.forEach(function(pt) {
+      if (!tsSet[pt.ts]) {
+        tsSet[pt.ts] = true;
+        allTs.push(pt.ts);
+      }
+    });
+  });
+  allTs.sort(function(a, b) { return a - b; });
+
+  // Auf max. 140 Punkte ausdünnen (letzten Punkt immer behalten)
+  let timeline = allTs;
+  const maxTimeline = 140;
+  if (allTs.length > maxTimeline) {
+    timeline = [];
+    const step = (allTs.length - 1) / (maxTimeline - 1);
+    for (let i = 0; i < maxTimeline; i++) {
+      timeline.push(allTs[Math.round(i * step)]);
+    }
+  }
+
+  // Kumulierte Intraday-Veränderung (€) an jedem Zeitpunkt berechnen
+  const aggPoints = timeline.map(function(ts) {
+    let totalDelta = 0;
+    for (let i = 0; i < activeSeries.length; i++) {
+      const s = activeSeries[i];
+      while (s.cursor + 1 < s.points.length && s.points[s.cursor + 1].ts <= ts) {
+        s.cursor++;
+      }
+      const curPrice = s.points[0].ts <= ts ? s.points[s.cursor].price : s.prev;
+      totalDelta += (curPrice - s.prev) * s.qty;
+    }
+    return { ts: ts, price: totalDelta };
+  });
+
+  let prevPortfolioValue = 0;
+  activeSeries.forEach(function(s) { prevPortfolioValue += s.prev * s.qty; });
+
+  const first = aggPoints[0];
+  const last = aggPoints[aggPoints.length - 1];
+  const totalDelta = last.price;
+  const pctChange = prevPortfolioValue > 0 ? (totalDelta / prevPortfolioValue) : 0;
+
+  totalEl.innerText = formatSignedEuro(totalDelta);
+  setValueColor(totalEl, totalDelta);
+  pctEl.innerText = formatSignedPercent(pctChange);
+  setValueColor(pctEl, totalDelta);
+  subEl.innerText = "Kumuliert (" + activeSeries.length + (totalConfiguredWithQty > activeSeries.length ? "/" + totalConfiguredWithQty : "") + " Titel)";
+  timeEl.innerText = "Stand " + formatClockTime(last.ts) + " · " + aggPoints.length + " Pkt";
+
+  const vals = aggPoints.map(function(p) { return p.price; });
+  axisStartEl.innerText = formatClockTime(first.ts);
+  axisRangeEl.innerText = "Spanne " + formatSignedEuro(Math.min.apply(null, vals)) + " – " + formatSignedEuro(Math.max.apply(null, vals));
+  axisEndEl.innerText = formatClockTime(last.ts);
+
+  renderInteractiveAreaChart({
+    chartEl: chartEl,
+    points: aggPoints,
+    previousValue: 0,
+    diffValue: totalDelta,
+    gradId: "portfolioIntradayAreaGrad",
+    ariaLabel: "Kumulierte Intraday-Gesamtveränderung über alle Aktien",
+    formatTooltipValue: function(val) { return formatSignedEuro(val); }
+  });
+}
+
 function renderIntradaySeriesChart(data) {
   const chartEl = document.getElementById("intradaySelectedChart");
   const priceEl = document.getElementById("intradayGraphPrice");
@@ -2971,105 +3279,19 @@ function renderIntradaySeriesChart(data) {
   timeEl.innerText = "Stand " + formatClockTime(last.ts) + " · " + points.length + " Pkt";
 
   const prices = points.map(function(p) { return p.price; });
-  let minVal = Math.min.apply(null, prices);
-  let maxVal = Math.max.apply(null, prices);
-  if (prev !== null && !isNaN(prev)) {
-    minVal = Math.min(minVal, prev);
-    maxVal = Math.max(maxVal, prev);
-  }
-  const padVal = (maxVal - minVal) * 0.08 || (maxVal * 0.01) || 1;
-  const yMin = minVal - padVal;
-  const yMax = maxVal + padVal;
-  const ySpan = yMax - yMin || 1;
-
-  const w = 320;
-  const h = 180;
-  const padX = 8;
-  const padTop = 14;
-  const padBottom = 14;
-  const plotW = w - padX * 2;
-  const plotH = h - padTop - padBottom;
-  const tMin = first.ts;
-  const tMax = last.ts;
-  const tSpan = (tMax - tMin) || 1;
-
-  const coords = points.map(function(p, idx) {
-    const x = points.length === 1 ? padX + plotW / 2 : padX + ((p.ts - tMin) / tSpan) * plotW;
-    const y = padTop + (1 - (p.price - yMin) / ySpan) * plotH;
-    return { x: x, y: y, ts: p.ts, price: p.price, idx: idx };
-  });
-
-  const strokeColor = diff > 0 ? "#53faa2" : diff < 0 ? "#ff5169" : "#3a8eff";
-  const lineD = coords.map(function(c, i) {
-    return (i === 0 ? "M" : "L") + c.x.toFixed(2) + " " + c.y.toFixed(2);
-  }).join(" ");
-  const areaD = lineD + " L" + coords[coords.length - 1].x.toFixed(2) + " " + (h - padBottom) + " L" + coords[0].x.toFixed(2) + " " + (h - padBottom) + " Z";
-
-  let prevLineSvg = "";
-  if (prev !== null && !isNaN(prev)) {
-    const prevY = padTop + (1 - (prev - yMin) / ySpan) * plotH;
-    prevLineSvg = '<line x1="' + padX + '" y1="' + prevY.toFixed(2) + '" x2="' + (w - padX) + '" y2="' + prevY.toFixed(2) + '" stroke="rgba(255,255,255,0.34)" stroke-dasharray="4 4" />';
-  }
-
-  const lastCoord = coords[coords.length - 1];
-  chartEl.innerHTML =
-    '<div id="intradayTooltip" class="intraday-tooltip"></div>' +
-    '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Intraday-Kursverlauf für ' + escapeHtml(data.name || "Titel") + '">' +
-      '<defs>' +
-        '<linearGradient id="intradayAreaGrad" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="' + strokeColor + '" stop-opacity="0.32" />' +
-          '<stop offset="100%" stop-color="' + strokeColor + '" stop-opacity="0.01" />' +
-        '</linearGradient>' +
-      '</defs>' +
-      prevLineSvg +
-      '<path d="' + areaD + '" fill="url(#intradayAreaGrad)" />' +
-      '<path d="' + lineD + '" fill="none" stroke="' + strokeColor + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />' +
-      '<line id="intradayHoverLine" x1="0" y1="' + padTop + '" x2="0" y2="' + (h - padBottom) + '" stroke="rgba(255,255,255,0.35)" stroke-width="1" stroke-dasharray="2 2" style="display:none;" />' +
-      '<circle id="intradayHoverDot" cx="' + lastCoord.x.toFixed(2) + '" cy="' + lastCoord.y.toFixed(2) + '" r="3.5" fill="' + strokeColor + '" stroke="#ffffff" stroke-width="1.5" />' +
-    '</svg>';
-
   axisStartEl.innerText = formatClockTime(first.ts);
   axisRangeEl.innerText = "Spanne " + formatNumber(Math.min.apply(null, prices)) + " – " + formatNumber(Math.max.apply(null, prices)) + " €";
   axisEndEl.innerText = formatClockTime(last.ts);
 
-  const svg = chartEl.querySelector("svg");
-  const tooltip = document.getElementById("intradayTooltip");
-  const hoverLine = document.getElementById("intradayHoverLine");
-  const hoverDot = document.getElementById("intradayHoverDot");
-
-  function showPointAtClientX(clientX) {
-    const rect = svg.getBoundingClientRect();
-    if (!rect.width) return;
-    const relX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * w;
-    let nearest = coords[0];
-    let bestDist = Math.abs(relX - nearest.x);
-    for (let i = 1; i < coords.length; i++) {
-      const d = Math.abs(relX - coords[i].x);
-      if (d < bestDist) {
-        bestDist = d;
-        nearest = coords[i];
-      }
-    }
-    hoverLine.setAttribute("x1", nearest.x.toFixed(2));
-    hoverLine.setAttribute("x2", nearest.x.toFixed(2));
-    hoverLine.style.display = "block";
-    hoverDot.setAttribute("cx", nearest.x.toFixed(2));
-    hoverDot.setAttribute("cy", nearest.y.toFixed(2));
-    tooltip.innerText = formatClockTime(nearest.ts) + " · " + formatNumber(nearest.price) + " €";
-    tooltip.classList.add("is-visible");
-  }
-
-  function resetHover() {
-    hoverLine.style.display = "none";
-    hoverDot.setAttribute("cx", lastCoord.x.toFixed(2));
-    hoverDot.setAttribute("cy", lastCoord.y.toFixed(2));
-    tooltip.classList.remove("is-visible");
-  }
-
-  svg.addEventListener("pointermove", function(e) { showPointAtClientX(e.clientX); });
-  svg.addEventListener("pointerdown", function(e) { showPointAtClientX(e.clientX); });
-  svg.addEventListener("pointerleave", resetHover);
-  svg.addEventListener("pointercancel", resetHover);
+  renderInteractiveAreaChart({
+    chartEl: chartEl,
+    points: points,
+    previousValue: prev,
+    diffValue: diff,
+    gradId: "intradayAreaGrad",
+    ariaLabel: "Intraday-Kursverlauf für " + (data.name || "Titel"),
+    formatTooltipValue: function(val) { return formatNumber(val) + " €"; }
+  });
 }
 
 function renderStandalonePeriodChart(containerId, data, period) {

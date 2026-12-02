@@ -436,6 +436,24 @@
         rgba(255,255,255,0.60);
 
       font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .chart-unit:hover {
+      background: rgba(255,255,255,0.16);
+      border-color: rgba(255,255,255,0.28);
+      color: #ffffff;
+    }
+
+    .chart-unit:active {
+      transform: scale(0.92);
+    }
+
+    .chart-unit.is-refreshing {
+      animation: spinSync 0.7s ease;
+      border-color: rgba(83,250,162,0.55);
+      color: #53faa2;
     }
 
 
@@ -879,11 +897,19 @@
     .compact-intraday-row { padding: 5px 3px; border-bottom: 1px solid rgba(255,255,255,0.09); }
     .compact-intraday-row:first-child { padding-top: 0; }
     .compact-intraday-row:last-child { padding-bottom: 0; border-bottom: 0; }
-    .compact-intraday-main { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-    .compact-intraday-name { min-width: 0; overflow: hidden; color: rgba(255,255,255,0.72); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-    .compact-intraday-value { flex: 0 0 auto; text-align: right; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
-    .compact-intraday-prices { margin-top: 0; color: rgba(255,255,255,0.43); text-align: right; font-size: 10px; font-variant-numeric: tabular-nums; }
-    .compact-intraday-prices span { padding: 0 3px; }
+    .compact-intraday-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; row-gap: 1px; align-items: center; }
+    .compact-intraday-top.has-spark { grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); }
+    .compact-intraday-name { grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; color: rgba(255,255,255,0.72); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .compact-intraday-value { grid-column: 2; grid-row: 1; min-width: 0; text-align: right; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .compact-intraday-top.has-spark .compact-intraday-value { grid-column: 3; }
+    .compact-intraday-spark { grid-column: 2; grid-row: 1 / 3; align-self: stretch; justify-self: end; width: 64px; margin-left: -16px; margin-bottom: -3px; display: flex; align-items: stretch; overflow: hidden; cursor: pointer; border-radius: 4px; transition: transform 0.15s ease, opacity 0.15s ease; }
+    .compact-intraday-spark:active { transform: scale(0.94); opacity: 0.82; }
+    .compact-intraday-spark svg { display: block; width: 100%; height: 100%; }
+    .intraday-graph-card { scroll-margin-top: 14px; }
+    .compact-intraday-ls { grid-column: 1; grid-row: 2; min-width: 0; font-size: 10px; white-space: nowrap; }
+    .compact-intraday-gs { grid-column: 1 / -1; grid-row: 2; min-width: 0; text-align: right; color: rgba(255,255,255,0.43); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .compact-intraday-top.has-spark .compact-intraday-gs { grid-column: 3; font-size: 9px; }
+    .compact-intraday-gs span { padding: 0 2px; }
     .compact-bar-area { position: relative; height: 4px; margin-top: 4px; overflow: hidden; border-radius: 3px; background: rgba(255,255,255,0.06); }
     .compact-bar-zero { position: absolute; z-index: 2; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(255,255,255,0.3); }
     .compact-bar-area .compact-bar-positive, .compact-bar-area .compact-bar-negative { position: absolute; top: 0; height: 4px; border-radius: 3px; }
@@ -1480,6 +1506,35 @@
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       background: rgba(0, 0, 0, 0.15);
     }
+
+/* L&S Kurs links in der Intraday-Delta-Kachel */
+.compact-intraday-prices {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.compact-intraday-ls {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: rgba(255, 255, 255, 0.72);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.compact-intraday-ls .intraday-ls-tag {
+  font-size: 9px;
+  padding: 0px 5px;
+  line-height: 1.2;
+}
+
+.compact-intraday-gs {
+  text-align: right;
+  margin-left: auto;
+}
+
 </style>
 
 </head>
@@ -1508,6 +1563,7 @@
         <h1 class="header-title">
           LIVE DASHBOARD
         </h1>
+        
         <button id="openMenuBtn" class="menu-trigger-btn" aria-label="Menü & Einstellungen öffnen" title="Menü & Einstellungen">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="4" y1="7" x2="20" y2="7"></line>
@@ -1619,7 +1675,7 @@
   <div class="chart-header">
     <div>
       <div class="card-label"><span class="indicator"></span>ECHTZEIT · L&S</div>
-      <div class="chart-title">Intraday-Kurs</div>
+      <div class="chart-title">Intraday Kurs</div>
     </div>
     <div class="chart-unit">€</div>
   </div>
@@ -1943,7 +1999,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.18</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.21</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2425,6 +2481,73 @@ function renderPerformanceBreakdown(containerId, data) {
   });
   chart.innerHTML = html;
 }
+let intradayLsPrices = {};
+let intradayLsSparklines = {};
+
+function buildCompactSparklineSvg(points, previousDay) {
+  if (!Array.isArray(points) || !points.length) return '';
+  const clean = [];
+  for (let i = 0; i < points.length; i++) {
+    const p = Number(points[i] && points[i][1]);
+    if (!isNaN(p)) clean.push(p);
+  }
+  if (!clean.length) return '';
+
+  // Auf max. 28 Punkte ausdünnen (letzten Punkt immer behalten)
+  const sampled = [];
+  const maxPts = 28;
+  if (clean.length <= maxPts) {
+    for (let i = 0; i < clean.length; i++) sampled.push(clean[i]);
+  } else {
+    const step = (clean.length - 1) / (maxPts - 1);
+    for (let i = 0; i < maxPts; i++) {
+      sampled.push(clean[Math.round(i * step)]);
+    }
+  }
+
+  const prev = (previousDay !== null && previousDay !== undefined && !isNaN(Number(previousDay))) ? Number(previousDay) : null;
+  const refPrice = (prev !== null && prev > 0) ? prev : sampled[0];
+  const lastPrice = sampled[sampled.length - 1];
+  const diff = lastPrice - refPrice;
+  const strokeColor = diff > 0 ? '#53faa2' : diff < 0 ? '#ff5169' : '#3a8eff';
+  const fillColor = diff > 0 ? 'rgba(83,250,162,0.16)' : diff < 0 ? 'rgba(255,81,105,0.16)' : 'rgba(58,142,255,0.16)';
+
+  let minVal = Math.min.apply(null, sampled);
+  let maxVal = Math.max.apply(null, sampled);
+  if (prev !== null) {
+    minVal = Math.min(minVal, prev);
+    maxVal = Math.max(maxVal, prev);
+  }
+  const span = (maxVal - minVal) || (maxVal * 0.01) || 1;
+  const w = 64;
+  const h = 28;
+  const padY = 2;
+  const plotH = h - padY * 2;
+
+  const coords = sampled.map(function(val, idx) {
+    const x = sampled.length === 1 ? w / 2 : (idx / (sampled.length - 1)) * w;
+    const y = padY + (1 - (val - minVal) / span) * plotH;
+    return { x: x, y: y };
+  });
+
+  const lineD = coords.map(function(c, i) {
+    return (i === 0 ? 'M' : 'L') + c.x.toFixed(1) + ' ' + c.y.toFixed(1);
+  }).join(' ');
+  const areaD = lineD + ' L' + coords[coords.length - 1].x.toFixed(1) + ' ' + h + ' L' + coords[0].x.toFixed(1) + ' ' + h + ' Z';
+
+  let prevLine = '';
+  if (prev !== null) {
+    const prevY = padY + (1 - (prev - minVal) / span) * plotH;
+    prevLine = '<line x1="0" y1="' + prevY.toFixed(1) + '" x2="' + w + '" y2="' + prevY.toFixed(1) + '" stroke="rgba(255,255,255,0.28)" stroke-width="0.8" stroke-dasharray="2 2" />';
+  }
+
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+    prevLine +
+    '<path d="' + areaD + '" fill="' + fillColor + '" />' +
+    '<path d="' + lineD + '" fill="none" stroke="' + strokeColor + '" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />' +
+  '</svg>';
+}
+
 function renderCompactPeriod(data, listId, period) {
   const list = document.getElementById(listId);
   if (!data || !data.length) {
@@ -2438,8 +2561,9 @@ function renderCompactPeriod(data, listId, period) {
   });
   if (!maxPercent) maxPercent = 1;
 
-  let html = '';
+    let html = '';
   data.forEach(function(item) {
+    const stockName = item.name || '';
     const value = period === "week" ? Number(item.performance) || 0 : Number(item.value) || 0;
     const percent = Number(item.percentage) || 0;
     const cls = value > 0 ? 'positive' : value < 0 ? 'negative' : 'neutral';
@@ -2448,18 +2572,91 @@ function renderCompactPeriod(data, listId, period) {
     const bar = percent === 0 ? '' : '<span class="' + barClass + '" style="width:' + barWidth + '%"></span>';
     const previousLabel = period === "week" ? "Freitag" : "Vortag";
 
+    // Linke Seite: L&S Intraday-Kurs & Mini-Graph (nur in der Intraday-Delta-Kachel)
+    let lsLeftHtml = '';
+    let sparkHtml = '';
+    if (period === "intraday") {
+      const cachedPrice = intradayLsPrices[stockName];
+      const priceText = (cachedPrice !== undefined && cachedPrice !== null)
+        ? formatNumber(cachedPrice) + ' €'
+        : '–';
+      lsLeftHtml =
+        '<span class="compact-intraday-ls" data-ls-stock="' + escapeHtml(stockName) + '">' +
+          '<span class="intraday-ls-tag">L&amp;S</span>' +
+          '<span class="compact-ls-price">' + priceText + '</span>' +
+        '</span>';
+      const cachedSpark = intradayLsSparklines[stockName] || '';
+      sparkHtml = '<span class="compact-intraday-spark" data-ls-spark="' + escapeHtml(stockName) + '" role="button" tabindex="0" title="Im Intraday-Kurs anzeigen">' + cachedSpark + '</span>';
+    }
+
+    const gsText = period === "intraday"
+      ? 'Vor: ' + formatNumber(item.previousPrice) + ' <span>·</span> Akt: ' + formatNumber(item.currentPrice) + ' €'
+      : previousLabel + ': ' + formatNumber(item.previousPrice) + ' € <span>·</span> Aktuell: ' + formatNumber(item.currentPrice) + ' €';
+
     html += '<div class="compact-intraday-row">' +
-      '<div class="compact-intraday-main">' +
-        '<span class="compact-intraday-name">' + escapeHtml(item.name || '') + '</span>' +
+      '<div class="compact-intraday-top' + (period === "intraday" ? ' has-spark' : '') + '">' +
+        '<span class="compact-intraday-name">' + escapeHtml(stockName) + '</span>' +
+        sparkHtml +
         '<span class="compact-intraday-value ' + cls + '">' + formatSignedEuro(value) +
           ' (' + formatSignedPercent(percent / 100) + ')</span>' +
+        lsLeftHtml +
+        '<span class="compact-intraday-gs">' + gsText + '</span>' +
       '</div>' +
-      '<div class="compact-intraday-prices">' + previousLabel + ': ' + formatNumber(item.previousPrice) +
-        ' € <span>·</span> Aktuell: ' + formatNumber(item.currentPrice) + ' €</div>' +
       '<div class="compact-bar-area"><span class="compact-bar-zero"></span>' + bar + '</div>' +
     '</div>';
   });
   list.innerHTML = html;
+
+  if (period === "intraday") {
+    list.onclick = function(event) {
+      const spark = event.target.closest("[data-ls-spark]");
+      if (!spark) return;
+      const stockName = spark.getAttribute("data-ls-spark") || "";
+      if (!stockName) return;
+      selectedIntradayStockName = stockName;
+      updateIntradayPickerSelection();
+      loadIntradaySeries(stockName, false);
+      const targetCard = document.querySelector(".intraday-graph-card");
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+  }
+}
+
+function updateCompactIntradayLsPrice(stockName, data) {
+  if (!stockName || !data || !data.ok) return;
+
+  let price = null;
+  if (data.currentPrice !== null && data.currentPrice !== undefined && !isNaN(Number(data.currentPrice))) {
+    price = Number(data.currentPrice);
+  } else if (Array.isArray(data.points) && data.points.length) {
+    const lastPt = data.points[data.points.length - 1];
+    if (lastPt && !isNaN(Number(lastPt[1]))) {
+      price = Number(lastPt[1]);
+    }
+  }
+
+  const escapedName = stockName.replace(/"/g, '\\"');
+
+  if (price !== null) {
+    intradayLsPrices[stockName] = price;
+    const priceEl = document.querySelector('#compactIntradayList [data-ls-stock="' + escapedName + '"] .compact-ls-price');
+    if (priceEl) {
+      priceEl.innerText = formatNumber(price) + ' €';
+    }
+  }
+
+  if (Array.isArray(data.points) && data.points.length) {
+    const svg = buildCompactSparklineSvg(data.points, data.previousDay);
+    if (svg) {
+      intradayLsSparklines[stockName] = svg;
+      const sparkEl = document.querySelector('#compactIntradayList [data-ls-spark="' + escapedName + '"]');
+      if (sparkEl) {
+        sparkEl.innerHTML = svg;
+      }
+    }
+  }
 }
 
 function renderPreviousWeekTiles(trendData) {
@@ -2667,6 +2864,8 @@ function fetchIntradayDotColor(stockName) {
 }
 
 function updateIntradayDotColor(stockName, data) {
+  updateCompactIntradayLsPrice(stockName, data);
+
   const button = document.querySelector("#intradayStockPicker [data-intraday-name=\"" + stockName.replace(/"/g, '\\"') + "\"]");
   if (!button) return;
   const dot = button.querySelector(".trend-stock-dot");
@@ -3317,6 +3516,30 @@ function hideError() {
               }, 900);
             });
           }
+
+          // Sofortige Aktualisierung beim Klick auf das €-Symbol in jeder Kachel
+          document.querySelectorAll(".chart-unit").forEach(function(unitBtn) {
+            unitBtn.setAttribute("role", "button");
+            unitBtn.setAttribute("tabindex", "0");
+            unitBtn.setAttribute("title", "Jetzt aktualisieren");
+            unitBtn.setAttribute("aria-label", "Dashboard jetzt aktualisieren");
+            function triggerRefresh() {
+              unitBtn.classList.remove("is-refreshing");
+              void unitBtn.offsetWidth;
+              unitBtn.classList.add("is-refreshing");
+              loadDashboard(true);
+              setTimeout(function() {
+                unitBtn.classList.remove("is-refreshing");
+              }, 750);
+            }
+            unitBtn.addEventListener("click", triggerRefresh);
+            unitBtn.addEventListener("keydown", function(e) {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                triggerRefresh();
+              }
+            });
+          });
         }
 
         function setAuthUIState(isAuthenticated, message) {
@@ -3373,7 +3596,6 @@ function hideError() {
 </body>
 
 </html>
-
 
 
 

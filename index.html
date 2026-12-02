@@ -902,8 +902,10 @@
     .compact-intraday-name { grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; color: rgba(255,255,255,0.72); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
     .compact-intraday-value { grid-column: 2; grid-row: 1; min-width: 0; text-align: right; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .compact-intraday-top.has-spark .compact-intraday-value { grid-column: 3; }
-    .compact-intraday-spark { grid-column: 2; grid-row: 1 / 3; align-self: stretch; justify-self: end; width: 64px; margin-left: -16px; margin-bottom: -3px; display: flex; align-items: stretch; overflow: hidden; }
+    .compact-intraday-spark { grid-column: 2; grid-row: 1 / 3; align-self: stretch; justify-self: end; width: 64px; margin-left: -16px; margin-bottom: -3px; display: flex; align-items: stretch; overflow: hidden; cursor: pointer; border-radius: 4px; transition: transform 0.15s ease, opacity 0.15s ease; }
+    .compact-intraday-spark:active { transform: scale(0.94); opacity: 0.82; }
     .compact-intraday-spark svg { display: block; width: 100%; height: 100%; }
+    .intraday-graph-card { scroll-margin-top: 14px; }
     .compact-intraday-ls { grid-column: 1; grid-row: 2; min-width: 0; font-size: 10px; white-space: nowrap; }
     .compact-intraday-gs { grid-column: 1 / -1; grid-row: 2; min-width: 0; text-align: right; color: rgba(255,255,255,0.43); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .compact-intraday-top.has-spark .compact-intraday-gs { grid-column: 3; font-size: 9px; }
@@ -1997,7 +1999,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.20</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.21</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2584,7 +2586,7 @@ function renderCompactPeriod(data, listId, period) {
           '<span class="compact-ls-price">' + priceText + '</span>' +
         '</span>';
       const cachedSpark = intradayLsSparklines[stockName] || '';
-      sparkHtml = '<span class="compact-intraday-spark" data-ls-spark="' + escapeHtml(stockName) + '">' + cachedSpark + '</span>';
+      sparkHtml = '<span class="compact-intraday-spark" data-ls-spark="' + escapeHtml(stockName) + '" role="button" tabindex="0" title="Im Intraday-Kurs anzeigen">' + cachedSpark + '</span>';
     }
 
     const gsText = period === "intraday"
@@ -2604,6 +2606,22 @@ function renderCompactPeriod(data, listId, period) {
     '</div>';
   });
   list.innerHTML = html;
+
+  if (period === "intraday") {
+    list.onclick = function(event) {
+      const spark = event.target.closest("[data-ls-spark]");
+      if (!spark) return;
+      const stockName = spark.getAttribute("data-ls-spark") || "";
+      if (!stockName) return;
+      selectedIntradayStockName = stockName;
+      updateIntradayPickerSelection();
+      loadIntradaySeries(stockName, false);
+      const targetCard = document.querySelector(".intraday-graph-card");
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+  }
 }
 
 function updateCompactIntradayLsPrice(stockName, data) {

@@ -1671,11 +1671,11 @@
   </div>
 </div>
 
-<section class="glass-card chart-card portfolio-intraday-card">
+<section class="glass-card chart-card portfolio-intraday-card" style="display:none;">
   <div class="chart-header">
     <div>
       <div class="card-label"><span class="indicator"></span>ECHTZEIT · L&amp;S DEPOT</div>
-      <div class="chart-title">Intraday Kurs kum.</div>
+      <div class="chart-title">Intraday Kurs kumuliert</div>
     </div>
     <div class="chart-unit">€</div>
   </div>
@@ -1704,7 +1704,7 @@
     <div class="chart-unit">€</div>
   </div>
   <div class="trend-graph-summary">
-    <div><span>Aktueller Kurs</span><strong id="intradayGraphPrice">–</strong></div>
+    <div><span id="intradaySummaryLabel1">Aktueller Kurs</span><strong id="intradayGraphPrice">–</strong></div>
     <div><span>vs. Vortag</span><strong id="intradayGraphChange">–</strong></div>
   </div>
   <div class="trend-selected-title">
@@ -2831,6 +2831,7 @@ function renderSelectedTrendTicker() {
   });
 }
 
+const PORTFOLIO_INTRADAY_KEY = "__PORTFOLIO_CUMULATIVE__";
 let intradayLsIds = {};
 let selectedIntradayStockName = "";
 let intradayRequestId = 0;
@@ -2893,12 +2894,19 @@ function renderIntradayStockPicker(ytdData, lsIds) {
     return;
   }
 
-  if (!selectedIntradayStockName || !items.some(function(i) { return i.name === selectedIntradayStockName; })) {
-    const firstConfigured = items.find(function(i) { return Boolean(intradayLsIds[i.name]); });
-    selectedIntradayStockName = (firstConfigured || items[0]).name;
+  if (!selectedIntradayStockName || (selectedIntradayStockName !== PORTFOLIO_INTRADAY_KEY && !items.some(function(i) { return i.name === selectedIntradayStockName; }))) {
+    selectedIntradayStockName = PORTFOLIO_INTRADAY_KEY;
   }
 
-  picker.innerHTML = items.map(function(item) {
+  const isPortfolioSelected = selectedIntradayStockName === PORTFOLIO_INTRADAY_KEY;
+  const portfolioOptionHtml =
+    '<button type="button" style="grid-column: 1 / -1;" class="trend-stock-option' + (isPortfolioSelected ? ' is-selected' : '') + '" data-intraday-name="' + PORTFOLIO_INTRADAY_KEY + '" aria-pressed="' + (isPortfolioSelected ? 'true' : 'false') + '">' +
+      '<span class="trend-stock-dot" style="background:rgba(255,255,255,0.45)"></span>' +
+      '<span class="trend-stock-option-name">Intraday Kurs kumuliert</span>' +
+      '<span class="intraday-ls-tag">DEPOT</span>' +
+    '</button>';
+
+  picker.innerHTML = portfolioOptionHtml + items.map(function(item) {
     const hasLs = Boolean(intradayLsIds[item.name]);
     const isSelected = item.name === selectedIntradayStockName;
     return '<button type="button" class="trend-stock-option' + (isSelected ? ' is-selected' : '') + (hasLs ? '' : ' is-unconfigured') + '" data-intraday-name="' + escapeHtml(item.name) + '" aria-pressed="' + (isSelected ? 'true' : 'false') + '">' +
@@ -2964,6 +2972,20 @@ function loadIntradaySeries(stockName, isBackgroundRefresh) {
   const chartEl = document.getElementById("intradaySelectedChart");
   if (!stockName || !currentAuthToken) return;
 
+  if (stockName === PORTFOLIO_INTRADAY_KEY) {
+    ++intradayRequestId;
+    const lbl1 = document.getElementById("intradaySummaryLabel1");
+    if (lbl1) lbl1.innerText = "Gesamtveränderung (L&S)";
+    document.getElementById("intradaySelectedName").innerText = "Intraday Kurs kuliert";
+    if (!isBackgroundRefresh && !Object.keys(intradayLsSeriesCache).length) {
+      chartEl.innerHTML = '<div class="chart-loading">Lade L&amp;S Depot-Daten...</div>';
+    }
+    renderPortfolioIntradayGraph();
+    return;
+  }
+
+  const lbl1 = document.getElementById("intradaySummaryLabel1");
+  if (lbl1) lbl1.innerText = "Aktueller Kurs";
   document.getElementById("intradaySelectedName").innerText = stockName;
 
   if (!intradayLsIds[stockName]) {
@@ -3110,15 +3132,21 @@ function renderInteractiveAreaChart(opts) {
 }
 
 function renderPortfolioIntradayGraph() {
-  const chartEl = document.getElementById("portfolioIntradayChart");
-  const totalEl = document.getElementById("portfolioIntradayTotal");
-  const pctEl = document.getElementById("portfolioIntradayPercent");
-  const subEl = document.getElementById("portfolioIntradaySubtitle");
-  const timeEl = document.getElementById("portfolioIntradayTime");
-  const axisStartEl = document.getElementById("portfolioIntradayAxisStart");
-  const axisRangeEl = document.getElementById("portfolioIntradayAxisRange");
-  const axisEndEl = document.getElementById("portfolioIntradayAxisEnd");
+  const isMainSelected = selectedIntradayStockName === PORTFOLIO_INTRADAY_KEY;
+  const chartEl = document.getElementById(isMainSelected ? "intradaySelectedChart" : "portfolioIntradayChart");
+  const totalEl = document.getElementById(isMainSelected ? "intradayGraphPrice" : "portfolioIntradayTotal");
+  const pctEl = document.getElementById(isMainSelected ? "intradayGraphChange" : "portfolioIntradayPercent");
+  const subEl = document.getElementById(isMainSelected ? "intradaySelectedName" : "portfolioIntradaySubtitle");
+  const timeEl = document.getElementById(isMainSelected ? "intradaySelectedTime" : "portfolioIntradayTime");
+  const axisStartEl = document.getElementById(isMainSelected ? "intradayAxisStart" : "portfolioIntradayAxisStart");
+  const axisRangeEl = document.getElementById(isMainSelected ? "intradayAxisRange" : "portfolioIntradayAxisRange");
+  const axisEndEl = document.getElementById(isMainSelected ? "intradayAxisEnd" : "portfolioIntradayAxisEnd");
   if (!chartEl) return;
+
+  if (isMainSelected) {
+    const lbl1 = document.getElementById("intradaySummaryLabel1");
+    if (lbl1) lbl1.innerText = "Gesamtveränderung (L&S)";
+  }
 
   const activeSeries = [];
   let totalConfiguredWithQty = 0;
@@ -3210,11 +3238,19 @@ function renderPortfolioIntradayGraph() {
   const totalDelta = last.price;
   const pctChange = prevPortfolioValue > 0 ? (totalDelta / prevPortfolioValue) : 0;
 
+  // Picker-Dot für "Intraday Kurs kum." einfärben
+  const portfolioDot = document.querySelector('#intradayStockPicker [data-intraday-name="' + PORTFOLIO_INTRADAY_KEY + '"] .trend-stock-dot');
+  if (portfolioDot) {
+    portfolioDot.style.background = totalDelta > 0 ? "#53faa2" : totalDelta < 0 ? "#ff5169" : "rgba(255,255,255,0.45)";
+  }
+
+  if (!isMainSelected) return;
+
   totalEl.innerText = formatSignedEuro(totalDelta);
   setValueColor(totalEl, totalDelta);
   pctEl.innerText = formatSignedPercent(pctChange);
   setValueColor(pctEl, totalDelta);
-  subEl.innerText = "Kumuliert (" + activeSeries.length + (totalConfiguredWithQty > activeSeries.length ? "/" + totalConfiguredWithQty : "") + " Titel)";
+  subEl.innerText = "Intraday Kurs kumuliert (" + activeSeries.length + (totalConfiguredWithQty > activeSeries.length ? "/" + totalConfiguredWithQty : "") + " Titel)";
   timeEl.innerText = "Stand " + formatClockTime(last.ts) + " · " + aggPoints.length + " Pkt";
 
   const vals = aggPoints.map(function(p) { return p.price; });
@@ -3227,13 +3263,15 @@ function renderPortfolioIntradayGraph() {
     points: aggPoints,
     previousValue: 0,
     diffValue: totalDelta,
-    gradId: "portfolioIntradayAreaGrad",
+    gradId: "intradayAreaGrad",
     ariaLabel: "Kumulierte Intraday-Gesamtveränderung über alle Aktien",
     formatTooltipValue: function(val) { return formatSignedEuro(val); }
   });
 }
 
 function renderIntradaySeriesChart(data) {
+  const lbl1 = document.getElementById("intradaySummaryLabel1");
+  if (lbl1) lbl1.innerText = "Aktueller Kurs";
   const chartEl = document.getElementById("intradaySelectedChart");
   const priceEl = document.getElementById("intradayGraphPrice");
   const changeEl = document.getElementById("intradayGraphChange");

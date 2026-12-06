@@ -156,6 +156,7 @@ function getDashboardData() {
       .getValues();
 
   const prices = sheet.getRange('B2:C15').getValues();
+  const quantities = sheet.getRange('O2:O15').getValues();
   const weeklyNames = sheet.getRange('A23:A36').getDisplayValues();
   const weeklyPrices = sheet.getRange('B23:C36').getValues();
   const weeklyPerformance = sheet.getRange('D23:D36').getValues();
@@ -178,6 +179,7 @@ function getDashboardData() {
   const totalData = [];
   const chartData = [];
   const weeklyData = [];
+  const holdingsData = [];
 
   for (let i = 0; i < 14; i++) {
 
@@ -196,6 +198,13 @@ function getDashboardData() {
 
     }
 
+    const quantity = Number(quantities[i][0]) || 0;
+
+    holdingsData.push({
+      name: name,
+      quantity: quantity
+    });
+
     chartData.push({
 
       name: name,
@@ -207,6 +216,8 @@ function getDashboardData() {
       previousPrice: Number(prices[i][0]) || 0,
 
       currentPrice: Number(prices[i][1]) || 0,
+
+      quantity: quantity
 
     });
   }
@@ -259,6 +270,8 @@ function getDashboardData() {
     totalData: totalData,
 
     trendData: trendData,
+
+    holdingsData: holdingsData,
 
     lsIds: LS_INSTRUMENT_IDS,
 

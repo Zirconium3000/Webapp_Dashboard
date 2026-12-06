@@ -940,6 +940,67 @@
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
+    .allocation-card { margin-top: 17px; }
+    .allocation-stage { position: relative; width: 100%; margin-top: 6px; }
+    .allocation-svg { position: absolute; left: 0; top: 0; width: 72px; height: 100%; display: block; overflow: visible; }
+    .allocation-seg { cursor: pointer; transition: opacity 0.18s ease; }
+    .allocation-labels { position: absolute; left: 76px; right: 0; top: 0; bottom: 0; }
+    .allocation-label-item {
+      position: absolute;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.18s ease, opacity 0.18s ease;
+    }
+    .allocation-label-item:hover, .allocation-label-item.is-active { background: rgba(255,255,255,0.08); }
+    .allocation-stage.has-active .allocation-label-item:not(.is-active),
+    .allocation-stage.has-active .allocation-seg:not(.is-active) { opacity: 0.35; }
+    .allocation-row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+    .allocation-name { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.88); }
+    .allocation-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .allocation-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; }
+    .allocation-val { flex: 0 0 auto; font-size: 11px; font-weight: 650; color: #ffffff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .allocation-row-sub { display: flex; justify-content: space-between; gap: 6px; margin-top: 1px; padding-left: 12px; font-size: 9.5px; color: rgba(255,255,255,0.48); font-variant-numeric: tabular-nums; }
+    .heatmap-card { margin-top: 17px; }
+    .heatmap-stage { position: relative; width: 100%; height: 340px; margin-top: 6px; border-radius: 14px; overflow: hidden; }
+    .heatmap-tile {
+      position: absolute;
+      box-sizing: border-box;
+      padding: 5px 6px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .heatmap-tile:active { transform: scale(0.97); }
+    .heatmap-tile.is-selected { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.85); filter: brightness(1.12); z-index: 2; }
+    .heatmap-tile-name { font-size: 10.5px; font-weight: 700; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+    .heatmap-tile-pct { font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+    .heatmap-tile-meta { font-size: 9px; color: rgba(255,255,255,0.82); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+    .heatmap-selected-info {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.09);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      min-height: 36px;
+    }
+    .heatmap-selected-info strong { color: #ffffff; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .heatmap-selected-info span { color: rgba(255,255,255,0.72); text-align: right; white-space: nowrap; flex: 0 0 auto; }
     .compact-intraday-ls { grid-column: 1; grid-row: 2; min-width: 0; font-size: 10px; white-space: nowrap; }
     .compact-intraday-gs { grid-column: 1 / -1; grid-row: 2; min-width: 0; text-align: right; color: rgba(255,255,255,0.43); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .compact-intraday-top.has-spark .compact-intraday-gs { grid-column: 3; font-size: 9px; }
@@ -1806,6 +1867,44 @@
       </div>
     </section>
 
+<section class="glass-card chart-card allocation-card">
+  <div class="chart-header">
+    <div>
+      <div class="card-label"><span class="indicator"></span>DEPOT · GEWICHTUNG</div>
+      <div class="chart-title">Depot-Allokation</div>
+    </div>
+    <div class="chart-unit">€</div>
+  </div>
+  <div class="trend-graph-summary">
+    <div><span>Gesamtwert</span><strong id="allocationTotalValue">–</strong></div>
+    <div><span>Positionen</span><strong id="allocationCount">–</strong></div>
+  </div>
+  <div id="allocationChartContainer">
+    <div class="chart-loading">Daten werden geladen...</div>
+  </div>
+</section>
+
+<section class="glass-card chart-card heatmap-card">
+  <div class="chart-header">
+    <div>
+      <div class="card-label"><span class="indicator"></span>DEPOT · INTRADAY HEATMAP</div>
+      <div class="chart-title">Depot-Heatmap</div>
+    </div>
+    <div class="chart-unit">€</div>
+  </div>
+  <div class="trend-graph-summary">
+    <div><span>Gesamtwert</span><strong id="heatmapTotalValue">–</strong></div>
+    <div><span>Fläche = Wert · Farbe = Intraday</span><strong id="heatmapCount">–</strong></div>
+  </div>
+  <div id="heatmapContainer">
+    <div class="chart-loading">Daten werden geladen...</div>
+  </div>
+  <div id="heatmapSelectedInfo" class="heatmap-selected-info" aria-live="polite">
+    <span>Kachel antippen für Details</span>
+    <span>–</span>
+  </div>
+</section>
+
 <section class="glass-card chart-card combined-chart-card red-led-card dashboard-hidden-card">
 
 
@@ -2065,7 +2164,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.23</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.24</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2170,6 +2269,8 @@ function loadDashboard(isManual) {
       renderTrendGraph(data.trendData);
       renderPreviousWeekTiles(data.trendData);
       renderMenuHoldings(data.holdingsData || data.chartData);
+      renderPortfolioAllocation(data.chartData);
+      renderPortfolioHeatmap(data.chartData);
       renderIntradayStockPicker(data.ytdData, data.lsIds || {});
       renderPortfolioIntradayGraph();
     })
@@ -2901,6 +3002,318 @@ function renderMenuHoldings(holdingsData) {
       ? rows.join("")
       : '<div class="menu-info-row"><span>Keine Titel gefunden</span></div>';
   }
+}
+
+function renderPortfolioAllocation(chartData) {
+  const container = document.getElementById("allocationChartContainer");
+  const totalEl = document.getElementById("allocationTotalValue");
+  const countEl = document.getElementById("allocationCount");
+  if (!container) return;
+
+  const palette = [
+    "#3a8eff", "#53faa2", "#a855f7", "#38bdf8", "#fbbf24",
+    "#f472b6", "#34d399", "#818cf8", "#fb923c", "#2dd4bf",
+    "#60a5fa", "#c084fc", "#a3e635", "#f87171"
+  ];
+
+  const entries = (chartData || []).map(function(item) {
+    const name = String((item && item.name) || "").trim();
+    const price = Number(item && item.currentPrice) || 0;
+    const qty = Number(item && item.quantity) || 0;
+    const value = price * qty;
+    return { name: name, price: price, quantity: qty, value: value };
+  }).filter(function(item) {
+    return item.name !== "" && item.value > 0;
+  });
+
+  if (!entries.length) {
+    if (totalEl) totalEl.innerText = "–";
+    if (countEl) countEl.innerText = "0 Titel";
+    container.innerHTML = '<div class="chart-loading">Keine Positionswerte vorhanden</div>';
+    return;
+  }
+
+  entries.sort(function(a, b) { return b.value - a.value; });
+  const totalValue = entries.reduce(function(sum, item) { return sum + item.value; }, 0);
+
+  if (totalEl) totalEl.innerText = formatNumber(totalValue) + " €";
+  if (countEl) countEl.innerText = entries.length + " Titel";
+
+  const rowH = 30;
+  const rowGap = 4;
+  const step = rowH + rowGap;
+  const totalH = Math.max(300, entries.length * step);
+
+  // Segmente berechnen (proportional zur Gewichtung)
+  let cursorY = 0;
+  entries.forEach(function(item, idx) {
+    const share = (item.value / totalValue) * 100;
+    const segH = (item.value / totalValue) * totalH;
+    item.idx = idx;
+    item.share = share;
+    item.color = palette[idx % palette.length];
+    item.segY = cursorY;
+    item.segH = segH;
+    item.segMidY = cursorY + segH / 2;
+    item.labelMidY = item.segMidY;
+    cursorY += segH;
+  });
+
+  // 1D Kollisionsvermeidung für dynamische Label-Positionen
+  if (entries.length > 0) {
+    entries[0].labelMidY = Math.max(step / 2, entries[0].labelMidY);
+    for (let i = 1; i < entries.length; i++) {
+      if (entries[i].labelMidY < entries[i - 1].labelMidY + step) {
+        entries[i].labelMidY = entries[i - 1].labelMidY + step;
+      }
+    }
+    const maxMid = totalH - step / 2;
+    if (entries[entries.length - 1].labelMidY > maxMid) {
+      entries[entries.length - 1].labelMidY = maxMid;
+    }
+    for (let i = entries.length - 2; i >= 0; i--) {
+      if (entries[i].labelMidY > entries[i + 1].labelMidY - step) {
+        entries[i].labelMidY = entries[i + 1].labelMidY - step;
+      }
+    }
+  }
+
+  const barX = 2;
+  const barW = 40;
+  let rectsSvg = "";
+  let linesSvg = "";
+  let labelsHtml = "";
+
+  entries.forEach(function(item) {
+    const segDrawH = Math.max(1, item.segH - 1);
+    rectsSvg += '<rect class="allocation-seg" data-alloc-idx="' + item.idx + '" x="' + barX + '" y="' + item.segY.toFixed(2) +
+      '" width="' + barW + '" height="' + segDrawH.toFixed(2) + '" fill="' + item.color + '" />';
+
+    const x1 = barX + barW + 2;
+    const x2 = x1 + 10;
+    const x3 = 70;
+    linesSvg += '<path class="allocation-seg" data-alloc-idx="' + item.idx + '" d="M ' + x1 + ' ' + item.segMidY.toFixed(1) +
+      ' L ' + x2 + ' ' + item.segMidY.toFixed(1) + ' L ' + x3 + ' ' + item.labelMidY.toFixed(1) +
+      '" fill="none" stroke="' + item.color + '" stroke-opacity="0.55" stroke-width="1.2" />' +
+      '<circle class="allocation-seg" data-alloc-idx="' + item.idx + '" cx="' + x3 + '" cy="' + item.labelMidY.toFixed(1) +
+      '" r="2.2" fill="' + item.color + '" />';
+
+    const labelTop = item.labelMidY - rowH / 2;
+    labelsHtml +=
+      '<div class="allocation-label-item" data-alloc-idx="' + item.idx + '" style="top:' + labelTop.toFixed(1) + 'px;height:' + rowH + 'px;">' +
+        '<div class="allocation-row-top">' +
+          '<span class="allocation-name"><span class="allocation-dot" style="background:' + item.color + '"></span>' +
+          '<span class="allocation-name-text">' + escapeHtml(item.name) + '</span></span>' +
+          '<strong class="allocation-val">' + formatNumber(item.value) + ' €</strong>' +
+        '</div>' +
+        '<div class="allocation-row-sub">' +
+          '<span>' + formatQuantity(item.quantity) + ' Stk.</span>' +
+          '<span>' + formatShare(item.share) + '</span>' +
+        '</div>' +
+      '</div>';
+  });
+
+  container.innerHTML =
+    '<div class="allocation-stage" style="height:' + totalH + 'px;">' +
+      '<svg class="allocation-svg" viewBox="0 0 72 ' + totalH + '" role="img" aria-label="Vertikales gestacktes Balkendiagramm der Depot-Allokation">' +
+        '<defs><clipPath id="allocationBarClip"><rect x="' + barX + '" y="0" width="' + barW + '" height="' + totalH + '" rx="10" /></clipPath></defs>' +
+        '<g clip-path="url(#allocationBarClip)">' + rectsSvg + '</g>' +
+        linesSvg +
+      '</svg>' +
+      '<div class="allocation-labels">' + labelsHtml + '</div>' +
+    '</div>';
+
+  const stage = container.querySelector(".allocation-stage");
+  let activeIdx = null;
+  stage.addEventListener("click", function(e) {
+    const target = e.target.closest("[data-alloc-idx]");
+    if (!target) return;
+    const idx = target.getAttribute("data-alloc-idx");
+    activeIdx = activeIdx === idx ? null : idx;
+    stage.classList.toggle("has-active", activeIdx !== null);
+    stage.querySelectorAll("[data-alloc-idx]").forEach(function(el) {
+      el.classList.toggle("is-active", el.getAttribute("data-alloc-idx") === activeIdx);
+    });
+  });
+}
+
+let lastHeatmapChartData = null;
+let selectedHeatmapName = "";
+
+function getHeatmapColors(pct) {
+  const intensity = Math.min(1, Math.abs(pct) / 5);
+  if (pct > 0.02) {
+    return {
+      bg: "rgba(34, 185, 110, " + (0.22 + 0.56 * intensity).toFixed(2) + ")",
+      border: "rgba(83, 250, 162, " + (0.34 + 0.46 * intensity).toFixed(2) + ")",
+      textCls: "positive"
+    };
+  }
+  if (pct < -0.02) {
+    return {
+      bg: "rgba(225, 58, 86, " + (0.22 + 0.56 * intensity).toFixed(2) + ")",
+      border: "rgba(255, 100, 122, " + (0.34 + 0.46 * intensity).toFixed(2) + ")",
+      textCls: "negative"
+    };
+  }
+  return {
+    bg: "rgba(255, 255, 255, 0.08)",
+    border: "rgba(255, 255, 255, 0.16)",
+    textCls: "neutral"
+  };
+}
+
+function layoutSquarifiedTreemap(items, x, y, w, h) {
+  const rects = [];
+  let rem = items.slice();
+  let rx = x, ry = y, rw = w, rh = h;
+
+  function worstAspect(row, sideLen) {
+    if (!row.length || sideLen <= 0) return Infinity;
+    let sum = 0, maxA = 0, minA = Infinity;
+    for (let i = 0; i < row.length; i++) {
+      const a = row[i].area;
+      sum += a;
+      if (a > maxA) maxA = a;
+      if (a < minA) minA = a;
+    }
+    const s2 = sideLen * sideLen;
+    return Math.max((s2 * maxA) / (sum * sum), (sum * sum) / (s2 * minA));
+  }
+
+  function placeRow(row) {
+    const sum = row.reduce(function(acc, it) { return acc + it.area; }, 0);
+    if (rw >= rh) {
+      const colW = rh > 0 ? sum / rh : 0;
+      let curY = ry;
+      row.forEach(function(it) {
+        const tileH = colW > 0 ? it.area / colW : 0;
+        rects.push({ item: it, x: rx, y: curY, w: colW, h: tileH });
+        curY += tileH;
+      });
+      rx += colW;
+      rw -= colW;
+    } else {
+      const rowH = rw > 0 ? sum / rw : 0;
+      let curX = rx;
+      row.forEach(function(it) {
+        const tileW = rowH > 0 ? it.area / rowH : 0;
+        rects.push({ item: it, x: curX, y: ry, w: tileW, h: rowH });
+        curX += tileW;
+      });
+      ry += rowH;
+      rh -= rowH;
+    }
+  }
+
+  let row = [];
+  while (rem.length) {
+    const next = rem[0];
+    const side = Math.min(rw, rh);
+    if (!row.length || worstAspect(row.concat([next]), side) <= worstAspect(row, side)) {
+      row.push(rem.shift());
+    } else {
+      placeRow(row);
+      row = [];
+    }
+  }
+  if (row.length) placeRow(row);
+  return rects;
+}
+
+function renderPortfolioHeatmap(chartData) {
+  lastHeatmapChartData = chartData;
+  const container = document.getElementById("heatmapContainer");
+  const totalEl = document.getElementById("heatmapTotalValue");
+  const countEl = document.getElementById("heatmapCount");
+  const infoEl = document.getElementById("heatmapSelectedInfo");
+  if (!container) return;
+
+  const entries = (chartData || []).map(function(item) {
+    const name = String((item && item.name) || "").trim();
+    const price = Number(item && item.currentPrice) || 0;
+    const qty = Number(item && item.quantity) || 0;
+    const value = price * qty;
+    const pct = Number(item && item.percentage) || 0;
+    return { name: name, quantity: qty, value: value, pct: pct };
+  }).filter(function(item) {
+    return item.name !== "" && item.value > 0;
+  });
+
+  if (!entries.length) {
+    if (totalEl) totalEl.innerText = "–";
+    if (countEl) countEl.innerText = "0 Titel";
+    container.innerHTML = '<div class="chart-loading">Keine Positionswerte vorhanden</div>';
+    return;
+  }
+
+  entries.sort(function(a, b) { return b.value - a.value; });
+  const totalValue = entries.reduce(function(sum, it) { return sum + it.value; }, 0);
+  if (totalEl) totalEl.innerText = formatNumber(totalValue) + " €";
+  if (countEl) countEl.innerText = entries.length + " Titel";
+
+  const totalArea = 100 * 100;
+  entries.forEach(function(it) {
+    it.share = (it.value / totalValue) * 100;
+    it.area = (it.value / totalValue) * totalArea;
+  });
+
+  const rects = layoutSquarifiedTreemap(entries, 0, 0, 100, 100);
+  if (!selectedHeatmapName || !entries.some(function(e) { return e.name === selectedHeatmapName; })) {
+    selectedHeatmapName = entries[0].name;
+  }
+
+  const gap = 0.6;
+  container.innerHTML = '<div class="heatmap-stage">' + rects.map(function(r) {
+    const it = r.item;
+    const colors = getHeatmapColors(it.pct);
+    const isSelected = it.name === selectedHeatmapName;
+    const showFull = r.w >= 24 && r.h >= 20;
+    const showMed = r.w >= 14 && r.h >= 13;
+    const showCompact = r.w >= 8 && r.h >= 8;
+
+    let inner = "";
+    if (showFull) {
+      inner =
+        '<div><div class="heatmap-tile-name">' + escapeHtml(it.name) + '</div>' +
+        '<div class="heatmap-tile-meta">' + formatNumber(it.value) + ' €</div></div>' +
+        '<div><div class="heatmap-tile-pct ' + colors.textCls + '">' + formatSignedPercent(it.pct / 100) + '</div>' +
+        '<div class="heatmap-tile-meta">' + formatShare(it.share) + ' · ' + formatQuantity(it.quantity) + ' Stk.</div></div>';
+    } else if (showMed) {
+      inner =
+        '<div class="heatmap-tile-name">' + escapeHtml(it.name) + '</div>' +
+        '<div><div class="heatmap-tile-pct ' + colors.textCls + '">' + formatSignedPercent(it.pct / 100) + '</div>' +
+        '<div class="heatmap-tile-meta">' + formatShare(it.share) + '</div></div>';
+    } else if (showCompact) {
+      inner = '<div class="heatmap-tile-name" style="font-size:9px;">' + escapeHtml(it.name) + '</div>';
+    }
+
+    return '<div class="heatmap-tile' + (isSelected ? ' is-selected' : '') + '" data-heatmap-name="' + escapeHtml(it.name) + '"' +
+      ' style="left:calc(' + r.x.toFixed(3) + '% + ' + gap + 'px);top:calc(' + r.y.toFixed(3) + '% + ' + gap + 'px);' +
+      'width:calc(' + r.w.toFixed(3) + '% - ' + (gap * 2) + 'px);height:calc(' + r.h.toFixed(3) + '% - ' + (gap * 2) + 'px);' +
+      'background:' + colors.bg + ';border:1px solid ' + colors.border + ';">' +
+      inner + '</div>';
+  }).join("") + '</div>';
+
+  function updateSelectedInfo(name) {
+    const found = entries.find(function(e) { return e.name === name; }) || entries[0];
+    if (!infoEl || !found) return;
+    const pctCls = found.pct > 0 ? "positive" : found.pct < 0 ? "negative" : "neutral";
+    infoEl.innerHTML =
+      '<strong>' + escapeHtml(found.name) + ' (' + formatQuantity(found.quantity) + ' Stk.)</strong>' +
+      '<span>' + formatNumber(found.value) + ' € · ' + formatShare(found.share) + ' · <b class="' + pctCls + '">' + formatSignedPercent(found.pct / 100) + '</b></span>';
+  }
+
+  updateSelectedInfo(selectedHeatmapName);
+  container.querySelector(".heatmap-stage").addEventListener("click", function(e) {
+    const tile = e.target.closest("[data-heatmap-name]");
+    if (!tile) return;
+    selectedHeatmapName = tile.getAttribute("data-heatmap-name") || "";
+    container.querySelectorAll(".heatmap-tile").forEach(function(el) {
+      el.classList.toggle("is-selected", el.getAttribute("data-heatmap-name") === selectedHeatmapName);
+    });
+    updateSelectedInfo(selectedHeatmapName);
+  });
 }
 
 function formatClockTime(tsMs) {

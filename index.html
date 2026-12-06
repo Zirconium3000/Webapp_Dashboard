@@ -906,6 +906,40 @@
     .compact-intraday-spark:active { transform: scale(0.94); opacity: 0.82; }
     .compact-intraday-spark svg { display: block; width: 100%; height: 100%; }
     .intraday-graph-card { scroll-margin-top: 14px; }
+    .chart-header-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+    @media (max-width: 390px) {
+      .chart-header .chart-title { font-size: 17px; }
+      .portfolio-toggle-btn { padding: 0 9px; font-size: 10.5px; }
+    }
+    .portfolio-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .portfolio-toggle-btn {
+      height: 27px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.56);
+      font-size: 11px;
+      font-weight: 650;
+      font-family: inherit;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .portfolio-toggle-btn.is-active {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
     .compact-intraday-ls { grid-column: 1; grid-row: 2; min-width: 0; font-size: 10px; white-space: nowrap; }
     .compact-intraday-gs { grid-column: 1 / -1; grid-row: 2; min-width: 0; text-align: right; color: rgba(255,255,255,0.43); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .compact-intraday-top.has-spark .compact-intraday-gs { grid-column: 3; font-size: 9px; }
@@ -1643,33 +1677,27 @@
 
         </section>
 
-<div id="performanceSwipeCarousel" class="performance-swipe-carousel" aria-label="Performance-Kacheln">
-  <div class="glass-card chart-card performance-swipe-viewport">
-    <div id="performanceSwipeTrack" class="performance-swipe-track">
-      <section class="performance-swipe-panel">
-        <div class="chart-header">
-          <div><div class="card-label"><span class="indicator"></span>PERFORMANCE</div><div class="chart-title">Intraday Delta</div></div>
-          <div class="chart-unit">€</div>
-        </div>
-        <div id="compactIntradayList" class="compact-intraday-list">
-          <div class="chart-loading">Daten werden geladen...</div>
-        </div>
-      </section>
-
-      <section class="performance-swipe-panel">
-        <div class="chart-header">
-          <div><div class="card-label"><span class="indicator"></span>PERFORMANCE</div><div class="chart-title">Woche</div></div>
-          <div class="chart-unit">€</div>
-        </div>
-        <div id="weeklyOnlyList" class="compact-intraday-list"><div class="chart-loading">Daten werden geladen...</div></div>
-      </section>
+<section id="compactPerformanceCard" class="glass-card chart-card compact-intraday-card">
+  <div class="chart-header">
+    <div>
+      <div class="card-label"><span class="indicator"></span>PERFORMANCE</div>
+      <div class="chart-title" id="compactPerformanceTitle">Intraday Delta</div>
+    </div>
+    <div class="chart-header-actions">
+      <div class="portfolio-toggle" role="group" aria-label="Performance-Ansicht wählen">
+        <button type="button" class="portfolio-toggle-btn is-active" data-compact-tab="intraday" aria-pressed="true">Intraday</button>
+        <button type="button" class="portfolio-toggle-btn" data-compact-tab="week" aria-pressed="false">Woche</button>
+      </div>
+      <div class="chart-unit">€</div>
     </div>
   </div>
-  <div class="performance-swipe-dots" aria-label="Kachel auswählen">
-    <button type="button" class="performance-swipe-dot is-active" aria-label="Intraday Delta anzeigen" aria-pressed="true"></button>
-    <button type="button" class="performance-swipe-dot" aria-label="Woche anzeigen" aria-pressed="false"></button>
+  <div id="compactIntradayList" class="compact-intraday-list">
+    <div class="chart-loading">Daten werden geladen...</div>
   </div>
-</div>
+  <div id="weeklyOnlyList" class="compact-intraday-list" style="display:none;">
+    <div class="chart-loading">Daten werden geladen...</div>
+  </div>
+</section>
 
 <section class="glass-card chart-card portfolio-intraday-card" style="display:none;">
   <div class="chart-header">
@@ -1738,12 +1766,21 @@
   <div id="trendStockPicker" class="trend-stock-picker"><div class="chart-loading">Daten werden geladen...</div></div>
 </section>
 
-<section class="glass-card chart-card portfolio-card">
+<section class="glass-card chart-card portfolio-card" id="portfolioMergedCard">
       <div class="chart-header">
-        <div><div class="card-label"><span class="indicator"></span>PERFORMANCE</div><div class="chart-title">YTD</div></div>
-        <div class="chart-unit">€</div>
+        <div>
+          <div class="card-label"><span class="indicator"></span>PERFORMANCE</div>
+          <div class="chart-title" id="portfolioCardTitle">YTD</div>
+        </div>
+        <div class="chart-header-actions">
+          <div class="portfolio-toggle" role="group" aria-label="Zeitraum wählen">
+            <button type="button" class="portfolio-toggle-btn is-active" data-portfolio-tab="ytd" aria-pressed="true">YTD</button>
+            <button type="button" class="portfolio-toggle-btn" data-portfolio-tab="total" aria-pressed="false">Gesamt</button>
+          </div>
+          <div class="chart-unit">€</div>
+        </div>
       </div>
-      <div class="ytd-pie-layout">
+      <div id="portfolioPanelYtd" class="ytd-pie-layout">
         <div id="ytdSignPie" class="ytd-donut">
           <svg id="ytdDonutSvg" viewBox="0 0 240 240" role="img" aria-label="YTD-Verteilung"></svg>
           <div class="ytd-donut-center">
@@ -1754,14 +1791,8 @@
         </div>
         <div id="ytdSelectedValue" class="ytd-selected-value" aria-live="polite"></div>
         <div id="ytdPieLegend" class="ytd-pie-legend"></div>
-      </div></section>
-
-<section class="glass-card chart-card portfolio-card">
-      <div class="chart-header">
-        <div><div class="card-label"><span class="indicator"></span>PERFORMANCE</div><div class="chart-title">GESAMT</div></div>
-        <div class="chart-unit">€</div>
       </div>
-      <div class="ytd-pie-layout">
+      <div id="portfolioPanelTotal" class="ytd-pie-layout" style="display:none;">
         <div class="ytd-donut">
           <svg id="totalDonutSvg" viewBox="0 0 240 240" role="img" aria-label="Gesamtperformance-Verteilung"></svg>
           <div class="ytd-donut-center">
@@ -2034,7 +2065,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.22</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.23</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -3250,7 +3281,7 @@ function renderPortfolioIntradayGraph() {
   setValueColor(totalEl, totalDelta);
   pctEl.innerText = formatSignedPercent(pctChange);
   setValueColor(pctEl, totalDelta);
-  subEl.innerText = "Intraday Kurs kumuliert (" + activeSeries.length + (totalConfiguredWithQty > activeSeries.length ? "/" + totalConfiguredWithQty : "") + " Titel)";
+  subEl.innerText = "Intraday Kurs kum. (" + activeSeries.length + (totalConfiguredWithQty > activeSeries.length ? "/" + totalConfiguredWithQty : "") + " Titel)";
   timeEl.innerText = "Stand " + formatClockTime(last.ts) + " · " + aggPoints.length + " Pkt";
 
   const vals = aggPoints.map(function(p) { return p.price; });
@@ -3609,45 +3640,46 @@ function hideError() {
 /* =========================================================
        START
        ========================================================= */
-        function initializePerformanceSwiper() {
-          const carousel = document.getElementById("performanceSwipeCarousel");
-          const track = document.getElementById("performanceSwipeTrack");
-          const dots = Array.from(document.querySelectorAll(".performance-swipe-dot"));
-          if (!carousel || !track || !dots.length) return;
+        function initializeCardToggle(opts) {
+          const card = document.getElementById(opts.cardId);
+          if (!card) return;
+          const titleEl = document.getElementById(opts.titleId);
+          const buttons = card.querySelectorAll("[" + opts.attrName + "]");
 
-          let activeIndex = 0;
-          let startX = 0;
-          let startY = 0;
-
-          function showPanel(index) {
-            activeIndex = Math.max(0, Math.min(index, dots.length - 1));
-            track.style.transform = "translateX(" + (-activeIndex * 50) + "%)";
-            dots.forEach(function(dot, dotIndex) {
-              const isActive = dotIndex === activeIndex;
-              dot.classList.toggle("is-active", isActive);
-              dot.setAttribute("aria-pressed", isActive ? "true" : "false");
+          function setTab(key) {
+            const activeTab = opts.tabs[key] ? key : opts.defaultTab;
+            if (titleEl) titleEl.innerText = opts.tabs[activeTab].title;
+            Object.keys(opts.tabs).forEach(function(k) {
+              const panel = document.getElementById(opts.tabs[k].panelId);
+              if (panel) panel.style.display = k === activeTab ? "" : "none";
+            });
+            buttons.forEach(function(btn) {
+              const active = btn.getAttribute(opts.attrName) === activeTab;
+              btn.classList.toggle("is-active", active);
+              btn.setAttribute("aria-pressed", active ? "true" : "false");
             });
           }
 
-          carousel.addEventListener("pointerdown", function(event) {
-            startX = event.clientX;
-            startY = event.clientY;
-          });
-
-          carousel.addEventListener("pointerup", function(event) {
-            const deltaX = event.clientX - startX;
-            const deltaY = event.clientY - startY;
-            if (Math.abs(deltaX) < 42 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
-            showPanel(activeIndex + (deltaX < 0 ? 1 : -1));
-          });
-
-          dots.forEach(function(dot, index) {
-            dot.addEventListener("click", function() {
-              showPanel(index);
+          buttons.forEach(function(btn) {
+            btn.addEventListener("click", function() {
+              setTab(btn.getAttribute(opts.attrName));
             });
           });
 
-          showPanel(0);
+          setTab(opts.defaultTab);
+        }
+
+        function initializeCompactPerformanceToggle() {
+          initializeCardToggle({
+            cardId: "compactPerformanceCard",
+            titleId: "compactPerformanceTitle",
+            attrName: "data-compact-tab",
+            defaultTab: "intraday",
+            tabs: {
+              intraday: { title: "Intraday Delta", panelId: "compactIntradayList" },
+              week: { title: "Woche", panelId: "weeklyOnlyList" }
+            }
+          });
         }
 
         /* =========================================================
@@ -3845,7 +3877,21 @@ function hideError() {
           }
         }
 
-        initializePerformanceSwiper();
+        function initializePortfolioToggle() {
+          initializeCardToggle({
+            cardId: "portfolioMergedCard",
+            titleId: "portfolioCardTitle",
+            attrName: "data-portfolio-tab",
+            defaultTab: "ytd",
+            tabs: {
+              ytd: { title: "YTD", panelId: "portfolioPanelYtd" },
+              total: { title: "GESAMT", panelId: "portfolioPanelTotal" }
+            }
+          });
+        }
+
+        initializeCompactPerformanceToggle();
+        initializePortfolioToggle();
         initializeSideMenu();
         loadDashboard();
         startAutoRefresh();

@@ -1905,8 +1905,8 @@
     <div class="chart-loading">Daten werden geladen...</div>
   </div>
   <div id="heatmapSelectedInfo" class="heatmap-selected-info" aria-live="polite">
-    <div class="heatmap-info-top"><strong>Kachel antippen für Details</strong></div>
-    <div class="heatmap-info-meta">Kurs · Gewinn · Gewichtung · Stückzahl · Depotwert</div>
+    <div class="heatmap-info-top"><strong>Kachel antippen für Details</strong><span>–</span></div>
+    <div class="heatmap-info-meta">Gewinn · Depotwert · Gewichtung · Stückzahl</div>
   </div>
 </section>
 
@@ -2169,7 +2169,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.25</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.26</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -3318,11 +3318,11 @@ function renderPortfolioHeatmap(chartData) {
     if (!infoEl || !found) return;
     const pctCls = found.pct > 0 ? "positive" : found.pct < 0 ? "negative" : "neutral";
     infoEl.innerHTML =
-      '<div class="heatmap-info-top"><strong>' + escapeHtml(found.name) + '</strong></div>' +
-      '<div class="heatmap-info-meta ' + pctCls + '">' + formatNumber(found.price) + ' €</div>' +
-      '<div class="heatmap-info-meta ' + pctCls + '">' + formatSignedPercent(found.pct / 100) + '</div>' +
-      '<div class="heatmap-info-meta">' + formatNumber(found.value) + ' €</div>' +
-      '<div class="heatmap-info-meta">' + formatShare(found.share) + ' · ' + formatQuantity(found.quantity) + ' Stk.</div>';
+      '<div class="heatmap-info-top"><strong>' + escapeHtml(found.name) + '</strong>' +
+      '<span class="' + pctCls + '">' + formatNumber(found.price) + ' €</span></div>' +
+      '<div class="heatmap-info-meta ' + pctCls + '">' + formatSignedPercent(found.pct / 100) +
+      ' · ' + formatNumber(found.value) + ' € · ' + formatShare(found.share) +
+      ' · ' + formatQuantity(found.quantity) + ' Stk.</div>';
   }
 
   updateSelectedInfo(selectedHeatmapName);

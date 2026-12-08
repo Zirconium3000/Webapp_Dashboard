@@ -967,6 +967,8 @@
     .allocation-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; }
     .allocation-val { flex: 0 0 auto; font-size: 11px; font-weight: 650; color: #ffffff; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .allocation-row-sub { display: flex; justify-content: space-between; gap: 6px; margin-top: 1px; padding-left: 12px; font-size: 9.5px; color: rgba(255,255,255,0.48); font-variant-numeric: tabular-nums; }
+    .allocation-row-sub-left { display: inline-flex; gap: 6px; min-width: 0; }
+    .allocation-previous-value { flex: 0 0 auto; white-space: nowrap; }
     .heatmap-card { margin-top: 17px; }
     .heatmap-stage { position: relative; width: 100%; height: 340px; margin-top: 6px; border-radius: 14px; overflow: hidden; }
     .heatmap-tile {
@@ -2169,7 +2171,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.26</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.27</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -3024,9 +3026,11 @@ function renderPortfolioAllocation(chartData) {
   const entries = (chartData || []).map(function(item) {
     const name = String((item && item.name) || "").trim();
     const price = Number(item && item.currentPrice) || 0;
+    const previousPrice = Number(item && item.previousPrice) || 0;
     const qty = Number(item && item.quantity) || 0;
     const value = price * qty;
-    return { name: name, price: price, quantity: qty, value: value };
+    const previousValue = previousPrice * qty;
+    return { name: name, price: price, previousPrice: previousPrice, quantity: qty, value: value, previousValue: previousValue };
   }).filter(function(item) {
     return item.name !== "" && item.value > 0;
   });
@@ -3112,8 +3116,9 @@ function renderPortfolioAllocation(chartData) {
           '<strong class="allocation-val">' + formatNumber(item.value) + ' €</strong>' +
         '</div>' +
         '<div class="allocation-row-sub">' +
-          '<span>' + formatQuantity(item.quantity) + ' Stk.</span>' +
-          '<span>' + formatShare(item.share) + '</span>' +
+          '<span class="allocation-row-sub-left"><span>' + formatQuantity(item.quantity) + ' Stk.</span>' +
+          '<span>' + formatShare(item.share) + '</span></span>' +
+          '<span class="allocation-previous-value">' + formatNumber(item.previousValue) + ' €</span>' +
         '</div>' +
       '</div>';
   });
@@ -3144,6 +3149,26 @@ function renderPortfolioAllocation(chartData) {
 
 let lastHeatmapChartData = null;
 let selectedHeatmapName = "";
+let heatmapHeightSyncFrame = 0;
+
+function syncHeatmapCardHeight() {
+  if (heatmapHeightSyncFrame) cancelAnimationFrame(heatmapHeightSyncFrame);
+  heatmapHeightSyncFrame = requestAnimationFrame(function() {
+    heatmapHeightSyncFrame = 0;
+    const allocationCard = document.querySelector(".allocation-card");
+    const heatmapCard = document.querySelector(".heatmap-card");
+    const heatmapStage = heatmapCard && heatmapCard.querySelector(".heatmap-stage");
+    if (!allocationCard || !heatmapCard || !heatmapStage) return;
+
+    const heightDifference = allocationCard.getBoundingClientRect().height - heatmapCard.getBoundingClientRect().height;
+    const adjustedStageHeight = heatmapStage.getBoundingClientRect().height + heightDifference;
+    if (Math.abs(heightDifference) > 1) {
+      heatmapStage.style.height = Math.max(300, adjustedStageHeight) + "px";
+    }
+  });
+}
+
+window.addEventListener("resize", syncHeatmapCardHeight);
 
 function getHeatmapColors(pct) {
   const intensity = Math.min(1, Math.abs(pct) / 5);
@@ -3335,6 +3360,7 @@ function renderPortfolioHeatmap(chartData) {
     });
     updateSelectedInfo(selectedHeatmapName);
   });
+  syncHeatmapCardHeight();
 }
 
 function formatClockTime(tsMs) {

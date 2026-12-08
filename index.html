@@ -280,6 +280,7 @@
     .dashboard-hidden-card {
       display: none !important;
     }
+    .dashboard-user-hidden { display: none !important; }
 
 
     .main-value {
@@ -1269,6 +1270,16 @@
       box-sizing: border-box;
       width: 100%;
     }
+    .tile-settings-desc { margin: 8px 0 10px; color: rgba(255,255,255,0.56); font-size: 11px; line-height: 1.4; }
+    .tile-settings-list { display: flex; flex-direction: column; }
+    .tile-setting-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 8px; min-height: 44px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .tile-setting-name { min-width: 0; color: rgba(255,255,255,0.88); font-size: 12px; font-weight: 600; }
+    .tile-setting-visible { display: inline-flex; align-items: center; gap: 5px; color: rgba(255,255,255,0.55); font-size: 10px; white-space: nowrap; cursor: pointer; }
+    .tile-setting-visible input { accent-color: #53faa2; }
+    .tile-setting-moves { display: inline-flex; gap: 4px; }
+    .tile-setting-move { width: 28px; height: 28px; border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.82); font: inherit; cursor: pointer; }
+    .tile-setting-move:disabled { opacity: 0.3; cursor: default; }
+    .tile-settings-reset { margin-top: 12px; }
     .menu-card-header {
       display: flex;
       align-items: center;
@@ -1678,12 +1689,13 @@
 
     </header>
 
+    <div id="dashboardTiles">
 
     <!-- =====================================================
          INTRADAY DELTA
          ===================================================== -->
 
-    <section class="glass-card delta-card">
+    <section class="glass-card delta-card" data-dashboard-tile="intradayDelta" data-dashboard-title="Intraday Delta">
 
 
       <div class="card-label">
@@ -1745,7 +1757,7 @@
 
         </section>
 
-<section id="compactPerformanceCard" class="glass-card chart-card compact-intraday-card">
+<section id="compactPerformanceCard" class="glass-card chart-card compact-intraday-card" data-dashboard-tile="compactPerformance" data-dashboard-title="Performance Intraday Delta / Woche">
   <div class="chart-header">
     <div>
       <div class="card-label"><span class="indicator"></span>PERFORMANCE</div>
@@ -1791,7 +1803,7 @@
   </div>
 </section>
 
-<section class="glass-card chart-card intraday-graph-card">
+<section class="glass-card chart-card intraday-graph-card" data-dashboard-tile="intradayGraph" data-dashboard-title="Intraday Kurs">
   <div class="chart-header">
     <div>
       <div class="card-label"><span class="indicator"></span>ECHTZEIT · L&S</div>
@@ -1816,7 +1828,7 @@
   <div id="intradayStockPicker" class="trend-stock-picker"><div class="chart-loading">Daten werden geladen...</div></div>
 </section>
 
-<section class="glass-card chart-card trend-graph-card">
+<section class="glass-card chart-card trend-graph-card" data-dashboard-tile="fourWeekTrend" data-dashboard-title="Performance 4 Wochen">
   <div class="chart-header">
     <div><div class="card-label"><span class="indicator"></span>PERFORMANCE</div><div class="chart-title">4 Wochen</div></div>
     <div class="chart-unit">€</div>
@@ -1834,7 +1846,7 @@
   <div id="trendStockPicker" class="trend-stock-picker"><div class="chart-loading">Daten werden geladen...</div></div>
 </section>
 
-<section class="glass-card chart-card portfolio-card" id="portfolioMergedCard">
+<section class="glass-card chart-card portfolio-card" id="portfolioMergedCard" data-dashboard-tile="portfolioPerformance" data-dashboard-title="Performance Gesamt / YTD">
       <div class="chart-header">
         <div>
           <div class="card-label"><span class="indicator"></span>PERFORMANCE</div>
@@ -1874,7 +1886,7 @@
       </div>
     </section>
 
-<section class="glass-card chart-card allocation-card">
+<section class="glass-card chart-card allocation-card" data-dashboard-tile="allocation" data-dashboard-title="Depot-Allokation">
   <div class="chart-header">
     <div>
       <div class="card-label"><span class="indicator"></span>DEPOT · GEWICHTUNG</div>
@@ -1891,7 +1903,7 @@
   </div>
 </section>
 
-<section class="glass-card chart-card heatmap-card">
+<section class="glass-card chart-card heatmap-card" data-dashboard-tile="heatmap" data-dashboard-title="Depot-Heatmap">
   <div class="chart-header">
     <div>
       <div class="card-label"><span class="indicator"></span>DEPOT · INTRADAY HEATMAP</div>
@@ -1911,6 +1923,8 @@
     <div class="heatmap-info-meta">Gewinn · Depotwert · Gewichtung · Stückzahl</div>
   </div>
 </section>
+
+</div>
 
 <section class="glass-card chart-card combined-chart-card red-led-card dashboard-hidden-card">
 
@@ -2152,18 +2166,17 @@
           </div>
         </section>
 
-        <!-- Sektion 3: Depot-Stückzahlen (O2:O15) -->
         <section class="glass-card menu-card">
           <div class="card-label">
             <span class="indicator"></span>
-            DEPOT · STÜCKZAHLEN
+            KACHELN · REIHENFOLGE & SICHTBARKEIT
           </div>
-          <div id="menuHoldingsList" class="menu-holdings-list">
-            <div class="menu-info-row"><span>Daten werden geladen...</span></div>
-          </div>
+          <p class="tile-settings-desc">Ordne die aktuell sichtbaren Kacheln mit den Pfeilen und blende einzelne Kacheln ein oder aus. Die Auswahl wird in diesem Browser gespeichert.</p>
+          <div id="dashboardTileSettingsList" class="tile-settings-list"></div>
+          <button type="button" id="resetDashboardTileSettings" class="setting-action-btn tile-settings-reset">Standard wiederherstellen</button>
         </section>
 
-        <!-- Sektion 4: Info & System -->
+        <!-- Systeminfo -->
         <section class="glass-card menu-card menu-info-card">
           <div class="card-label">
             <span class="indicator"></span>
@@ -2171,7 +2184,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.27</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.28</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2201,7 +2214,9 @@
 let dashboardRequestId = 0;
 
 let currentAuthToken = localStorage.getItem("dashboard_auth_token") || sessionStorage.getItem("dashboard_session_token") || "";
-let refreshIntervalMs = Number(localStorage.getItem("dashboard_refresh_interval")) || 10000;
+const savedRefreshInterval = localStorage.getItem("dashboard_refresh_interval");
+let refreshIntervalMs = savedRefreshInterval === null ? 10000 : Number(savedRefreshInterval);
+if (![0, 10000, 30000, 60000].includes(refreshIntervalMs)) refreshIntervalMs = 10000;
 let refreshTimer = null;
 
 function loadDashboard(isManual) {
@@ -4142,6 +4157,153 @@ function hideError() {
           });
         }
 
+        const DASHBOARD_TILE_SETTINGS_KEY = "dashboard_tile_settings_v1";
+        const DEFAULT_DASHBOARD_TILE_ORDER = [
+          "intradayDelta",
+          "compactPerformance",
+          "intradayGraph",
+          "fourWeekTrend",
+          "portfolioPerformance",
+          "allocation",
+          "heatmap"
+        ];
+
+        function getDashboardTileCards() {
+          const wrapper = document.getElementById("dashboardTiles");
+          return wrapper ? Array.from(wrapper.querySelectorAll(":scope > [data-dashboard-tile]")) : [];
+        }
+
+        function getDashboardTileSettings() {
+          try {
+            return JSON.parse(localStorage.getItem(DASHBOARD_TILE_SETTINGS_KEY) || "null");
+          } catch (error) {
+            return null;
+          }
+        }
+
+        function saveDashboardTileSettings() {
+          const cards = getDashboardTileCards();
+          const visibility = {};
+          cards.forEach(function(card) {
+            visibility[card.dataset.dashboardTile] = !card.classList.contains("dashboard-user-hidden");
+          });
+          localStorage.setItem(DASHBOARD_TILE_SETTINGS_KEY, JSON.stringify({
+            order: cards.map(function(card) { return card.dataset.dashboardTile; }),
+            visibility: visibility
+          }));
+        }
+
+        function refreshDashboardTileMoveButtons() {
+          const list = document.getElementById("dashboardTileSettingsList");
+          if (!list) return;
+          const rowsByKey = {};
+          list.querySelectorAll(".tile-setting-row").forEach(function(row) {
+            rowsByKey[row.dataset.tileKey] = row;
+          });
+          const cards = getDashboardTileCards();
+          cards.forEach(function(card, index) {
+            const row = rowsByKey[card.dataset.dashboardTile];
+            if (!row) return;
+            const currentRow = list.children[index];
+            if (currentRow !== row) list.insertBefore(row, currentRow || null);
+            const up = row.querySelector('[data-move-tile="-1"]');
+            const down = row.querySelector('[data-move-tile="1"]');
+            if (up) up.disabled = index <= 0;
+            if (down) down.disabled = index >= cards.length - 1;
+          });
+        }
+
+        function renderDashboardTileSettings() {
+          const list = document.getElementById("dashboardTileSettingsList");
+          if (!list) return;
+          list.innerHTML = getDashboardTileCards().map(function(card) {
+            const key = card.dataset.dashboardTile;
+            const title = card.dataset.dashboardTitle || key;
+            const visible = !card.classList.contains("dashboard-user-hidden");
+            return '<div class="tile-setting-row" data-tile-key="' + escapeHtml(key) + '">' +
+              '<strong class="tile-setting-name">' + escapeHtml(title) + '</strong>' +
+              '<label class="tile-setting-visible"><input type="checkbox" data-tile-visible ' + (visible ? 'checked' : '') + '> Sichtbar</label>' +
+              '<div class="tile-setting-moves">' +
+                '<button type="button" class="tile-setting-move" data-move-tile="-1" aria-label="' + escapeHtml(title) + ' nach oben">↑</button>' +
+                '<button type="button" class="tile-setting-move" data-move-tile="1" aria-label="' + escapeHtml(title) + ' nach unten">↓</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+
+          list.querySelectorAll("[data-tile-visible]").forEach(function(input) {
+            input.addEventListener("change", function() {
+              const row = input.closest(".tile-setting-row");
+              const card = getDashboardTileCards().find(function(item) {
+                return item.dataset.dashboardTile === row.dataset.tileKey;
+              });
+              if (!card) return;
+              card.classList.toggle("dashboard-user-hidden", !input.checked);
+              saveDashboardTileSettings();
+            });
+          });
+
+          list.querySelectorAll("[data-move-tile]").forEach(function(button) {
+            button.addEventListener("click", function() {
+              const row = button.closest(".tile-setting-row");
+              const cards = getDashboardTileCards();
+              const index = cards.findIndex(function(card) {
+                return card.dataset.dashboardTile === row.dataset.tileKey;
+              });
+              const nextIndex = index + Number(button.dataset.moveTile);
+              if (index < 0 || nextIndex < 0 || nextIndex >= cards.length) return;
+              const moving = cards[index];
+              cards[index] = cards[nextIndex];
+              cards[nextIndex] = moving;
+              const wrapper = document.getElementById("dashboardTiles");
+              cards.forEach(function(card) { wrapper.appendChild(card); });
+              saveDashboardTileSettings();
+              refreshDashboardTileMoveButtons();
+            });
+          });
+          refreshDashboardTileMoveButtons();
+        }
+
+        function initializeDashboardTileSettings() {
+          const wrapper = document.getElementById("dashboardTiles");
+          if (!wrapper) return;
+          const cards = getDashboardTileCards();
+          const stored = getDashboardTileSettings();
+          if (stored && Array.isArray(stored.order)) {
+            const byKey = {};
+            cards.forEach(function(card) { byKey[card.dataset.dashboardTile] = card; });
+            const orderedKeys = stored.order.filter(function(key, index, list) {
+              return byKey[key] && list.indexOf(key) === index;
+            });
+            Object.keys(byKey).forEach(function(key) {
+              if (orderedKeys.indexOf(key) === -1) orderedKeys.push(key);
+            });
+            orderedKeys.forEach(function(key) { wrapper.appendChild(byKey[key]); });
+          }
+          if (stored && stored.visibility) {
+            getDashboardTileCards().forEach(function(card) {
+              const key = card.dataset.dashboardTile;
+              if (typeof stored.visibility[key] === "boolean") {
+                card.classList.toggle("dashboard-user-hidden", !stored.visibility[key]);
+              }
+            });
+          }
+
+          renderDashboardTileSettings();
+          const resetButton = document.getElementById("resetDashboardTileSettings");
+          if (resetButton) resetButton.addEventListener("click", function() {
+            localStorage.removeItem(DASHBOARD_TILE_SETTINGS_KEY);
+            const cardsByKey = {};
+            getDashboardTileCards().forEach(function(card) {
+              cardsByKey[card.dataset.dashboardTile] = card;
+              card.classList.remove("dashboard-user-hidden");
+            });
+            DEFAULT_DASHBOARD_TILE_ORDER.forEach(function(key) {
+              if (cardsByKey[key]) wrapper.appendChild(cardsByKey[key]);
+            });
+            renderDashboardTileSettings();
+          });
+        }
+
         /* =========================================================
            SIDE-MENU & AUTH CONTROLLER
            ========================================================= */
@@ -4352,6 +4514,7 @@ function hideError() {
 
         initializeCompactPerformanceToggle();
         initializePortfolioToggle();
+        initializeDashboardTileSettings();
         initializeSideMenu();
         loadDashboard();
         startAutoRefresh();

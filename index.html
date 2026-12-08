@@ -42,24 +42,24 @@
       background:
         radial-gradient(
           circle at 10% 0%,
-          rgba(58, 142, 255, 0.58),
+          rgba(115, 132, 156, 0.42),
           transparent 36%
         ),
         radial-gradient(
           circle at 95% 28%,
-          rgba(170, 73, 255, 0.42),
+          rgba(139, 130, 151, 0.30),
           transparent 40%
         ),
         radial-gradient(
           circle at 15% 100%,
-          rgba(0, 203, 255, 0.28),
+          rgba(108, 132, 147, 0.23),
           transparent 40%
         ),
         linear-gradient(
           150deg,
-          #070a14,
-          #10172b 50%,
-          #070a14
+          #0b0d12,
+          #171a20 50%,
+          #0b0d12
         );
 
       background-attachment: fixed;
@@ -881,6 +881,7 @@
     .ytd-legend-item:hover, .ytd-legend-item:focus, .ytd-legend-item.is-selected { background: rgba(255,255,255,0.10); outline: none; }
     .ytd-legend-copy { min-width: 0; overflow-wrap: anywhere; }
     .ytd-legend-copy strong { display: block; margin-top: 3px; color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .ytd-legend-percent { display: block; margin-top: 2px; font-size: 10px; font-variant-numeric: tabular-nums; }
     .ytd-legend-dot { width: 10px; height: 10px; flex: 0 0 10px; margin-top: 3px; border-radius: 50%; }
     @media (max-width: 380px) { .ytd-donut { width: 242px; height: 242px; flex-basis: 242px; } .ytd-donut-center { width: 141px; height: 141px; } .ytd-pie-legend { grid-template-columns: 1fr; } }    .standalone-card { margin-top: 17px; }
     .standalone-row { margin-bottom: 16px; }
@@ -975,7 +976,8 @@
       border-radius: 8px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
+      align-items: flex-start;
       overflow: hidden;
       cursor: pointer;
       transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
@@ -985,6 +987,8 @@
     .heatmap-tile-name { font-size: 10.5px; font-weight: 700; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
     .heatmap-tile-pct { font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
     .heatmap-tile-meta { font-size: 9px; color: rgba(255,255,255,0.82); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+    .heatmap-tile-details { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; min-width: 0; margin-top: auto; text-align: left; }
+    .heatmap-tile-details .heatmap-tile-pct { text-align: left; }
     .heatmap-selected-info {
       margin-top: 10px;
       padding: 9px 12px;
@@ -992,15 +996,16 @@
       background: rgba(255,255,255,0.045);
       border: 1px solid rgba(255,255,255,0.09);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 5px;
       font-size: 11px;
       font-variant-numeric: tabular-nums;
-      min-height: 36px;
+      min-height: 50px;
     }
-    .heatmap-selected-info strong { color: #ffffff; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .heatmap-selected-info span { color: rgba(255,255,255,0.72); text-align: right; white-space: nowrap; flex: 0 0 auto; }
+    .heatmap-info-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+    .heatmap-info-top strong { min-width: 0; color: #ffffff; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .heatmap-info-top span { flex: 0 0 auto; color: rgba(255,255,255,0.85); font-weight: 600; white-space: nowrap; }
+    .heatmap-info-meta { color: rgba(255,255,255,0.58); font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .compact-intraday-ls { grid-column: 1; grid-row: 2; min-width: 0; font-size: 10px; white-space: nowrap; }
     .compact-intraday-gs { grid-column: 1 / -1; grid-row: 2; min-width: 0; text-align: right; color: rgba(255,255,255,0.43); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .compact-intraday-top.has-spark .compact-intraday-gs { grid-column: 3; font-size: 9px; }
@@ -1831,17 +1836,17 @@
       <div class="chart-header">
         <div>
           <div class="card-label"><span class="indicator"></span>PERFORMANCE</div>
-          <div class="chart-title" id="portfolioCardTitle">YTD</div>
+          <div class="chart-title" id="portfolioCardTitle">GESAMT</div>
         </div>
         <div class="chart-header-actions">
           <div class="portfolio-toggle" role="group" aria-label="Zeitraum wählen">
-            <button type="button" class="portfolio-toggle-btn is-active" data-portfolio-tab="ytd" aria-pressed="true">YTD</button>
-            <button type="button" class="portfolio-toggle-btn" data-portfolio-tab="total" aria-pressed="false">Gesamt</button>
+            <button type="button" class="portfolio-toggle-btn is-active" data-portfolio-tab="total" aria-pressed="true">Gesamt</button>
+            <button type="button" class="portfolio-toggle-btn" data-portfolio-tab="ytd" aria-pressed="false">YTD</button>
           </div>
           <div class="chart-unit">€</div>
         </div>
       </div>
-      <div id="portfolioPanelYtd" class="ytd-pie-layout">
+      <div id="portfolioPanelYtd" class="ytd-pie-layout" style="display:none;">
         <div id="ytdSignPie" class="ytd-donut">
           <svg id="ytdDonutSvg" viewBox="0 0 240 240" role="img" aria-label="YTD-Verteilung"></svg>
           <div class="ytd-donut-center">
@@ -1853,7 +1858,7 @@
         <div id="ytdSelectedValue" class="ytd-selected-value" aria-live="polite"></div>
         <div id="ytdPieLegend" class="ytd-pie-legend"></div>
       </div>
-      <div id="portfolioPanelTotal" class="ytd-pie-layout" style="display:none;">
+      <div id="portfolioPanelTotal" class="ytd-pie-layout">
         <div class="ytd-donut">
           <svg id="totalDonutSvg" viewBox="0 0 240 240" role="img" aria-label="Gesamtperformance-Verteilung"></svg>
           <div class="ytd-donut-center">
@@ -1900,8 +1905,8 @@
     <div class="chart-loading">Daten werden geladen...</div>
   </div>
   <div id="heatmapSelectedInfo" class="heatmap-selected-info" aria-live="polite">
-    <span>Kachel antippen für Details</span>
-    <span>–</span>
+    <div class="heatmap-info-top"><strong>Kachel antippen für Details</strong></div>
+    <div class="heatmap-info-meta">Kurs · Gewinn · Gewichtung · Stückzahl · Depotwert</div>
   </div>
 </section>
 
@@ -2164,7 +2169,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.24</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.25</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2580,12 +2585,12 @@ function renderPortfolioDonut(data, totalValue, totalPercentage, prefix) {
     svgMarkup += '<path class="ytd-donut-slice" data-index="' + item.index + '" d="' + ringPath(cursor, end) +
       '" fill="' + color + '" tabindex="0" role="button" aria-label="' + escapeHtml(item.name) +
       ': ' + escapeHtml(formatSignedEuro(item.value)) + '"><title>' + escapeHtml(item.name) +
-      ' · ' + escapeHtml(formatSignedEuro(item.value)) + ' · ' + escapeHtml(formatShare(share)) + '</title></path>';
+      ' · ' + escapeHtml(formatSignedEuro(item.value)) + ' · ' + escapeHtml(formatSignedPercent(item.percentage)) + '</title></path>';
     legendHtml += '<button type="button" class="ytd-legend-item" data-index="' + item.index + '">' +
       '<span class="ytd-legend-dot" style="background:' + color + '"></span>' +
       '<span class="ytd-legend-copy"><span>' + escapeHtml(item.name) + '</span><strong>' +
-      formatSignedEuro(item.value) + ' · ' + formatShare(share) + '</strong></span></button>';
-    item.share = share;
+      formatSignedEuro(item.value) + '</strong><span class="ytd-legend-percent ' + (item.percentage > 0 ? 'positive' : item.percentage < 0 ? 'negative' : 'neutral') + '">' +
+      formatSignedPercent(item.percentage) + '</span></span></button>';
     item.color = color;
     cursor = end;
   });
@@ -2610,7 +2615,7 @@ function renderPortfolioDonut(data, totalValue, totalPercentage, prefix) {
       selectedPath.setAttribute("transform", "translate(120 120) scale(1.045) translate(-120 -120)");
       selectedPath.classList.add("is-selected");
     }
-    selectEntry(item, item.share);
+    selectEntry(item, item.amount / sum * 100);
   }
   svg.querySelectorAll(".ytd-donut-slice").forEach(function(path) {
     path.addEventListener("click", function() { choose(path.dataset.index); });
@@ -3235,7 +3240,7 @@ function renderPortfolioHeatmap(chartData) {
     const qty = Number(item && item.quantity) || 0;
     const value = price * qty;
     const pct = Number(item && item.percentage) || 0;
-    return { name: name, quantity: qty, value: value, pct: pct };
+    return { name: name, price: price, quantity: qty, value: value, pct: pct };
   }).filter(function(item) {
     return item.name !== "" && item.value > 0;
   });
@@ -3268,27 +3273,40 @@ function renderPortfolioHeatmap(chartData) {
     const it = r.item;
     const colors = getHeatmapColors(it.pct);
     const isSelected = it.name === selectedHeatmapName;
-    const showFull = r.w >= 24 && r.h >= 20;
-    const showMed = r.w >= 14 && r.h >= 13;
-    const showCompact = r.w >= 8 && r.h >= 8;
+    const showFull = r.w >= 25 && r.h >= 24;
+    const showMed = r.w >= 14 && r.h >= 17;
+    const showCompact = r.w >= 9 && r.h >= 10;
 
     let inner = "";
     if (showFull) {
       inner =
-        '<div><div class="heatmap-tile-name">' + escapeHtml(it.name) + '</div>' +
-        '<div class="heatmap-tile-meta">' + formatNumber(it.value) + ' €</div></div>' +
-        '<div><div class="heatmap-tile-pct ' + colors.textCls + '">' + formatSignedPercent(it.pct / 100) + '</div>' +
-        '<div class="heatmap-tile-meta">' + formatShare(it.share) + ' · ' + formatQuantity(it.quantity) + ' Stk.</div></div>';
+        '<div class="heatmap-tile-name">' + escapeHtml(it.name) + '</div>' +
+        '<div class="heatmap-tile-details">' +
+          '<div class="heatmap-tile-meta heatmap-tile-price ' + colors.textCls + '">' + formatNumber(it.price) + ' €</div>' +
+          '<div class="heatmap-tile-pct ' + colors.textCls + '">' + formatSignedPercent(it.pct / 100) + '</div>' +
+          '<div class="heatmap-tile-meta">' + formatNumber(it.value) + ' €</div>' +
+          '<div class="heatmap-tile-meta">' + formatShare(it.share) + ' · ' + formatQuantity(it.quantity) + ' Stk.</div>' +
+        '</div>';
     } else if (showMed) {
       inner =
         '<div class="heatmap-tile-name">' + escapeHtml(it.name) + '</div>' +
-        '<div><div class="heatmap-tile-pct ' + colors.textCls + '">' + formatSignedPercent(it.pct / 100) + '</div>' +
-        '<div class="heatmap-tile-meta">' + formatShare(it.share) + '</div></div>';
+        '<div class="heatmap-tile-details">' +
+          '<div class="heatmap-tile-meta heatmap-tile-price ' + colors.textCls + '">' + formatNumber(it.price) + ' €</div>' +
+          '<div class="heatmap-tile-pct ' + colors.textCls + '">' + formatSignedPercent(it.pct / 100) + '</div>' +
+          '<div class="heatmap-tile-meta">' + formatNumber(it.value) + ' €</div>' +
+          '<div class="heatmap-tile-meta">' + formatShare(it.share) + '</div>' +
+        '</div>';
     } else if (showCompact) {
-      inner = '<div class="heatmap-tile-name" style="font-size:9px;">' + escapeHtml(it.name) + '</div>';
+      inner =
+        '<div class="heatmap-tile-name" style="font-size:9px;">' + escapeHtml(it.name) + '</div>' +
+        '<div class="heatmap-tile-details">' +
+          '<div class="heatmap-tile-meta heatmap-tile-price ' + colors.textCls + '">' + formatNumber(it.price) + ' €</div>' +
+          '<div class="heatmap-tile-pct ' + colors.textCls + '">' + formatSignedPercent(it.pct / 100) + '</div>' +
+        '</div>';
     }
 
     return '<div class="heatmap-tile' + (isSelected ? ' is-selected' : '') + '" data-heatmap-name="' + escapeHtml(it.name) + '"' +
+      ' title="' + escapeHtml(it.name + ' · ' + formatNumber(it.price) + ' € · ' + formatSignedPercent(it.pct / 100)) + '"' +
       ' style="left:calc(' + r.x.toFixed(3) + '% + ' + gap + 'px);top:calc(' + r.y.toFixed(3) + '% + ' + gap + 'px);' +
       'width:calc(' + r.w.toFixed(3) + '% - ' + (gap * 2) + 'px);height:calc(' + r.h.toFixed(3) + '% - ' + (gap * 2) + 'px);' +
       'background:' + colors.bg + ';border:1px solid ' + colors.border + ';">' +
@@ -3300,8 +3318,11 @@ function renderPortfolioHeatmap(chartData) {
     if (!infoEl || !found) return;
     const pctCls = found.pct > 0 ? "positive" : found.pct < 0 ? "negative" : "neutral";
     infoEl.innerHTML =
-      '<strong>' + escapeHtml(found.name) + ' (' + formatQuantity(found.quantity) + ' Stk.)</strong>' +
-      '<span>' + formatNumber(found.value) + ' € · ' + formatShare(found.share) + ' · <b class="' + pctCls + '">' + formatSignedPercent(found.pct / 100) + '</b></span>';
+      '<div class="heatmap-info-top"><strong>' + escapeHtml(found.name) + '</strong></div>' +
+      '<div class="heatmap-info-meta ' + pctCls + '">' + formatNumber(found.price) + ' €</div>' +
+      '<div class="heatmap-info-meta ' + pctCls + '">' + formatSignedPercent(found.pct / 100) + '</div>' +
+      '<div class="heatmap-info-meta">' + formatNumber(found.value) + ' €</div>' +
+      '<div class="heatmap-info-meta">' + formatShare(found.share) + ' · ' + formatQuantity(found.quantity) + ' Stk.</div>';
   }
 
   updateSelectedInfo(selectedHeatmapName);
@@ -4295,7 +4316,7 @@ function hideError() {
             cardId: "portfolioMergedCard",
             titleId: "portfolioCardTitle",
             attrName: "data-portfolio-tab",
-            defaultTab: "ytd",
+            defaultTab: "total",
             tabs: {
               ytd: { title: "YTD", panelId: "portfolioPanelYtd" },
               total: { title: "GESAMT", panelId: "portfolioPanelTotal" }

@@ -238,8 +238,32 @@
        ========================================================= */
 
     .delta-card {
-      padding: 25px;
+      --delta-card-padding: 25px;
+      padding: var(--delta-card-padding);
     }
+    .delta-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; height: 35px; }
+    .delta-card-header > .card-label { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+    .delta-refresh-countdown { color: inherit; font: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .delta-card .main-value { margin-top: 0; }
+    .delta-card > .comparison { margin-top: 16px; }
+    .delta-card > .weekly-summary { margin-top: 16px; padding-top: 12px; }
+    .delta-card .weekly-summary-values { margin-top: 6px; }
+    .delta-card .menu-trigger-btn {
+      position: relative;
+      flex: 0 0 35px;
+      width: 35px;
+      height: 35px;
+      padding: 0;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 50%;
+      background: rgba(255,255,255,0.09);
+      color: rgba(255,255,255,0.60);
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .delta-card .menu-trigger-btn:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.28); color: #ffffff; transform: none; box-shadow: none; }
+    .delta-card .menu-trigger-btn:active { transform: scale(0.92); }
 
     .card-label {
       display: flex;
@@ -733,11 +757,12 @@
       .app {
         max-width: 680px;
 
-        padding-top: 60px;
+        padding-top: 32px;
       }
 
       .delta-card {
-        padding: 34px;
+        --delta-card-padding: 34px;
+        padding: var(--delta-card-padding);
       }
 
       .chart-card {
@@ -783,7 +808,8 @@
       }
 
       .delta-card {
-        padding: 21px;
+        --delta-card-padding: 21px;
+        padding: var(--delta-card-padding);
       }
 
       .chart-card {
@@ -896,7 +922,7 @@
     .performance-swipe-dots { display: flex; justify-content: center; gap: 6px; margin-top: 9px; }
     .performance-swipe-dot { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,0.28); cursor: pointer; transition: width 180ms ease, background 180ms ease; }
     .performance-swipe-dot.is-active { width: 18px; border-radius: 4px; background: rgba(255,255,255,0.78); }
-    .compact-intraday-row { padding: 5px 3px; border-bottom: 1px solid rgba(255,255,255,0.09); }
+    .compact-intraday-row { padding: 5px 3px 4px; border-bottom: 1px solid rgba(255,255,255,0.09); }
     .compact-intraday-row:first-child { padding-top: 0; }
     .compact-intraday-row:last-child { padding-bottom: 0; border-bottom: 0; }
     .compact-intraday-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; row-gap: 1px; align-items: center; }
@@ -977,12 +1003,15 @@
     .watchlist-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent; }
     .watchlist-list::-webkit-scrollbar { width: 5px; }
     .watchlist-list::-webkit-scrollbar-thumb { border-radius: 5px; background: rgba(255,255,255,0.22); }
-    .watchlist-row { padding: 6px 3px; border-bottom: 1px solid rgba(255,255,255,0.09); }
+    .watchlist-row { padding: 3px 3px; border-bottom: 1px solid rgba(255,255,255,0.09); }
     .watchlist-row:last-child { border-bottom: 0; }
     .watchlist-row-top, .watchlist-row-prices { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
     .watchlist-row-name { min-width: 0; overflow: hidden; color: rgba(255,255,255,0.84); font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
     .watchlist-row-change { flex: 0 0 auto; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .watchlist-row-prices { margin-top: 3px; color: rgba(255,255,255,0.48); font-size: 10px; font-variant-numeric: tabular-nums; }
+    .watchlist-row-prices { margin-top: 2px; color: rgba(255,255,255,0.48); font-size: 10px; font-variant-numeric: tabular-nums; }
+    .watchlist-bar { position: relative; height: 3px; margin-top: 3px; overflow: hidden; border-radius: 3px; background: rgba(255,255,255,0.06); }
+    .watchlist-bar .compact-bar-zero { background: rgba(255,255,255,0.3); }
+    .watchlist-bar .compact-bar-positive, .watchlist-bar .compact-bar-negative { display: block; position: absolute; top: 0; height: 3px; border-radius: 3px; }
     .heatmap-tile {
       position: absolute;
       box-sizing: border-box;
@@ -1024,9 +1053,9 @@
     .compact-intraday-gs { grid-column: 1 / -1; grid-row: 2; min-width: 0; text-align: right; color: rgba(255,255,255,0.43); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .compact-intraday-top.has-spark .compact-intraday-gs { grid-column: 3; font-size: 9px; }
     .compact-intraday-gs span { padding: 0 2px; }
-    .compact-bar-area { position: relative; height: 4px; margin-top: 4px; overflow: hidden; border-radius: 3px; background: rgba(255,255,255,0.06); }
+    .compact-bar-area { position: relative; height: 3px; margin-top: 4px; overflow: hidden; border-radius: 3px; background: rgba(255,255,255,0.06); }
     .compact-bar-zero { position: absolute; z-index: 2; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(255,255,255,0.3); }
-    .compact-bar-area .compact-bar-positive, .compact-bar-area .compact-bar-negative { position: absolute; top: 0; height: 4px; border-radius: 3px; }
+    .compact-bar-area .compact-bar-positive, .compact-bar-area .compact-bar-negative { position: absolute; top: 0; height: 3px; border-radius: 3px; }
     .compact-bar-positive { left: 50%; background: linear-gradient(90deg,rgba(58,218,135,0.45),rgba(83,250,162,0.98)); }
     .compact-bar-negative { right: 50%; background: linear-gradient(90deg,rgba(255,81,105,0.98),rgba(255,81,105,0.45)); }
     .trend-graph-card { margin-top: 17px; }
@@ -1068,6 +1097,16 @@
     .intraday-tooltip.is-visible { opacity: 1; }
     .trend-stock-option.is-unconfigured { opacity: 0.48; }
     .intraday-ls-tag { font-size: 8px; padding: 1px 5px; border-radius: 5px; background: rgba(58, 142, 255, 0.22); color: #8ec5ff; font-weight: 700; letter-spacing: 0.4px; flex: 0 0 auto; }
+    .intraday-ls-tag.is-updating-positive { animation: lsLogoBlinkPositive 3s ease-in-out; }
+    .intraday-ls-tag.is-updating-negative { animation: lsLogoBlinkNegative 3s ease-in-out; }
+    @keyframes lsLogoBlinkPositive {
+      0%, 100% { background: rgba(58,142,255,0.22); color: #8ec5ff; box-shadow: none; }
+      18%, 72% { background: rgba(83,250,162,0.42); color: #53faa2; box-shadow: 0 0 9px rgba(83,250,162,0.76); }
+    }
+    @keyframes lsLogoBlinkNegative {
+      0%, 100% { background: rgba(58,142,255,0.22); color: #8ec5ff; box-shadow: none; }
+      18%, 72% { background: rgba(255,81,105,0.42); color: #ff6b81; box-shadow: 0 0 9px rgba(255,81,105,0.76); }
+    }
     .previous-weeks-summary { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
     .previous-week-tiles { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin-top: 9px; }
     .previous-week-tile { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 9px 4px; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; background: rgba(255,255,255,0.045); text-align: center; }
@@ -1681,25 +1720,6 @@
          HEADER
          ===================================================== -->
 
-    <header class="header">
-
-      <div class="header-top-row">
-        <h1 class="header-title">
-          LIVE DASHBOARD
-        </h1>
-        
-        <button id="openMenuBtn" class="menu-trigger-btn" aria-label="Menü & Einstellungen öffnen" title="Menü & Einstellungen">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17" x2="20" y2="17"></line>
-          </svg>
-          <span id="menuAuthBadge" class="menu-auth-badge" title="Authentifizierungsstatus"></span>
-        </button>
-      </div>
-
-    </header>
-
     <div id="dashboardTiles">
 
     <!-- =====================================================
@@ -1708,13 +1728,19 @@
 
     <section class="glass-card delta-card" data-dashboard-tile="intradayDelta" data-dashboard-title="Intraday Delta">
 
-
-      <div class="card-label">
-
-        <span class="indicator"></span>
-
-        INTRADAY DELTA ( HEUTE,<span id="intradayTradeTime">–</span>)
-
+      <div class="delta-card-header">
+        <div class="card-label">
+          <span class="indicator"></span>
+          <span>INTRADAY (<span id="intradayTradeTime">–</span>, <span id="refreshCountdown" class="delta-refresh-countdown" aria-live="off">10 s</span>)</span>
+        </div>
+        <button id="openMenuBtn" class="menu-trigger-btn" aria-label="Menü & Einstellungen öffnen" title="Menü & Einstellungen">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <span id="menuAuthBadge" class="menu-auth-badge" title="Authentifizierungsstatus"></span>
+        </button>
       </div>
 
 
@@ -2208,7 +2234,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.29</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.30</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2242,6 +2268,21 @@ const savedRefreshInterval = localStorage.getItem("dashboard_refresh_interval");
 let refreshIntervalMs = savedRefreshInterval === null ? 10000 : Number(savedRefreshInterval);
 if (![0, 10000, 30000, 60000].includes(refreshIntervalMs)) refreshIntervalMs = 10000;
 let refreshTimer = null;
+let refreshCountdownTimer = null;
+let nextDashboardRefreshAt = 0;
+
+function updateRefreshCountdown() {
+  const countdown = document.getElementById("refreshCountdown");
+  if (!countdown) return;
+  if (!currentAuthToken) {
+    countdown.innerText = "–";
+  } else if (refreshIntervalMs <= 0) {
+    countdown.innerText = "manuell";
+  } else {
+    const seconds = Math.max(0, Math.ceil((nextDashboardRefreshAt - Date.now()) / 1000));
+    countdown.innerText = ("0" + seconds).slice(-2) + "s";
+  }
+}
 
 function loadDashboard(isManual) {
   hideError();
@@ -2843,15 +2884,7 @@ function renderCompactPeriod(data, listId, period) {
 function updateCompactIntradayLsPrice(stockName, data) {
   if (!stockName || !data || !data.ok) return;
 
-  let price = null;
-  if (data.currentPrice !== null && data.currentPrice !== undefined && !isNaN(Number(data.currentPrice))) {
-    price = Number(data.currentPrice);
-  } else if (Array.isArray(data.points) && data.points.length) {
-    const lastPt = data.points[data.points.length - 1];
-    if (lastPt && !isNaN(Number(lastPt[1]))) {
-      price = Number(lastPt[1]);
-    }
-  }
+  const price = getLsCurrentPrice(data);
 
   const escapedName = stockName.replace(/"/g, '\\"');
 
@@ -2873,6 +2906,20 @@ function updateCompactIntradayLsPrice(stockName, data) {
       }
     }
   }
+}
+
+function getLsCurrentPrice(data) {
+  if (!data) return null;
+  if (data.currentPrice !== null && data.currentPrice !== undefined && isFinite(Number(data.currentPrice))) {
+    return Number(data.currentPrice);
+  }
+  if (Array.isArray(data.points) && data.points.length) {
+    const lastPoint = data.points[data.points.length - 1];
+    if (lastPoint && lastPoint[1] !== null && lastPoint[1] !== undefined && isFinite(Number(lastPoint[1]))) {
+      return Number(lastPoint[1]);
+    }
+  }
+  return null;
 }
 
 function renderPreviousWeekTiles(trendData) {
@@ -3220,6 +3267,12 @@ function renderWatchlist(data) {
     return;
   }
 
+  let maxAbsolutePercent = 0;
+  entries.forEach(function(item) {
+    maxAbsolutePercent = Math.max(maxAbsolutePercent, Math.abs(Number(item.changePercent) || 0));
+  });
+  if (!maxAbsolutePercent) maxAbsolutePercent = 1;
+
   list.innerHTML = entries.map(function(item) {
     const name = String(item.name || "").trim();
     const previousPrice = Number(item.previousPrice) || 0;
@@ -3228,6 +3281,9 @@ function renderWatchlist(data) {
     const changePercent = Number(item.changePercent) || 0;
     const colorValue = changeEuro || changePercent;
     const valueClass = colorValue > 0 ? "positive" : colorValue < 0 ? "negative" : "neutral";
+    const barClass = changePercent > 0 ? "compact-bar-positive" : "compact-bar-negative";
+    const barWidth = Math.abs(changePercent) / maxAbsolutePercent * 50;
+    const bar = changePercent === 0 ? "" : '<span class="' + barClass + '" style="width:' + barWidth + '%"></span>';
     return '<div class="watchlist-row">' +
       '<div class="watchlist-row-top">' +
         '<span class="watchlist-row-name" title="' + escapeHtml(name) + '">' + escapeHtml(name) + '</span>' +
@@ -3236,6 +3292,7 @@ function renderWatchlist(data) {
       '</div>' +
       '<div class="watchlist-row-prices"><span>Vortag: ' + formatNumber(previousPrice) + ' €</span>' +
         '<span>Aktuell: ' + formatNumber(currentPrice) + ' €</span></div>' +
+      '<div class="watchlist-bar"><span class="compact-bar-zero"></span>' + bar + '</div>' +
     '</div>';
   }).join("");
   syncWatchlistCardHeight();
@@ -3530,7 +3587,15 @@ function fetchIntradayDotColor(stockName) {
 }
 
 function updateIntradayDotColor(stockName, data) {
+  const previousPrice = intradayLsPrices[stockName] !== undefined
+    ? Number(intradayLsPrices[stockName])
+    : getLsCurrentPrice(intradayLsSeriesCache[stockName]);
+  const currentPrice = data && data.ok ? getLsCurrentPrice(data) : null;
   updateCompactIntradayLsPrice(stockName, data);
+  if (previousPrice !== null && isFinite(previousPrice) && currentPrice !== null) {
+    if (currentPrice > previousPrice) blinkLsBadges(stockName, "positive");
+    else if (currentPrice < previousPrice) blinkLsBadges(stockName, "negative");
+  }
   if (data && data.ok && Array.isArray(data.points) && data.points.length) {
     intradayLsSeriesCache[stockName] = data;
     renderPortfolioIntradayGraph();
@@ -3543,6 +3608,23 @@ function updateIntradayDotColor(stockName, data) {
   if (!data || !data.ok || data.currentPrice === null || data.previousDay === null) return;
   const diff = Number(data.currentPrice) - Number(data.previousDay);
   dot.style.background = diff > 0 ? "#53faa2" : diff < 0 ? "#ff5169" : "rgba(255,255,255,0.45)";
+}
+
+function blinkLsBadges(stockName, direction) {
+  if (!stockName || (direction !== "positive" && direction !== "negative")) return;
+  const updateClass = direction === "positive" ? "is-updating-positive" : "is-updating-negative";
+  document.querySelectorAll(".intraday-ls-tag").forEach(function(tag) {
+    if (tag.textContent.trim() !== "L&S") return;
+    const compactHolder = tag.closest("[data-ls-stock]");
+    const pickerHolder = tag.closest("[data-intraday-name]");
+    const taggedName = compactHolder
+      ? compactHolder.getAttribute("data-ls-stock")
+      : pickerHolder ? pickerHolder.getAttribute("data-intraday-name") : "";
+    if (taggedName !== stockName) return;
+    tag.classList.remove("is-updating-positive", "is-updating-negative");
+    void tag.offsetWidth;
+    tag.classList.add(updateClass);
+  });
 }
 
 function updateIntradayPickerSelection() {
@@ -4570,12 +4652,21 @@ function hideError() {
 
         function startAutoRefresh() {
           if (refreshTimer) clearInterval(refreshTimer);
+          if (refreshCountdownTimer) clearInterval(refreshCountdownTimer);
           if (refreshIntervalMs > 0) {
+            nextDashboardRefreshAt = Date.now() + refreshIntervalMs;
+            updateRefreshCountdown();
+            refreshCountdownTimer = setInterval(updateRefreshCountdown, 1000);
             refreshTimer = setInterval(function() {
               if (!document.hidden && currentAuthToken) {
                 loadDashboard();
               }
+              nextDashboardRefreshAt = Date.now() + refreshIntervalMs;
+              updateRefreshCountdown();
             }, refreshIntervalMs);
+          } else {
+            nextDashboardRefreshAt = 0;
+            updateRefreshCountdown();
           }
         }
 

@@ -972,6 +972,17 @@
     .allocation-previous-value { flex: 0 0 auto; white-space: nowrap; }
     .heatmap-card { margin-top: 17px; }
     .heatmap-stage { position: relative; width: 100%; height: 340px; margin-top: 6px; border-radius: 14px; overflow: hidden; }
+    .watchlist-card { margin-top: 17px; display: flex; flex-direction: column; overflow: hidden; }
+    .watchlist-card .chart-header { flex: 0 0 auto; margin-bottom: 10px; }
+    .watchlist-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent; }
+    .watchlist-list::-webkit-scrollbar { width: 5px; }
+    .watchlist-list::-webkit-scrollbar-thumb { border-radius: 5px; background: rgba(255,255,255,0.22); }
+    .watchlist-row { padding: 6px 3px; border-bottom: 1px solid rgba(255,255,255,0.09); }
+    .watchlist-row:last-child { border-bottom: 0; }
+    .watchlist-row-top, .watchlist-row-prices { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+    .watchlist-row-name { min-width: 0; overflow: hidden; color: rgba(255,255,255,0.84); font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .watchlist-row-change { flex: 0 0 auto; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .watchlist-row-prices { margin-top: 3px; color: rgba(255,255,255,0.48); font-size: 10px; font-variant-numeric: tabular-nums; }
     .heatmap-tile {
       position: absolute;
       box-sizing: border-box;
@@ -1924,6 +1935,19 @@
   </div>
 </section>
 
+<section class="glass-card chart-card watchlist-card" data-dashboard-tile="watchlist" data-dashboard-title="Watchlist">
+  <div class="chart-header">
+    <div>
+      <div class="card-label"><span class="indicator"></span>BEOBACHTUNG</div>
+      <div class="chart-title">Watchlist</div>
+    </div>
+    <div class="chart-unit">€</div>
+  </div>
+  <div id="watchlistList" class="watchlist-list">
+    <div class="chart-loading">Daten werden geladen...</div>
+  </div>
+</section>
+
 </div>
 
 <section class="glass-card chart-card combined-chart-card red-led-card dashboard-hidden-card">
@@ -2184,7 +2208,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.28</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.29</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2293,6 +2317,7 @@ function loadDashboard(isManual) {
       renderMenuHoldings(data.holdingsData || data.chartData);
       renderPortfolioAllocation(data.chartData);
       renderPortfolioHeatmap(data.chartData);
+      renderWatchlist(data.watchlistData || []);
       renderIntradayStockPicker(data.ytdData, data.lsIds || {});
       renderPortfolioIntradayGraph();
     })
@@ -3160,6 +3185,60 @@ function renderPortfolioAllocation(chartData) {
       el.classList.toggle("is-active", el.getAttribute("data-alloc-idx") === activeIdx);
     });
   });
+}
+
+let watchlistHeightSyncFrame = 0;
+
+function syncWatchlistCardHeight() {
+  if (watchlistHeightSyncFrame) cancelAnimationFrame(watchlistHeightSyncFrame);
+  watchlistHeightSyncFrame = requestAnimationFrame(function() {
+    watchlistHeightSyncFrame = 0;
+    const portfolioCard = document.getElementById("portfolioMergedCard");
+    const watchlistCard = document.querySelector(".watchlist-card");
+    if (!portfolioCard || !watchlistCard) return;
+
+    const portfolioWasHidden = portfolioCard.classList.contains("dashboard-user-hidden");
+    if (portfolioWasHidden) portfolioCard.classList.remove("dashboard-user-hidden");
+    const targetHeight = portfolioCard.getBoundingClientRect().height;
+    if (portfolioWasHidden) portfolioCard.classList.add("dashboard-user-hidden");
+    if (targetHeight > 0) watchlistCard.style.height = targetHeight + "px";
+  });
+}
+
+window.addEventListener("resize", syncWatchlistCardHeight);
+
+function renderWatchlist(data) {
+  const list = document.getElementById("watchlistList");
+  if (!list) return;
+  const entries = (Array.isArray(data) ? data : []).filter(function(item) {
+    return item && String(item.name || "").trim() !== "";
+  });
+
+  if (!entries.length) {
+    list.innerHTML = '<div class="chart-loading">Keine Titel in der Beobachtungsliste</div>';
+    syncWatchlistCardHeight();
+    return;
+  }
+
+  list.innerHTML = entries.map(function(item) {
+    const name = String(item.name || "").trim();
+    const previousPrice = Number(item.previousPrice) || 0;
+    const currentPrice = Number(item.currentPrice) || 0;
+    const changeEuro = Number(item.changeEuro) || 0;
+    const changePercent = Number(item.changePercent) || 0;
+    const colorValue = changeEuro || changePercent;
+    const valueClass = colorValue > 0 ? "positive" : colorValue < 0 ? "negative" : "neutral";
+    return '<div class="watchlist-row">' +
+      '<div class="watchlist-row-top">' +
+        '<span class="watchlist-row-name" title="' + escapeHtml(name) + '">' + escapeHtml(name) + '</span>' +
+        '<span class="watchlist-row-change ' + valueClass + '">' + formatSignedEuro(changeEuro) +
+        ' (' + formatSignedPercent(changePercent / 100) + ')</span>' +
+      '</div>' +
+      '<div class="watchlist-row-prices"><span>Vortag: ' + formatNumber(previousPrice) + ' €</span>' +
+        '<span>Aktuell: ' + formatNumber(currentPrice) + ' €</span></div>' +
+    '</div>';
+  }).join("");
+  syncWatchlistCardHeight();
 }
 
 let lastHeatmapChartData = null;
@@ -4165,7 +4244,8 @@ function hideError() {
           "fourWeekTrend",
           "portfolioPerformance",
           "allocation",
-          "heatmap"
+          "heatmap",
+          "watchlist"
         ];
 
         function getDashboardTileCards() {

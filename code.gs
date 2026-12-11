@@ -107,7 +107,21 @@ function getDashboardData() {
   const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheet = getSheet(spreadsheet, 'MSD_small_2026');
   const trendSheet = getSheet(spreadsheet, 'MSD_trend_2026');
+  const watchlistSheet = getSheet(spreadsheet, 'Beobachtung_2026');
   const trendData = trendSheet.getRange('A2:F21').getValues();
+  const watchlistData = watchlistSheet.getRange('A2:E51').getValues()
+    .map(function(row) {
+      return {
+        name: String(row[0] || '').trim(),
+        previousPrice: Number(row[1]) || 0,
+        currentPrice: Number(row[2]) || 0,
+        changeEuro: Number(row[3]) || 0,
+        changePercent: Number(row[4]) || 0
+      };
+    })
+    .filter(function(item) {
+      return item.name !== '';
+    });
 
   // ----------------------------------------------------------
   // INTRADAY DELTA
@@ -270,6 +284,8 @@ function getDashboardData() {
     totalData: totalData,
 
     trendData: trendData,
+
+    watchlistData: watchlistData,
 
     holdingsData: holdingsData,
 

@@ -389,7 +389,7 @@ function getLsIntradayData(name, explicitId) {
   };
 
   try {
-    cache.put(cacheKey, JSON.stringify(result), 20);
+    cache.put(cacheKey, JSON.stringify(result), 10);
   } catch (e) {
     // Cache-Limit ignorieren falls Serie sehr groß
   }

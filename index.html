@@ -243,7 +243,8 @@
     }
     .delta-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; height: 35px; }
     .delta-card-header > .card-label { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
-    .delta-refresh-countdown { color: inherit; font: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .delta-heading-title { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
+    .delta-heading-title::after { content: ""; position: absolute; left: 0; bottom: -5px; width: calc(100% + 8px); height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(83,250,162,0.95), rgba(83,250,162,0.38)); transform: scaleX(var(--refresh-progress, 1)); transform-origin: left center; transition: transform 1s linear; pointer-events: none; }
     .delta-card .main-value { margin-top: 0; }
     .delta-card > .comparison { margin-top: 16px; }
     .delta-card > .weekly-summary { margin-top: 16px; padding-top: 12px; }
@@ -1097,8 +1098,8 @@
     .intraday-tooltip.is-visible { opacity: 1; }
     .trend-stock-option.is-unconfigured { opacity: 0.48; }
     .intraday-ls-tag { font-size: 8px; padding: 1px 5px; border-radius: 5px; background: rgba(58, 142, 255, 0.22); color: #8ec5ff; font-weight: 700; letter-spacing: 0.4px; flex: 0 0 auto; }
-    .intraday-ls-tag.is-updating-positive { animation: lsLogoBlinkPositive 3s ease-in-out; }
-    .intraday-ls-tag.is-updating-negative { animation: lsLogoBlinkNegative 3s ease-in-out; }
+    .intraday-ls-tag.is-updating-positive { animation: lsLogoBlinkPositive 10s ease-in-out; }
+    .intraday-ls-tag.is-updating-negative { animation: lsLogoBlinkNegative 10s ease-in-out; }
     @keyframes lsLogoBlinkPositive {
       0%, 100% { background: rgba(58,142,255,0.22); color: #8ec5ff; box-shadow: none; }
       18%, 72% { background: rgba(83,250,162,0.42); color: #53faa2; box-shadow: 0 0 9px rgba(83,250,162,0.76); }
@@ -1731,7 +1732,7 @@
       <div class="delta-card-header">
         <div class="card-label">
           <span class="indicator"></span>
-          <span>INTRADAY (<span id="intradayTradeTime">–</span>, <span id="refreshCountdown" class="delta-refresh-countdown" aria-live="off">10 s</span>)</span>
+          <span id="intradayHeadingTitle" class="delta-heading-title">INTRADAY (<span id="intradayTradeTime">–</span>)</span>
         </div>
         <button id="openMenuBtn" class="menu-trigger-btn" aria-label="Menü & Einstellungen öffnen" title="Menü & Einstellungen">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -2234,7 +2235,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.30</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.31</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2272,16 +2273,13 @@ let refreshCountdownTimer = null;
 let nextDashboardRefreshAt = 0;
 
 function updateRefreshCountdown() {
-  const countdown = document.getElementById("refreshCountdown");
-  if (!countdown) return;
-  if (!currentAuthToken) {
-    countdown.innerText = "–";
-  } else if (refreshIntervalMs <= 0) {
-    countdown.innerText = "manuell";
-  } else {
-    const seconds = Math.max(0, Math.ceil((nextDashboardRefreshAt - Date.now()) / 1000));
-    countdown.innerText = ("0" + seconds).slice(-2) + "s";
-  }
+  const title = document.getElementById("intradayHeadingTitle");
+  if (!title) return;
+  const remainingMs = currentAuthToken && refreshIntervalMs > 0
+    ? Math.max(0, nextDashboardRefreshAt - Date.now())
+    : 0;
+  const progress = refreshIntervalMs > 0 ? Math.min(1, remainingMs / refreshIntervalMs) : 0;
+  title.style.setProperty("--refresh-progress", String(progress));
 }
 
 function loadDashboard(isManual) {

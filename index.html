@@ -42,24 +42,24 @@
       background:
         radial-gradient(
           circle at 10% 0%,
-          rgba(58, 142, 255, 0.58),
+          rgba(115, 132, 156, 0.42),
           transparent 36%
         ),
         radial-gradient(
           circle at 95% 28%,
-          rgba(170, 73, 255, 0.42),
+          rgba(139, 130, 151, 0.30),
           transparent 40%
         ),
         radial-gradient(
           circle at 15% 100%,
-          rgba(0, 203, 255, 0.28),
+          rgba(108, 132, 147, 0.23),
           transparent 40%
         ),
         linear-gradient(
           150deg,
-          #070a14,
-          #10172b 50%,
-          #070a14
+          #0b0d12,
+          #171a20 50%,
+          #0b0d12
         );
 
       background-attachment: fixed;
@@ -280,6 +280,7 @@
     .dashboard-hidden-card {
       display: none !important;
     }
+    .dashboard-user-hidden { display: none !important; }
 
 
     .main-value {
@@ -881,6 +882,7 @@
     .ytd-legend-item:hover, .ytd-legend-item:focus, .ytd-legend-item.is-selected { background: rgba(255,255,255,0.10); outline: none; }
     .ytd-legend-copy { min-width: 0; overflow-wrap: anywhere; }
     .ytd-legend-copy strong { display: block; margin-top: 3px; color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .ytd-legend-percent { display: block; margin-top: 2px; font-size: 10px; font-variant-numeric: tabular-nums; }
     .ytd-legend-dot { width: 10px; height: 10px; flex: 0 0 10px; margin-top: 3px; border-radius: 50%; }
     @media (max-width: 380px) { .ytd-donut { width: 242px; height: 242px; flex-basis: 242px; } .ytd-donut-center { width: 141px; height: 141px; } .ytd-pie-legend { grid-template-columns: 1fr; } }    .standalone-card { margin-top: 17px; }
     .standalone-row { margin-bottom: 16px; }
@@ -906,6 +908,107 @@
     .compact-intraday-spark:active { transform: scale(0.94); opacity: 0.82; }
     .compact-intraday-spark svg { display: block; width: 100%; height: 100%; }
     .intraday-graph-card { scroll-margin-top: 14px; }
+    .chart-header-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+    @media (max-width: 390px) {
+      .chart-header .chart-title { font-size: 17px; }
+      .portfolio-toggle-btn { padding: 0 9px; font-size: 10.5px; }
+    }
+    .portfolio-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .portfolio-toggle-btn {
+      height: 27px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.56);
+      font-size: 11px;
+      font-weight: 650;
+      font-family: inherit;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .portfolio-toggle-btn.is-active {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    .allocation-card { margin-top: 17px; }
+    .allocation-stage { position: relative; width: 100%; margin-top: 6px; }
+    .allocation-svg { position: absolute; left: 0; top: 0; width: 72px; height: 100%; display: block; overflow: visible; }
+    .allocation-seg { cursor: pointer; transition: opacity 0.18s ease; }
+    .allocation-labels { position: absolute; left: 76px; right: 0; top: 0; bottom: 0; }
+    .allocation-label-item {
+      position: absolute;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.18s ease, opacity 0.18s ease;
+    }
+    .allocation-label-item:hover, .allocation-label-item.is-active { background: rgba(255,255,255,0.08); }
+    .allocation-stage.has-active .allocation-label-item:not(.is-active),
+    .allocation-stage.has-active .allocation-seg:not(.is-active) { opacity: 0.35; }
+    .allocation-row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+    .allocation-name { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.88); }
+    .allocation-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .allocation-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; }
+    .allocation-val { flex: 0 0 auto; font-size: 11px; font-weight: 650; color: #ffffff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .allocation-row-sub { display: flex; justify-content: space-between; gap: 6px; margin-top: 1px; padding-left: 12px; font-size: 9.5px; color: rgba(255,255,255,0.48); font-variant-numeric: tabular-nums; }
+    .allocation-row-sub-left { display: inline-flex; gap: 6px; min-width: 0; }
+    .allocation-previous-value { flex: 0 0 auto; white-space: nowrap; }
+    .heatmap-card { margin-top: 17px; }
+    .heatmap-stage { position: relative; width: 100%; height: 340px; margin-top: 6px; border-radius: 14px; overflow: hidden; }
+    .heatmap-tile {
+      position: absolute;
+      box-sizing: border-box;
+      padding: 5px 6px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-start;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .heatmap-tile:active { transform: scale(0.97); }
+    .heatmap-tile.is-selected { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.85); filter: brightness(1.12); z-index: 2; }
+    .heatmap-tile-name { font-size: 10.5px; font-weight: 700; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+    .heatmap-tile-pct { font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+    .heatmap-tile-meta { font-size: 9px; color: rgba(255,255,255,0.82); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+    .heatmap-tile-details { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; min-width: 0; margin-top: auto; text-align: left; }
+    .heatmap-tile-details .heatmap-tile-pct { text-align: left; }
+    .heatmap-selected-info {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      min-height: 50px;
+    }
+    .heatmap-info-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+    .heatmap-info-top strong { min-width: 0; color: #ffffff; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .heatmap-info-top span { flex: 0 0 auto; color: rgba(255,255,255,0.85); font-weight: 600; white-space: nowrap; }
+    .heatmap-info-meta { color: rgba(255,255,255,0.58); font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .compact-intraday-ls { grid-column: 1; grid-row: 2; min-width: 0; font-size: 10px; white-space: nowrap; }
     .compact-intraday-gs { grid-column: 1 / -1; grid-row: 2; min-width: 0; text-align: right; color: rgba(255,255,255,0.43); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .compact-intraday-top.has-spark .compact-intraday-gs { grid-column: 3; font-size: 9px; }
@@ -1167,6 +1270,16 @@
       box-sizing: border-box;
       width: 100%;
     }
+    .tile-settings-desc { margin: 8px 0 10px; color: rgba(255,255,255,0.56); font-size: 11px; line-height: 1.4; }
+    .tile-settings-list { display: flex; flex-direction: column; }
+    .tile-setting-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 8px; min-height: 44px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .tile-setting-name { min-width: 0; color: rgba(255,255,255,0.88); font-size: 12px; font-weight: 600; }
+    .tile-setting-visible { display: inline-flex; align-items: center; gap: 5px; color: rgba(255,255,255,0.55); font-size: 10px; white-space: nowrap; cursor: pointer; }
+    .tile-setting-visible input { accent-color: #53faa2; }
+    .tile-setting-moves { display: inline-flex; gap: 4px; }
+    .tile-setting-move { width: 28px; height: 28px; border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.82); font: inherit; cursor: pointer; }
+    .tile-setting-move:disabled { opacity: 0.3; cursor: default; }
+    .tile-settings-reset { margin-top: 12px; }
     .menu-card-header {
       display: flex;
       align-items: center;
@@ -1576,12 +1689,13 @@
 
     </header>
 
+    <div id="dashboardTiles">
 
     <!-- =====================================================
          INTRADAY DELTA
          ===================================================== -->
 
-    <section class="glass-card delta-card">
+    <section class="glass-card delta-card" data-dashboard-tile="intradayDelta" data-dashboard-title="Intraday Delta">
 
 
       <div class="card-label">
@@ -1643,35 +1757,53 @@
 
         </section>
 
-<div id="performanceSwipeCarousel" class="performance-swipe-carousel" aria-label="Performance-Kacheln">
-  <div class="glass-card chart-card performance-swipe-viewport">
-    <div id="performanceSwipeTrack" class="performance-swipe-track">
-      <section class="performance-swipe-panel">
-        <div class="chart-header">
-          <div><div class="card-label"><span class="indicator"></span>PERFORMANCE</div><div class="chart-title">Intraday Delta</div></div>
-          <div class="chart-unit">€</div>
-        </div>
-        <div id="compactIntradayList" class="compact-intraday-list">
-          <div class="chart-loading">Daten werden geladen...</div>
-        </div>
-      </section>
-
-      <section class="performance-swipe-panel">
-        <div class="chart-header">
-          <div><div class="card-label"><span class="indicator"></span>PERFORMANCE</div><div class="chart-title">Woche</div></div>
-          <div class="chart-unit">€</div>
-        </div>
-        <div id="weeklyOnlyList" class="compact-intraday-list"><div class="chart-loading">Daten werden geladen...</div></div>
-      </section>
+<section id="compactPerformanceCard" class="glass-card chart-card compact-intraday-card" data-dashboard-tile="compactPerformance" data-dashboard-title="Performance Intraday Delta / Woche">
+  <div class="chart-header">
+    <div>
+      <div class="card-label"><span class="indicator"></span>PERFORMANCE</div>
+      <div class="chart-title" id="compactPerformanceTitle">Intraday Delta</div>
+    </div>
+    <div class="chart-header-actions">
+      <div class="portfolio-toggle" role="group" aria-label="Performance-Ansicht wählen">
+        <button type="button" class="portfolio-toggle-btn is-active" data-compact-tab="intraday" aria-pressed="true">Intraday</button>
+        <button type="button" class="portfolio-toggle-btn" data-compact-tab="week" aria-pressed="false">Woche</button>
+      </div>
+      <div class="chart-unit">€</div>
     </div>
   </div>
-  <div class="performance-swipe-dots" aria-label="Kachel auswählen">
-    <button type="button" class="performance-swipe-dot is-active" aria-label="Intraday Delta anzeigen" aria-pressed="true"></button>
-    <button type="button" class="performance-swipe-dot" aria-label="Woche anzeigen" aria-pressed="false"></button>
+  <div id="compactIntradayList" class="compact-intraday-list">
+    <div class="chart-loading">Daten werden geladen...</div>
   </div>
-</div>
+  <div id="weeklyOnlyList" class="compact-intraday-list" style="display:none;">
+    <div class="chart-loading">Daten werden geladen...</div>
+  </div>
+</section>
 
-<section class="glass-card chart-card intraday-graph-card">
+<section class="glass-card chart-card portfolio-intraday-card" style="display:none;">
+  <div class="chart-header">
+    <div>
+      <div class="card-label"><span class="indicator"></span>ECHTZEIT · L&amp;S DEPOT</div>
+      <div class="chart-title">Intraday Kurs kumuliert</div>
+    </div>
+    <div class="chart-unit">€</div>
+  </div>
+  <div class="trend-graph-summary">
+    <div><span>Gesamtveränderung (L&amp;S)</span><strong id="portfolioIntradayTotal">–</strong></div>
+    <div><span>vs. Vortag</span><strong id="portfolioIntradayPercent">–</strong></div>
+  </div>
+  <div class="trend-selected-title">
+    <span id="portfolioIntradaySubtitle">Kumuliertes Depot</span>
+    <strong id="portfolioIntradayTime">–</strong>
+  </div>
+  <div id="portfolioIntradayChart" class="intraday-selected-chart"><div class="chart-loading">Lade L&amp;S Depot-Daten...</div></div>
+  <div class="intraday-axis-row">
+    <span id="portfolioIntradayAxisStart">–</span>
+    <span id="portfolioIntradayAxisRange">–</span>
+    <span id="portfolioIntradayAxisEnd">–</span>
+  </div>
+</section>
+
+<section class="glass-card chart-card intraday-graph-card" data-dashboard-tile="intradayGraph" data-dashboard-title="Intraday Kurs">
   <div class="chart-header">
     <div>
       <div class="card-label"><span class="indicator"></span>ECHTZEIT · L&S</div>
@@ -1680,7 +1812,7 @@
     <div class="chart-unit">€</div>
   </div>
   <div class="trend-graph-summary">
-    <div><span>Aktueller Kurs</span><strong id="intradayGraphPrice">–</strong></div>
+    <div><span id="intradaySummaryLabel1">Aktueller Kurs</span><strong id="intradayGraphPrice">–</strong></div>
     <div><span>vs. Vortag</span><strong id="intradayGraphChange">–</strong></div>
   </div>
   <div class="trend-selected-title">
@@ -1696,7 +1828,7 @@
   <div id="intradayStockPicker" class="trend-stock-picker"><div class="chart-loading">Daten werden geladen...</div></div>
 </section>
 
-<section class="glass-card chart-card trend-graph-card">
+<section class="glass-card chart-card trend-graph-card" data-dashboard-tile="fourWeekTrend" data-dashboard-title="Performance 4 Wochen">
   <div class="chart-header">
     <div><div class="card-label"><span class="indicator"></span>PERFORMANCE</div><div class="chart-title">4 Wochen</div></div>
     <div class="chart-unit">€</div>
@@ -1714,12 +1846,21 @@
   <div id="trendStockPicker" class="trend-stock-picker"><div class="chart-loading">Daten werden geladen...</div></div>
 </section>
 
-<section class="glass-card chart-card portfolio-card">
+<section class="glass-card chart-card portfolio-card" id="portfolioMergedCard" data-dashboard-tile="portfolioPerformance" data-dashboard-title="Performance Gesamt / YTD">
       <div class="chart-header">
-        <div><div class="card-label"><span class="indicator"></span>PERFORMANCE</div><div class="chart-title">YTD</div></div>
-        <div class="chart-unit">€</div>
+        <div>
+          <div class="card-label"><span class="indicator"></span>PERFORMANCE</div>
+          <div class="chart-title" id="portfolioCardTitle">GESAMT</div>
+        </div>
+        <div class="chart-header-actions">
+          <div class="portfolio-toggle" role="group" aria-label="Zeitraum wählen">
+            <button type="button" class="portfolio-toggle-btn is-active" data-portfolio-tab="total" aria-pressed="true">Gesamt</button>
+            <button type="button" class="portfolio-toggle-btn" data-portfolio-tab="ytd" aria-pressed="false">YTD</button>
+          </div>
+          <div class="chart-unit">€</div>
+        </div>
       </div>
-      <div class="ytd-pie-layout">
+      <div id="portfolioPanelYtd" class="ytd-pie-layout" style="display:none;">
         <div id="ytdSignPie" class="ytd-donut">
           <svg id="ytdDonutSvg" viewBox="0 0 240 240" role="img" aria-label="YTD-Verteilung"></svg>
           <div class="ytd-donut-center">
@@ -1730,14 +1871,8 @@
         </div>
         <div id="ytdSelectedValue" class="ytd-selected-value" aria-live="polite"></div>
         <div id="ytdPieLegend" class="ytd-pie-legend"></div>
-      </div></section>
-
-<section class="glass-card chart-card portfolio-card">
-      <div class="chart-header">
-        <div><div class="card-label"><span class="indicator"></span>PERFORMANCE</div><div class="chart-title">GESAMT</div></div>
-        <div class="chart-unit">€</div>
       </div>
-      <div class="ytd-pie-layout">
+      <div id="portfolioPanelTotal" class="ytd-pie-layout">
         <div class="ytd-donut">
           <svg id="totalDonutSvg" viewBox="0 0 240 240" role="img" aria-label="Gesamtperformance-Verteilung"></svg>
           <div class="ytd-donut-center">
@@ -1750,6 +1885,46 @@
         <div id="totalPieLegend" class="ytd-pie-legend"></div>
       </div>
     </section>
+
+<section class="glass-card chart-card allocation-card" data-dashboard-tile="allocation" data-dashboard-title="Depot-Allokation">
+  <div class="chart-header">
+    <div>
+      <div class="card-label"><span class="indicator"></span>DEPOT · GEWICHTUNG</div>
+      <div class="chart-title">Depot-Allokation</div>
+    </div>
+    <div class="chart-unit">€</div>
+  </div>
+  <div class="trend-graph-summary">
+    <div><span>Gesamtwert</span><strong id="allocationTotalValue">–</strong></div>
+    <div><span>Positionen</span><strong id="allocationCount">–</strong></div>
+  </div>
+  <div id="allocationChartContainer">
+    <div class="chart-loading">Daten werden geladen...</div>
+  </div>
+</section>
+
+<section class="glass-card chart-card heatmap-card" data-dashboard-tile="heatmap" data-dashboard-title="Depot-Heatmap">
+  <div class="chart-header">
+    <div>
+      <div class="card-label"><span class="indicator"></span>DEPOT · INTRADAY HEATMAP</div>
+      <div class="chart-title">Depot-Heatmap</div>
+    </div>
+    <div class="chart-unit">€</div>
+  </div>
+  <div class="trend-graph-summary">
+    <div><span>Gesamtwert</span><strong id="heatmapTotalValue">–</strong></div>
+    <div><span>Fläche = Wert · Farbe = Intraday</span><strong id="heatmapCount">–</strong></div>
+  </div>
+  <div id="heatmapContainer">
+    <div class="chart-loading">Daten werden geladen...</div>
+  </div>
+  <div id="heatmapSelectedInfo" class="heatmap-selected-info" aria-live="polite">
+    <div class="heatmap-info-top"><strong>Kachel antippen für Details</strong><span>–</span></div>
+    <div class="heatmap-info-meta">Gewinn · Depotwert · Gewichtung · Stückzahl</div>
+  </div>
+</section>
+
+</div>
 
 <section class="glass-card chart-card combined-chart-card red-led-card dashboard-hidden-card">
 
@@ -1991,7 +2166,17 @@
           </div>
         </section>
 
-        <!-- Sektion 3: Info & System -->
+        <section class="glass-card menu-card">
+          <div class="card-label">
+            <span class="indicator"></span>
+            KACHELN · REIHENFOLGE & SICHTBARKEIT
+          </div>
+          <p class="tile-settings-desc">Ordne die aktuell sichtbaren Kacheln mit den Pfeilen und blende einzelne Kacheln ein oder aus. Die Auswahl wird in diesem Browser gespeichert.</p>
+          <div id="dashboardTileSettingsList" class="tile-settings-list"></div>
+          <button type="button" id="resetDashboardTileSettings" class="setting-action-btn tile-settings-reset">Standard wiederherstellen</button>
+        </section>
+
+        <!-- Systeminfo -->
         <section class="glass-card menu-card menu-info-card">
           <div class="card-label">
             <span class="indicator"></span>
@@ -1999,7 +2184,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.21</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.28</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2029,7 +2214,9 @@
 let dashboardRequestId = 0;
 
 let currentAuthToken = localStorage.getItem("dashboard_auth_token") || sessionStorage.getItem("dashboard_session_token") || "";
-let refreshIntervalMs = Number(localStorage.getItem("dashboard_refresh_interval")) || 10000;
+const savedRefreshInterval = localStorage.getItem("dashboard_refresh_interval");
+let refreshIntervalMs = savedRefreshInterval === null ? 10000 : Number(savedRefreshInterval);
+if (![0, 10000, 30000, 60000].includes(refreshIntervalMs)) refreshIntervalMs = 10000;
 let refreshTimer = null;
 
 function loadDashboard(isManual) {
@@ -2103,7 +2290,11 @@ function loadDashboard(isManual) {
       renderCompactPeriod(data.weeklyData, "weeklyOnlyList", "week");
       renderTrendGraph(data.trendData);
       renderPreviousWeekTiles(data.trendData);
+      renderMenuHoldings(data.holdingsData || data.chartData);
+      renderPortfolioAllocation(data.chartData);
+      renderPortfolioHeatmap(data.chartData);
       renderIntradayStockPicker(data.ytdData, data.lsIds || {});
+      renderPortfolioIntradayGraph();
     })
     .catch(function(error) {
       if (error.message === "AUTH_REQUIRED") {
@@ -2411,12 +2602,12 @@ function renderPortfolioDonut(data, totalValue, totalPercentage, prefix) {
     svgMarkup += '<path class="ytd-donut-slice" data-index="' + item.index + '" d="' + ringPath(cursor, end) +
       '" fill="' + color + '" tabindex="0" role="button" aria-label="' + escapeHtml(item.name) +
       ': ' + escapeHtml(formatSignedEuro(item.value)) + '"><title>' + escapeHtml(item.name) +
-      ' · ' + escapeHtml(formatSignedEuro(item.value)) + ' · ' + escapeHtml(formatShare(share)) + '</title></path>';
+      ' · ' + escapeHtml(formatSignedEuro(item.value)) + ' · ' + escapeHtml(formatSignedPercent(item.percentage)) + '</title></path>';
     legendHtml += '<button type="button" class="ytd-legend-item" data-index="' + item.index + '">' +
       '<span class="ytd-legend-dot" style="background:' + color + '"></span>' +
       '<span class="ytd-legend-copy"><span>' + escapeHtml(item.name) + '</span><strong>' +
-      formatSignedEuro(item.value) + ' · ' + formatShare(share) + '</strong></span></button>';
-    item.share = share;
+      formatSignedEuro(item.value) + '</strong><span class="ytd-legend-percent ' + (item.percentage > 0 ? 'positive' : item.percentage < 0 ? 'negative' : 'neutral') + '">' +
+      formatSignedPercent(item.percentage) + '</span></span></button>';
     item.color = color;
     cursor = end;
   });
@@ -2441,7 +2632,7 @@ function renderPortfolioDonut(data, totalValue, totalPercentage, prefix) {
       selectedPath.setAttribute("transform", "translate(120 120) scale(1.045) translate(-120 -120)");
       selectedPath.classList.add("is-selected");
     }
-    selectEntry(item, item.share);
+    selectEntry(item, item.amount / sum * 100);
   }
   svg.querySelectorAll(".ytd-donut-slice").forEach(function(path) {
     path.addEventListener("click", function() { choose(path.dataset.index); });
@@ -2794,9 +2985,398 @@ function renderSelectedTrendTicker() {
   });
 }
 
+const PORTFOLIO_INTRADAY_KEY = "__PORTFOLIO_CUMULATIVE__";
 let intradayLsIds = {};
 let selectedIntradayStockName = "";
 let intradayRequestId = 0;
+let holdingsQuantities = {};
+let intradayLsSeriesCache = {};
+
+function formatQuantity(qty) {
+  const num = Number(qty) || 0;
+  return new Intl.NumberFormat("de-AT", { maximumFractionDigits: 4 }).format(num);
+}
+
+function renderMenuHoldings(holdingsData) {
+  const container = document.getElementById("menuHoldingsList");
+  holdingsQuantities = {};
+  if (!Array.isArray(holdingsData)) {
+    if (container) container.innerHTML = '<div class="menu-info-row"><span>Keine Daten</span></div>';
+    return;
+  }
+
+  const rows = [];
+  holdingsData.forEach(function(item) {
+    const name = String((item && item.name) || "").trim();
+    if (!name) return;
+    const qty = Number(item.quantity) || 0;
+    holdingsQuantities[name] = qty;
+    rows.push(
+      '<div class="menu-info-row">' +
+        '<span>' + escapeHtml(name) + '</span>' +
+        '<strong class="font-tabular">' + formatQuantity(qty) + ' Stk.</strong>' +
+      '</div>'
+    );
+  });
+
+  if (container) {
+    container.innerHTML = rows.length
+      ? rows.join("")
+      : '<div class="menu-info-row"><span>Keine Titel gefunden</span></div>';
+  }
+}
+
+function renderPortfolioAllocation(chartData) {
+  const container = document.getElementById("allocationChartContainer");
+  const totalEl = document.getElementById("allocationTotalValue");
+  const countEl = document.getElementById("allocationCount");
+  if (!container) return;
+
+  const palette = [
+    "#3a8eff", "#53faa2", "#a855f7", "#38bdf8", "#fbbf24",
+    "#f472b6", "#34d399", "#818cf8", "#fb923c", "#2dd4bf",
+    "#60a5fa", "#c084fc", "#a3e635", "#f87171"
+  ];
+
+  const entries = (chartData || []).map(function(item) {
+    const name = String((item && item.name) || "").trim();
+    const price = Number(item && item.currentPrice) || 0;
+    const previousPrice = Number(item && item.previousPrice) || 0;
+    const qty = Number(item && item.quantity) || 0;
+    const value = price * qty;
+    const previousValue = previousPrice * qty;
+    return { name: name, price: price, previousPrice: previousPrice, quantity: qty, value: value, previousValue: previousValue };
+  }).filter(function(item) {
+    return item.name !== "" && item.value > 0;
+  });
+
+  if (!entries.length) {
+    if (totalEl) totalEl.innerText = "–";
+    if (countEl) countEl.innerText = "0 Titel";
+    container.innerHTML = '<div class="chart-loading">Keine Positionswerte vorhanden</div>';
+    return;
+  }
+
+  entries.sort(function(a, b) { return b.value - a.value; });
+  const totalValue = entries.reduce(function(sum, item) { return sum + item.value; }, 0);
+
+  if (totalEl) totalEl.innerText = formatNumber(totalValue) + " €";
+  if (countEl) countEl.innerText = entries.length + " Titel";
+
+  const rowH = 30;
+  const rowGap = 4;
+  const step = rowH + rowGap;
+  const totalH = Math.max(300, entries.length * step);
+
+  // Segmente berechnen (proportional zur Gewichtung)
+  let cursorY = 0;
+  entries.forEach(function(item, idx) {
+    const share = (item.value / totalValue) * 100;
+    const segH = (item.value / totalValue) * totalH;
+    item.idx = idx;
+    item.share = share;
+    item.color = palette[idx % palette.length];
+    item.segY = cursorY;
+    item.segH = segH;
+    item.segMidY = cursorY + segH / 2;
+    item.labelMidY = item.segMidY;
+    cursorY += segH;
+  });
+
+  // 1D Kollisionsvermeidung für dynamische Label-Positionen
+  if (entries.length > 0) {
+    entries[0].labelMidY = Math.max(step / 2, entries[0].labelMidY);
+    for (let i = 1; i < entries.length; i++) {
+      if (entries[i].labelMidY < entries[i - 1].labelMidY + step) {
+        entries[i].labelMidY = entries[i - 1].labelMidY + step;
+      }
+    }
+    const maxMid = totalH - step / 2;
+    if (entries[entries.length - 1].labelMidY > maxMid) {
+      entries[entries.length - 1].labelMidY = maxMid;
+    }
+    for (let i = entries.length - 2; i >= 0; i--) {
+      if (entries[i].labelMidY > entries[i + 1].labelMidY - step) {
+        entries[i].labelMidY = entries[i + 1].labelMidY - step;
+      }
+    }
+  }
+
+  const barX = 2;
+  const barW = 40;
+  let rectsSvg = "";
+  let linesSvg = "";
+  let labelsHtml = "";
+
+  entries.forEach(function(item) {
+    const segDrawH = Math.max(1, item.segH - 1);
+    rectsSvg += '<rect class="allocation-seg" data-alloc-idx="' + item.idx + '" x="' + barX + '" y="' + item.segY.toFixed(2) +
+      '" width="' + barW + '" height="' + segDrawH.toFixed(2) + '" fill="' + item.color + '" />';
+
+    const x1 = barX + barW + 2;
+    const x2 = x1 + 10;
+    const x3 = 70;
+    linesSvg += '<path class="allocation-seg" data-alloc-idx="' + item.idx + '" d="M ' + x1 + ' ' + item.segMidY.toFixed(1) +
+      ' L ' + x2 + ' ' + item.segMidY.toFixed(1) + ' L ' + x3 + ' ' + item.labelMidY.toFixed(1) +
+      '" fill="none" stroke="' + item.color + '" stroke-opacity="0.55" stroke-width="1.2" />' +
+      '<circle class="allocation-seg" data-alloc-idx="' + item.idx + '" cx="' + x3 + '" cy="' + item.labelMidY.toFixed(1) +
+      '" r="2.2" fill="' + item.color + '" />';
+
+    const labelTop = item.labelMidY - rowH / 2;
+    labelsHtml +=
+      '<div class="allocation-label-item" data-alloc-idx="' + item.idx + '" style="top:' + labelTop.toFixed(1) + 'px;height:' + rowH + 'px;">' +
+        '<div class="allocation-row-top">' +
+          '<span class="allocation-name"><span class="allocation-dot" style="background:' + item.color + '"></span>' +
+          '<span class="allocation-name-text">' + escapeHtml(item.name) + '</span></span>' +
+          '<strong class="allocation-val">' + formatNumber(item.value) + ' €</strong>' +
+        '</div>' +
+        '<div class="allocation-row-sub">' +
+          '<span class="allocation-row-sub-left"><span>' + formatQuantity(item.quantity) + ' Stk.</span>' +
+          '<span>' + formatShare(item.share) + '</span></span>' +
+          '<span class="allocation-previous-value">' + formatNumber(item.previousValue) + ' €</span>' +
+        '</div>' +
+      '</div>';
+  });
+
+  container.innerHTML =
+    '<div class="allocation-stage" style="height:' + totalH + 'px;">' +
+      '<svg class="allocation-svg" viewBox="0 0 72 ' + totalH + '" role="img" aria-label="Vertikales gestacktes Balkendiagramm der Depot-Allokation">' +
+        '<defs><clipPath id="allocationBarClip"><rect x="' + barX + '" y="0" width="' + barW + '" height="' + totalH + '" rx="10" /></clipPath></defs>' +
+        '<g clip-path="url(#allocationBarClip)">' + rectsSvg + '</g>' +
+        linesSvg +
+      '</svg>' +
+      '<div class="allocation-labels">' + labelsHtml + '</div>' +
+    '</div>';
+
+  const stage = container.querySelector(".allocation-stage");
+  let activeIdx = null;
+  stage.addEventListener("click", function(e) {
+    const target = e.target.closest("[data-alloc-idx]");
+    if (!target) return;
+    const idx = target.getAttribute("data-alloc-idx");
+    activeIdx = activeIdx === idx ? null : idx;
+    stage.classList.toggle("has-active", activeIdx !== null);
+    stage.querySelectorAll("[data-alloc-idx]").forEach(function(el) {
+      el.classList.toggle("is-active", el.getAttribute("data-alloc-idx") === activeIdx);
+    });
+  });
+}
+
+let lastHeatmapChartData = null;
+let selectedHeatmapName = "";
+let heatmapHeightSyncFrame = 0;
+
+function syncHeatmapCardHeight() {
+  if (heatmapHeightSyncFrame) cancelAnimationFrame(heatmapHeightSyncFrame);
+  heatmapHeightSyncFrame = requestAnimationFrame(function() {
+    heatmapHeightSyncFrame = 0;
+    const allocationCard = document.querySelector(".allocation-card");
+    const heatmapCard = document.querySelector(".heatmap-card");
+    const heatmapStage = heatmapCard && heatmapCard.querySelector(".heatmap-stage");
+    if (!allocationCard || !heatmapCard || !heatmapStage) return;
+
+    const heightDifference = allocationCard.getBoundingClientRect().height - heatmapCard.getBoundingClientRect().height;
+    const adjustedStageHeight = heatmapStage.getBoundingClientRect().height + heightDifference;
+    if (Math.abs(heightDifference) > 1) {
+      heatmapStage.style.height = Math.max(300, adjustedStageHeight) + "px";
+    }
+  });
+}
+
+window.addEventListener("resize", syncHeatmapCardHeight);
+
+function getHeatmapColors(pct) {
+  const intensity = Math.min(1, Math.abs(pct) / 5);
+  if (pct > 0.02) {
+    return {
+      bg: "rgba(34, 185, 110, " + (0.22 + 0.56 * intensity).toFixed(2) + ")",
+      border: "rgba(83, 250, 162, " + (0.34 + 0.46 * intensity).toFixed(2) + ")",
+      textCls: "positive"
+    };
+  }
+  if (pct < -0.02) {
+    return {
+      bg: "rgba(225, 58, 86, " + (0.22 + 0.56 * intensity).toFixed(2) + ")",
+      border: "rgba(255, 100, 122, " + (0.34 + 0.46 * intensity).toFixed(2) + ")",
+      textCls: "negative"
+    };
+  }
+  return {
+    bg: "rgba(255, 255, 255, 0.08)",
+    border: "rgba(255, 255, 255, 0.16)",
+    textCls: "neutral"
+  };
+}
+
+function layoutSquarifiedTreemap(items, x, y, w, h) {
+  const rects = [];
+  let rem = items.slice();
+  let rx = x, ry = y, rw = w, rh = h;
+
+  function worstAspect(row, sideLen) {
+    if (!row.length || sideLen <= 0) return Infinity;
+    let sum = 0, maxA = 0, minA = Infinity;
+    for (let i = 0; i < row.length; i++) {
+      const a = row[i].area;
+      sum += a;
+      if (a > maxA) maxA = a;
+      if (a < minA) minA = a;
+    }
+    const s2 = sideLen * sideLen;
+    return Math.max((s2 * maxA) / (sum * sum), (sum * sum) / (s2 * minA));
+  }
+
+  function placeRow(row) {
+    const sum = row.reduce(function(acc, it) { return acc + it.area; }, 0);
+    if (rw >= rh) {
+      const colW = rh > 0 ? sum / rh : 0;
+      let curY = ry;
+      row.forEach(function(it) {
+        const tileH = colW > 0 ? it.area / colW : 0;
+        rects.push({ item: it, x: rx, y: curY, w: colW, h: tileH });
+        curY += tileH;
+      });
+      rx += colW;
+      rw -= colW;
+    } else {
+      const rowH = rw > 0 ? sum / rw : 0;
+      let curX = rx;
+      row.forEach(function(it) {
+        const tileW = rowH > 0 ? it.area / rowH : 0;
+        rects.push({ item: it, x: curX, y: ry, w: tileW, h: rowH });
+        curX += tileW;
+      });
+      ry += rowH;
+      rh -= rowH;
+    }
+  }
+
+  let row = [];
+  while (rem.length) {
+    const next = rem[0];
+    const side = Math.min(rw, rh);
+    if (!row.length || worstAspect(row.concat([next]), side) <= worstAspect(row, side)) {
+      row.push(rem.shift());
+    } else {
+      placeRow(row);
+      row = [];
+    }
+  }
+  if (row.length) placeRow(row);
+  return rects;
+}
+
+function renderPortfolioHeatmap(chartData) {
+  lastHeatmapChartData = chartData;
+  const container = document.getElementById("heatmapContainer");
+  const totalEl = document.getElementById("heatmapTotalValue");
+  const countEl = document.getElementById("heatmapCount");
+  const infoEl = document.getElementById("heatmapSelectedInfo");
+  if (!container) return;
+
+  const entries = (chartData || []).map(function(item) {
+    const name = String((item && item.name) || "").trim();
+    const price = Number(item && item.currentPrice) || 0;
+    const qty = Number(item && item.quantity) || 0;
+    const value = price * qty;
+    const pct = Number(item && item.percentage) || 0;
+    return { name: name, price: price, quantity: qty, value: value, pct: pct };
+  }).filter(function(item) {
+    return item.name !== "" && item.value > 0;
+  });
+
+  if (!entries.length) {
+    if (totalEl) totalEl.innerText = "–";
+    if (countEl) countEl.innerText = "0 Titel";
+    container.innerHTML = '<div class="chart-loading">Keine Positionswerte vorhanden</div>';
+    return;
+  }
+
+  entries.sort(function(a, b) { return b.value - a.value; });
+  const totalValue = entries.reduce(function(sum, it) { return sum + it.value; }, 0);
+  if (totalEl) totalEl.innerText = formatNumber(totalValue) + " €";
+  if (countEl) countEl.innerText = entries.length + " Titel";
+
+  const totalArea = 100 * 100;
+  entries.forEach(function(it) {
+    it.share = (it.value / totalValue) * 100;
+    it.area = (it.value / totalValue) * totalArea;
+  });
+
+  const rects = layoutSquarifiedTreemap(entries, 0, 0, 100, 100);
+  if (!selectedHeatmapName || !entries.some(function(e) { return e.name === selectedHeatmapName; })) {
+    selectedHeatmapName = entries[0].name;
+  }
+
+  const gap = 0.6;
+  container.innerHTML = '<div class="heatmap-stage">' + rects.map(function(r) {
+    const it = r.item;
+    const colors = getHeatmapColors(it.pct);
+    const isSelected = it.name === selectedHeatmapName;
+    const showFull = r.w >= 25 && r.h >= 24;
+    const showMed = r.w >= 14 && r.h >= 17;
+    const showCompact = r.w >= 9 && r.h >= 10;
+
+    let inner = "";
+    if (showFull) {
+      inner =
+        '<div class="heatmap-tile-name">' + escapeHtml(it.name) + '</div>' +
+        '<div class="heatmap-tile-details">' +
+          '<div class="heatmap-tile-meta heatmap-tile-price ' + colors.textCls + '">' + formatNumber(it.price) + ' €</div>' +
+          '<div class="heatmap-tile-pct ' + colors.textCls + '">' + formatSignedPercent(it.pct / 100) + '</div>' +
+          '<div class="heatmap-tile-meta">' + formatNumber(it.value) + ' €</div>' +
+          '<div class="heatmap-tile-meta">' + formatShare(it.share) + ' · ' + formatQuantity(it.quantity) + ' Stk.</div>' +
+        '</div>';
+    } else if (showMed) {
+      inner =
+        '<div class="heatmap-tile-name">' + escapeHtml(it.name) + '</div>' +
+        '<div class="heatmap-tile-details">' +
+          '<div class="heatmap-tile-meta heatmap-tile-price ' + colors.textCls + '">' + formatNumber(it.price) + ' €</div>' +
+          '<div class="heatmap-tile-pct ' + colors.textCls + '">' + formatSignedPercent(it.pct / 100) + '</div>' +
+          '<div class="heatmap-tile-meta">' + formatNumber(it.value) + ' €</div>' +
+          '<div class="heatmap-tile-meta">' + formatShare(it.share) + '</div>' +
+        '</div>';
+    } else if (showCompact) {
+      inner =
+        '<div class="heatmap-tile-name" style="font-size:9px;">' + escapeHtml(it.name) + '</div>' +
+        '<div class="heatmap-tile-details">' +
+          '<div class="heatmap-tile-meta heatmap-tile-price ' + colors.textCls + '">' + formatNumber(it.price) + ' €</div>' +
+          '<div class="heatmap-tile-pct ' + colors.textCls + '">' + formatSignedPercent(it.pct / 100) + '</div>' +
+        '</div>';
+    }
+
+    return '<div class="heatmap-tile' + (isSelected ? ' is-selected' : '') + '" data-heatmap-name="' + escapeHtml(it.name) + '"' +
+      ' title="' + escapeHtml(it.name + ' · ' + formatNumber(it.price) + ' € · ' + formatSignedPercent(it.pct / 100)) + '"' +
+      ' style="left:calc(' + r.x.toFixed(3) + '% + ' + gap + 'px);top:calc(' + r.y.toFixed(3) + '% + ' + gap + 'px);' +
+      'width:calc(' + r.w.toFixed(3) + '% - ' + (gap * 2) + 'px);height:calc(' + r.h.toFixed(3) + '% - ' + (gap * 2) + 'px);' +
+      'background:' + colors.bg + ';border:1px solid ' + colors.border + ';">' +
+      inner + '</div>';
+  }).join("") + '</div>';
+
+  function updateSelectedInfo(name) {
+    const found = entries.find(function(e) { return e.name === name; }) || entries[0];
+    if (!infoEl || !found) return;
+    const pctCls = found.pct > 0 ? "positive" : found.pct < 0 ? "negative" : "neutral";
+    infoEl.innerHTML =
+      '<div class="heatmap-info-top"><strong>' + escapeHtml(found.name) + '</strong>' +
+      '<span class="' + pctCls + '">' + formatNumber(found.price) + ' €</span></div>' +
+      '<div class="heatmap-info-meta ' + pctCls + '">' + formatSignedPercent(found.pct / 100) +
+      ' · ' + formatNumber(found.value) + ' € · ' + formatShare(found.share) +
+      ' · ' + formatQuantity(found.quantity) + ' Stk.</div>';
+  }
+
+  updateSelectedInfo(selectedHeatmapName);
+  container.querySelector(".heatmap-stage").addEventListener("click", function(e) {
+    const tile = e.target.closest("[data-heatmap-name]");
+    if (!tile) return;
+    selectedHeatmapName = tile.getAttribute("data-heatmap-name") || "";
+    container.querySelectorAll(".heatmap-tile").forEach(function(el) {
+      el.classList.toggle("is-selected", el.getAttribute("data-heatmap-name") === selectedHeatmapName);
+    });
+    updateSelectedInfo(selectedHeatmapName);
+  });
+  syncHeatmapCardHeight();
+}
 
 function formatClockTime(tsMs) {
   if (!tsMs) return "–";
@@ -2820,12 +3400,19 @@ function renderIntradayStockPicker(ytdData, lsIds) {
     return;
   }
 
-  if (!selectedIntradayStockName || !items.some(function(i) { return i.name === selectedIntradayStockName; })) {
-    const firstConfigured = items.find(function(i) { return Boolean(intradayLsIds[i.name]); });
-    selectedIntradayStockName = (firstConfigured || items[0]).name;
+  if (!selectedIntradayStockName || (selectedIntradayStockName !== PORTFOLIO_INTRADAY_KEY && !items.some(function(i) { return i.name === selectedIntradayStockName; }))) {
+    selectedIntradayStockName = PORTFOLIO_INTRADAY_KEY;
   }
 
-  picker.innerHTML = items.map(function(item) {
+  const isPortfolioSelected = selectedIntradayStockName === PORTFOLIO_INTRADAY_KEY;
+  const portfolioOptionHtml =
+    '<button type="button" style="grid-column: 1 / -1;" class="trend-stock-option' + (isPortfolioSelected ? ' is-selected' : '') + '" data-intraday-name="' + PORTFOLIO_INTRADAY_KEY + '" aria-pressed="' + (isPortfolioSelected ? 'true' : 'false') + '">' +
+      '<span class="trend-stock-dot" style="background:rgba(255,255,255,0.45)"></span>' +
+      '<span class="trend-stock-option-name">Intraday Kurs kumuliert</span>' +
+      '<span class="intraday-ls-tag">DEPOT</span>' +
+    '</button>';
+
+  picker.innerHTML = portfolioOptionHtml + items.map(function(item) {
     const hasLs = Boolean(intradayLsIds[item.name]);
     const isSelected = item.name === selectedIntradayStockName;
     return '<button type="button" class="trend-stock-option' + (isSelected ? ' is-selected' : '') + (hasLs ? '' : ' is-unconfigured') + '" data-intraday-name="' + escapeHtml(item.name) + '" aria-pressed="' + (isSelected ? 'true' : 'false') + '">' +
@@ -2865,6 +3452,10 @@ function fetchIntradayDotColor(stockName) {
 
 function updateIntradayDotColor(stockName, data) {
   updateCompactIntradayLsPrice(stockName, data);
+  if (data && data.ok && Array.isArray(data.points) && data.points.length) {
+    intradayLsSeriesCache[stockName] = data;
+    renderPortfolioIntradayGraph();
+  }
 
   const button = document.querySelector("#intradayStockPicker [data-intraday-name=\"" + stockName.replace(/"/g, '\\"') + "\"]");
   if (!button) return;
@@ -2887,6 +3478,20 @@ function loadIntradaySeries(stockName, isBackgroundRefresh) {
   const chartEl = document.getElementById("intradaySelectedChart");
   if (!stockName || !currentAuthToken) return;
 
+  if (stockName === PORTFOLIO_INTRADAY_KEY) {
+    ++intradayRequestId;
+    const lbl1 = document.getElementById("intradaySummaryLabel1");
+    if (lbl1) lbl1.innerText = "Gesamtveränderung (L&S)";
+    document.getElementById("intradaySelectedName").innerText = "Intraday Kurs kuliert";
+    if (!isBackgroundRefresh && !Object.keys(intradayLsSeriesCache).length) {
+      chartEl.innerHTML = '<div class="chart-loading">Lade L&amp;S Depot-Daten...</div>';
+    }
+    renderPortfolioIntradayGraph();
+    return;
+  }
+
+  const lbl1 = document.getElementById("intradaySummaryLabel1");
+  if (lbl1) lbl1.innerText = "Aktueller Kurs";
   document.getElementById("intradaySelectedName").innerText = stockName;
 
   if (!intradayLsIds[stockName]) {
@@ -2925,7 +3530,254 @@ function loadIntradaySeries(stockName, isBackgroundRefresh) {
     });
 }
 
+function renderInteractiveAreaChart(opts) {
+  const chartEl = opts.chartEl;
+  const points = opts.points;
+  const prev = opts.previousValue;
+  const diff = opts.diffValue;
+
+  const prices = points.map(function(p) { return p.price; });
+  let minVal = Math.min.apply(null, prices);
+  let maxVal = Math.max.apply(null, prices);
+  if (prev !== null && prev !== undefined && !isNaN(prev)) {
+    minVal = Math.min(minVal, prev);
+    maxVal = Math.max(maxVal, prev);
+  }
+  const padVal = (maxVal - minVal) * 0.08 || (Math.abs(maxVal) * 0.01) || 1;
+  const yMin = minVal - padVal;
+  const yMax = maxVal + padVal;
+  const ySpan = yMax - yMin || 1;
+
+  const w = 320;
+  const h = 180;
+  const padX = 8;
+  const padTop = 14;
+  const padBottom = 14;
+  const plotW = w - padX * 2;
+  const plotH = h - padTop - padBottom;
+  const first = points[0];
+  const last = points[points.length - 1];
+  const tMin = first.ts;
+  const tMax = last.ts;
+  const tSpan = (tMax - tMin) || 1;
+
+  const coords = points.map(function(p, idx) {
+    const x = points.length === 1 ? padX + plotW / 2 : padX + ((p.ts - tMin) / tSpan) * plotW;
+    const y = padTop + (1 - (p.price - yMin) / ySpan) * plotH;
+    return { x: x, y: y, ts: p.ts, price: p.price, idx: idx };
+  });
+
+  const strokeColor = diff > 0 ? "#53faa2" : diff < 0 ? "#ff5169" : "#3a8eff";
+  const lineD = coords.map(function(c, i) {
+    return (i === 0 ? "M" : "L") + c.x.toFixed(2) + " " + c.y.toFixed(2);
+  }).join(" ");
+  const areaD = lineD + " L" + coords[coords.length - 1].x.toFixed(2) + " " + (h - padBottom) + " L" + coords[0].x.toFixed(2) + " " + (h - padBottom) + " Z";
+
+  let prevLineSvg = "";
+  if (prev !== null && prev !== undefined && !isNaN(prev)) {
+    const prevY = padTop + (1 - (prev - yMin) / ySpan) * plotH;
+    prevLineSvg = '<line x1="' + padX + '" y1="' + prevY.toFixed(2) + '" x2="' + (w - padX) + '" y2="' + prevY.toFixed(2) + '" stroke="rgba(255,255,255,0.34)" stroke-dasharray="4 4" />';
+  }
+
+  const lastCoord = coords[coords.length - 1];
+  const gradId = opts.gradId || "intradayAreaGrad";
+  chartEl.innerHTML =
+    '<div class="intraday-tooltip"></div>' +
+    '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + escapeHtml(opts.ariaLabel || "Intraday-Verlauf") + '">' +
+      '<defs>' +
+        '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="' + strokeColor + '" stop-opacity="0.32" />' +
+          '<stop offset="100%" stop-color="' + strokeColor + '" stop-opacity="0.01" />' +
+        '</linearGradient>' +
+      '</defs>' +
+      prevLineSvg +
+      '<path d="' + areaD + '" fill="url(#' + gradId + ')" />' +
+      '<path d="' + lineD + '" fill="none" stroke="' + strokeColor + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />' +
+      '<line class="js-hover-line" x1="0" y1="' + padTop + '" x2="0" y2="' + (h - padBottom) + '" stroke="rgba(255,255,255,0.35)" stroke-width="1" stroke-dasharray="2 2" style="display:none;" />' +
+      '<circle class="js-hover-dot" cx="' + lastCoord.x.toFixed(2) + '" cy="' + lastCoord.y.toFixed(2) + '" r="3.5" fill="' + strokeColor + '" stroke="#ffffff" stroke-width="1.5" />' +
+    '</svg>';
+
+  const svg = chartEl.querySelector("svg");
+  const tooltip = chartEl.querySelector(".intraday-tooltip");
+  const hoverLine = chartEl.querySelector(".js-hover-line");
+  const hoverDot = chartEl.querySelector(".js-hover-dot");
+
+  function showPointAtClientX(clientX) {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    const relX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * w;
+    let nearest = coords[0];
+    let bestDist = Math.abs(relX - nearest.x);
+    for (let i = 1; i < coords.length; i++) {
+      const d = Math.abs(relX - coords[i].x);
+      if (d < bestDist) {
+        bestDist = d;
+        nearest = coords[i];
+      }
+    }
+    hoverLine.setAttribute("x1", nearest.x.toFixed(2));
+    hoverLine.setAttribute("x2", nearest.x.toFixed(2));
+    hoverLine.style.display = "block";
+    hoverDot.setAttribute("cx", nearest.x.toFixed(2));
+    hoverDot.setAttribute("cy", nearest.y.toFixed(2));
+    tooltip.innerText = formatClockTime(nearest.ts) + " · " + opts.formatTooltipValue(nearest.price);
+    tooltip.classList.add("is-visible");
+  }
+
+  function resetHover() {
+    hoverLine.style.display = "none";
+    hoverDot.setAttribute("cx", lastCoord.x.toFixed(2));
+    hoverDot.setAttribute("cy", lastCoord.y.toFixed(2));
+    tooltip.classList.remove("is-visible");
+  }
+
+  svg.addEventListener("pointermove", function(e) { showPointAtClientX(e.clientX); });
+  svg.addEventListener("pointerdown", function(e) { showPointAtClientX(e.clientX); });
+  svg.addEventListener("pointerleave", resetHover);
+  svg.addEventListener("pointercancel", resetHover);
+}
+
+function renderPortfolioIntradayGraph() {
+  const isMainSelected = selectedIntradayStockName === PORTFOLIO_INTRADAY_KEY;
+  const chartEl = document.getElementById(isMainSelected ? "intradaySelectedChart" : "portfolioIntradayChart");
+  const totalEl = document.getElementById(isMainSelected ? "intradayGraphPrice" : "portfolioIntradayTotal");
+  const pctEl = document.getElementById(isMainSelected ? "intradayGraphChange" : "portfolioIntradayPercent");
+  const subEl = document.getElementById(isMainSelected ? "intradaySelectedName" : "portfolioIntradaySubtitle");
+  const timeEl = document.getElementById(isMainSelected ? "intradaySelectedTime" : "portfolioIntradayTime");
+  const axisStartEl = document.getElementById(isMainSelected ? "intradayAxisStart" : "portfolioIntradayAxisStart");
+  const axisRangeEl = document.getElementById(isMainSelected ? "intradayAxisRange" : "portfolioIntradayAxisRange");
+  const axisEndEl = document.getElementById(isMainSelected ? "intradayAxisEnd" : "portfolioIntradayAxisEnd");
+  if (!chartEl) return;
+
+  if (isMainSelected) {
+    const lbl1 = document.getElementById("intradaySummaryLabel1");
+    if (lbl1) lbl1.innerText = "Gesamtveränderung (L&S)";
+  }
+
+  const activeSeries = [];
+  let totalConfiguredWithQty = 0;
+
+  Object.keys(holdingsQuantities).forEach(function(name) {
+    const qty = Number(holdingsQuantities[name]) || 0;
+    if (qty <= 0) return;
+    if (intradayLsIds[name]) totalConfiguredWithQty++;
+
+    const d = intradayLsSeriesCache[name];
+    if (!d || !d.ok || !Array.isArray(d.points) || !d.points.length) return;
+
+    const cleanPts = d.points.map(function(pt) {
+      return { ts: Number(pt[0]), price: Number(pt[1]) };
+    }).filter(function(pt) {
+      return !isNaN(pt.ts) && !isNaN(pt.price);
+    });
+    if (!cleanPts.length) return;
+
+    const prev = (d.previousDay !== null && d.previousDay !== undefined && !isNaN(Number(d.previousDay)) && Number(d.previousDay) > 0)
+      ? Number(d.previousDay)
+      : cleanPts[0].price;
+
+    activeSeries.push({
+      name: name,
+      qty: qty,
+      prev: prev,
+      points: cleanPts,
+      cursor: 0
+    });
+  });
+
+  if (!activeSeries.length) {
+    totalEl.innerText = "–";
+    pctEl.innerText = "–";
+    setValueColor(totalEl, 0);
+    setValueColor(pctEl, 0);
+    subEl.innerText = "Kumuliertes Depot";
+    timeEl.innerText = "Warte auf Daten";
+    axisStartEl.innerText = "–";
+    axisRangeEl.innerText = "–";
+    axisEndEl.innerText = "–";
+    return;
+  }
+
+  // Alle Zeitstempel sammeln, sortieren und deduplizieren
+  const tsSet = Object.create(null);
+  const allTs = [];
+  activeSeries.forEach(function(s) {
+    s.points.forEach(function(pt) {
+      if (!tsSet[pt.ts]) {
+        tsSet[pt.ts] = true;
+        allTs.push(pt.ts);
+      }
+    });
+  });
+  allTs.sort(function(a, b) { return a - b; });
+
+  // Auf max. 140 Punkte ausdünnen (letzten Punkt immer behalten)
+  let timeline = allTs;
+  const maxTimeline = 140;
+  if (allTs.length > maxTimeline) {
+    timeline = [];
+    const step = (allTs.length - 1) / (maxTimeline - 1);
+    for (let i = 0; i < maxTimeline; i++) {
+      timeline.push(allTs[Math.round(i * step)]);
+    }
+  }
+
+  // Kumulierte Intraday-Veränderung (€) an jedem Zeitpunkt berechnen
+  const aggPoints = timeline.map(function(ts) {
+    let totalDelta = 0;
+    for (let i = 0; i < activeSeries.length; i++) {
+      const s = activeSeries[i];
+      while (s.cursor + 1 < s.points.length && s.points[s.cursor + 1].ts <= ts) {
+        s.cursor++;
+      }
+      const curPrice = s.points[0].ts <= ts ? s.points[s.cursor].price : s.prev;
+      totalDelta += (curPrice - s.prev) * s.qty;
+    }
+    return { ts: ts, price: totalDelta };
+  });
+
+  let prevPortfolioValue = 0;
+  activeSeries.forEach(function(s) { prevPortfolioValue += s.prev * s.qty; });
+
+  const first = aggPoints[0];
+  const last = aggPoints[aggPoints.length - 1];
+  const totalDelta = last.price;
+  const pctChange = prevPortfolioValue > 0 ? (totalDelta / prevPortfolioValue) : 0;
+
+  // Picker-Dot für "Intraday Kurs kum." einfärben
+  const portfolioDot = document.querySelector('#intradayStockPicker [data-intraday-name="' + PORTFOLIO_INTRADAY_KEY + '"] .trend-stock-dot');
+  if (portfolioDot) {
+    portfolioDot.style.background = totalDelta > 0 ? "#53faa2" : totalDelta < 0 ? "#ff5169" : "rgba(255,255,255,0.45)";
+  }
+
+  if (!isMainSelected) return;
+
+  totalEl.innerText = formatSignedEuro(totalDelta);
+  setValueColor(totalEl, totalDelta);
+  pctEl.innerText = formatSignedPercent(pctChange);
+  setValueColor(pctEl, totalDelta);
+  subEl.innerText = "Intraday Kurs kum. (" + activeSeries.length + (totalConfiguredWithQty > activeSeries.length ? "/" + totalConfiguredWithQty : "") + " Titel)";
+  timeEl.innerText = "Stand " + formatClockTime(last.ts) + " · " + aggPoints.length + " Pkt";
+
+  const vals = aggPoints.map(function(p) { return p.price; });
+  axisStartEl.innerText = formatClockTime(first.ts);
+  axisRangeEl.innerText = "Spanne " + formatSignedEuro(Math.min.apply(null, vals)) + " – " + formatSignedEuro(Math.max.apply(null, vals));
+  axisEndEl.innerText = formatClockTime(last.ts);
+
+  renderInteractiveAreaChart({
+    chartEl: chartEl,
+    points: aggPoints,
+    previousValue: 0,
+    diffValue: totalDelta,
+    gradId: "intradayAreaGrad",
+    ariaLabel: "Kumulierte Intraday-Gesamtveränderung über alle Aktien",
+    formatTooltipValue: function(val) { return formatSignedEuro(val); }
+  });
+}
+
 function renderIntradaySeriesChart(data) {
+  const lbl1 = document.getElementById("intradaySummaryLabel1");
+  if (lbl1) lbl1.innerText = "Aktueller Kurs";
   const chartEl = document.getElementById("intradaySelectedChart");
   const priceEl = document.getElementById("intradayGraphPrice");
   const changeEl = document.getElementById("intradayGraphChange");
@@ -2971,105 +3823,19 @@ function renderIntradaySeriesChart(data) {
   timeEl.innerText = "Stand " + formatClockTime(last.ts) + " · " + points.length + " Pkt";
 
   const prices = points.map(function(p) { return p.price; });
-  let minVal = Math.min.apply(null, prices);
-  let maxVal = Math.max.apply(null, prices);
-  if (prev !== null && !isNaN(prev)) {
-    minVal = Math.min(minVal, prev);
-    maxVal = Math.max(maxVal, prev);
-  }
-  const padVal = (maxVal - minVal) * 0.08 || (maxVal * 0.01) || 1;
-  const yMin = minVal - padVal;
-  const yMax = maxVal + padVal;
-  const ySpan = yMax - yMin || 1;
-
-  const w = 320;
-  const h = 180;
-  const padX = 8;
-  const padTop = 14;
-  const padBottom = 14;
-  const plotW = w - padX * 2;
-  const plotH = h - padTop - padBottom;
-  const tMin = first.ts;
-  const tMax = last.ts;
-  const tSpan = (tMax - tMin) || 1;
-
-  const coords = points.map(function(p, idx) {
-    const x = points.length === 1 ? padX + plotW / 2 : padX + ((p.ts - tMin) / tSpan) * plotW;
-    const y = padTop + (1 - (p.price - yMin) / ySpan) * plotH;
-    return { x: x, y: y, ts: p.ts, price: p.price, idx: idx };
-  });
-
-  const strokeColor = diff > 0 ? "#53faa2" : diff < 0 ? "#ff5169" : "#3a8eff";
-  const lineD = coords.map(function(c, i) {
-    return (i === 0 ? "M" : "L") + c.x.toFixed(2) + " " + c.y.toFixed(2);
-  }).join(" ");
-  const areaD = lineD + " L" + coords[coords.length - 1].x.toFixed(2) + " " + (h - padBottom) + " L" + coords[0].x.toFixed(2) + " " + (h - padBottom) + " Z";
-
-  let prevLineSvg = "";
-  if (prev !== null && !isNaN(prev)) {
-    const prevY = padTop + (1 - (prev - yMin) / ySpan) * plotH;
-    prevLineSvg = '<line x1="' + padX + '" y1="' + prevY.toFixed(2) + '" x2="' + (w - padX) + '" y2="' + prevY.toFixed(2) + '" stroke="rgba(255,255,255,0.34)" stroke-dasharray="4 4" />';
-  }
-
-  const lastCoord = coords[coords.length - 1];
-  chartEl.innerHTML =
-    '<div id="intradayTooltip" class="intraday-tooltip"></div>' +
-    '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Intraday-Kursverlauf für ' + escapeHtml(data.name || "Titel") + '">' +
-      '<defs>' +
-        '<linearGradient id="intradayAreaGrad" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="' + strokeColor + '" stop-opacity="0.32" />' +
-          '<stop offset="100%" stop-color="' + strokeColor + '" stop-opacity="0.01" />' +
-        '</linearGradient>' +
-      '</defs>' +
-      prevLineSvg +
-      '<path d="' + areaD + '" fill="url(#intradayAreaGrad)" />' +
-      '<path d="' + lineD + '" fill="none" stroke="' + strokeColor + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />' +
-      '<line id="intradayHoverLine" x1="0" y1="' + padTop + '" x2="0" y2="' + (h - padBottom) + '" stroke="rgba(255,255,255,0.35)" stroke-width="1" stroke-dasharray="2 2" style="display:none;" />' +
-      '<circle id="intradayHoverDot" cx="' + lastCoord.x.toFixed(2) + '" cy="' + lastCoord.y.toFixed(2) + '" r="3.5" fill="' + strokeColor + '" stroke="#ffffff" stroke-width="1.5" />' +
-    '</svg>';
-
   axisStartEl.innerText = formatClockTime(first.ts);
   axisRangeEl.innerText = "Spanne " + formatNumber(Math.min.apply(null, prices)) + " – " + formatNumber(Math.max.apply(null, prices)) + " €";
   axisEndEl.innerText = formatClockTime(last.ts);
 
-  const svg = chartEl.querySelector("svg");
-  const tooltip = document.getElementById("intradayTooltip");
-  const hoverLine = document.getElementById("intradayHoverLine");
-  const hoverDot = document.getElementById("intradayHoverDot");
-
-  function showPointAtClientX(clientX) {
-    const rect = svg.getBoundingClientRect();
-    if (!rect.width) return;
-    const relX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * w;
-    let nearest = coords[0];
-    let bestDist = Math.abs(relX - nearest.x);
-    for (let i = 1; i < coords.length; i++) {
-      const d = Math.abs(relX - coords[i].x);
-      if (d < bestDist) {
-        bestDist = d;
-        nearest = coords[i];
-      }
-    }
-    hoverLine.setAttribute("x1", nearest.x.toFixed(2));
-    hoverLine.setAttribute("x2", nearest.x.toFixed(2));
-    hoverLine.style.display = "block";
-    hoverDot.setAttribute("cx", nearest.x.toFixed(2));
-    hoverDot.setAttribute("cy", nearest.y.toFixed(2));
-    tooltip.innerText = formatClockTime(nearest.ts) + " · " + formatNumber(nearest.price) + " €";
-    tooltip.classList.add("is-visible");
-  }
-
-  function resetHover() {
-    hoverLine.style.display = "none";
-    hoverDot.setAttribute("cx", lastCoord.x.toFixed(2));
-    hoverDot.setAttribute("cy", lastCoord.y.toFixed(2));
-    tooltip.classList.remove("is-visible");
-  }
-
-  svg.addEventListener("pointermove", function(e) { showPointAtClientX(e.clientX); });
-  svg.addEventListener("pointerdown", function(e) { showPointAtClientX(e.clientX); });
-  svg.addEventListener("pointerleave", resetHover);
-  svg.addEventListener("pointercancel", resetHover);
+  renderInteractiveAreaChart({
+    chartEl: chartEl,
+    points: points,
+    previousValue: prev,
+    diffValue: diff,
+    gradId: "intradayAreaGrad",
+    ariaLabel: "Intraday-Kursverlauf für " + (data.name || "Titel"),
+    formatTooltipValue: function(val) { return formatNumber(val) + " €"; }
+  });
 }
 
 function renderStandalonePeriodChart(containerId, data, period) {
@@ -3349,45 +4115,193 @@ function hideError() {
 /* =========================================================
        START
        ========================================================= */
-        function initializePerformanceSwiper() {
-          const carousel = document.getElementById("performanceSwipeCarousel");
-          const track = document.getElementById("performanceSwipeTrack");
-          const dots = Array.from(document.querySelectorAll(".performance-swipe-dot"));
-          if (!carousel || !track || !dots.length) return;
+        function initializeCardToggle(opts) {
+          const card = document.getElementById(opts.cardId);
+          if (!card) return;
+          const titleEl = document.getElementById(opts.titleId);
+          const buttons = card.querySelectorAll("[" + opts.attrName + "]");
 
-          let activeIndex = 0;
-          let startX = 0;
-          let startY = 0;
-
-          function showPanel(index) {
-            activeIndex = Math.max(0, Math.min(index, dots.length - 1));
-            track.style.transform = "translateX(" + (-activeIndex * 50) + "%)";
-            dots.forEach(function(dot, dotIndex) {
-              const isActive = dotIndex === activeIndex;
-              dot.classList.toggle("is-active", isActive);
-              dot.setAttribute("aria-pressed", isActive ? "true" : "false");
+          function setTab(key) {
+            const activeTab = opts.tabs[key] ? key : opts.defaultTab;
+            if (titleEl) titleEl.innerText = opts.tabs[activeTab].title;
+            Object.keys(opts.tabs).forEach(function(k) {
+              const panel = document.getElementById(opts.tabs[k].panelId);
+              if (panel) panel.style.display = k === activeTab ? "" : "none";
+            });
+            buttons.forEach(function(btn) {
+              const active = btn.getAttribute(opts.attrName) === activeTab;
+              btn.classList.toggle("is-active", active);
+              btn.setAttribute("aria-pressed", active ? "true" : "false");
             });
           }
 
-          carousel.addEventListener("pointerdown", function(event) {
-            startX = event.clientX;
-            startY = event.clientY;
-          });
-
-          carousel.addEventListener("pointerup", function(event) {
-            const deltaX = event.clientX - startX;
-            const deltaY = event.clientY - startY;
-            if (Math.abs(deltaX) < 42 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
-            showPanel(activeIndex + (deltaX < 0 ? 1 : -1));
-          });
-
-          dots.forEach(function(dot, index) {
-            dot.addEventListener("click", function() {
-              showPanel(index);
+          buttons.forEach(function(btn) {
+            btn.addEventListener("click", function() {
+              setTab(btn.getAttribute(opts.attrName));
             });
           });
 
-          showPanel(0);
+          setTab(opts.defaultTab);
+        }
+
+        function initializeCompactPerformanceToggle() {
+          initializeCardToggle({
+            cardId: "compactPerformanceCard",
+            titleId: "compactPerformanceTitle",
+            attrName: "data-compact-tab",
+            defaultTab: "intraday",
+            tabs: {
+              intraday: { title: "Intraday", panelId: "compactIntradayList" },
+              week: { title: "Woche", panelId: "weeklyOnlyList" }
+            }
+          });
+        }
+
+        const DASHBOARD_TILE_SETTINGS_KEY = "dashboard_tile_settings_v1";
+        const DEFAULT_DASHBOARD_TILE_ORDER = [
+          "intradayDelta",
+          "compactPerformance",
+          "intradayGraph",
+          "fourWeekTrend",
+          "portfolioPerformance",
+          "allocation",
+          "heatmap"
+        ];
+
+        function getDashboardTileCards() {
+          const wrapper = document.getElementById("dashboardTiles");
+          return wrapper ? Array.from(wrapper.querySelectorAll(":scope > [data-dashboard-tile]")) : [];
+        }
+
+        function getDashboardTileSettings() {
+          try {
+            return JSON.parse(localStorage.getItem(DASHBOARD_TILE_SETTINGS_KEY) || "null");
+          } catch (error) {
+            return null;
+          }
+        }
+
+        function saveDashboardTileSettings() {
+          const cards = getDashboardTileCards();
+          const visibility = {};
+          cards.forEach(function(card) {
+            visibility[card.dataset.dashboardTile] = !card.classList.contains("dashboard-user-hidden");
+          });
+          localStorage.setItem(DASHBOARD_TILE_SETTINGS_KEY, JSON.stringify({
+            order: cards.map(function(card) { return card.dataset.dashboardTile; }),
+            visibility: visibility
+          }));
+        }
+
+        function refreshDashboardTileMoveButtons() {
+          const list = document.getElementById("dashboardTileSettingsList");
+          if (!list) return;
+          const rowsByKey = {};
+          list.querySelectorAll(".tile-setting-row").forEach(function(row) {
+            rowsByKey[row.dataset.tileKey] = row;
+          });
+          const cards = getDashboardTileCards();
+          cards.forEach(function(card, index) {
+            const row = rowsByKey[card.dataset.dashboardTile];
+            if (!row) return;
+            const currentRow = list.children[index];
+            if (currentRow !== row) list.insertBefore(row, currentRow || null);
+            const up = row.querySelector('[data-move-tile="-1"]');
+            const down = row.querySelector('[data-move-tile="1"]');
+            if (up) up.disabled = index <= 0;
+            if (down) down.disabled = index >= cards.length - 1;
+          });
+        }
+
+        function renderDashboardTileSettings() {
+          const list = document.getElementById("dashboardTileSettingsList");
+          if (!list) return;
+          list.innerHTML = getDashboardTileCards().map(function(card) {
+            const key = card.dataset.dashboardTile;
+            const title = card.dataset.dashboardTitle || key;
+            const visible = !card.classList.contains("dashboard-user-hidden");
+            return '<div class="tile-setting-row" data-tile-key="' + escapeHtml(key) + '">' +
+              '<strong class="tile-setting-name">' + escapeHtml(title) + '</strong>' +
+              '<label class="tile-setting-visible"><input type="checkbox" data-tile-visible ' + (visible ? 'checked' : '') + '> Sichtbar</label>' +
+              '<div class="tile-setting-moves">' +
+                '<button type="button" class="tile-setting-move" data-move-tile="-1" aria-label="' + escapeHtml(title) + ' nach oben">↑</button>' +
+                '<button type="button" class="tile-setting-move" data-move-tile="1" aria-label="' + escapeHtml(title) + ' nach unten">↓</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+
+          list.querySelectorAll("[data-tile-visible]").forEach(function(input) {
+            input.addEventListener("change", function() {
+              const row = input.closest(".tile-setting-row");
+              const card = getDashboardTileCards().find(function(item) {
+                return item.dataset.dashboardTile === row.dataset.tileKey;
+              });
+              if (!card) return;
+              card.classList.toggle("dashboard-user-hidden", !input.checked);
+              saveDashboardTileSettings();
+            });
+          });
+
+          list.querySelectorAll("[data-move-tile]").forEach(function(button) {
+            button.addEventListener("click", function() {
+              const row = button.closest(".tile-setting-row");
+              const cards = getDashboardTileCards();
+              const index = cards.findIndex(function(card) {
+                return card.dataset.dashboardTile === row.dataset.tileKey;
+              });
+              const nextIndex = index + Number(button.dataset.moveTile);
+              if (index < 0 || nextIndex < 0 || nextIndex >= cards.length) return;
+              const moving = cards[index];
+              cards[index] = cards[nextIndex];
+              cards[nextIndex] = moving;
+              const wrapper = document.getElementById("dashboardTiles");
+              cards.forEach(function(card) { wrapper.appendChild(card); });
+              saveDashboardTileSettings();
+              refreshDashboardTileMoveButtons();
+            });
+          });
+          refreshDashboardTileMoveButtons();
+        }
+
+        function initializeDashboardTileSettings() {
+          const wrapper = document.getElementById("dashboardTiles");
+          if (!wrapper) return;
+          const cards = getDashboardTileCards();
+          const stored = getDashboardTileSettings();
+          if (stored && Array.isArray(stored.order)) {
+            const byKey = {};
+            cards.forEach(function(card) { byKey[card.dataset.dashboardTile] = card; });
+            const orderedKeys = stored.order.filter(function(key, index, list) {
+              return byKey[key] && list.indexOf(key) === index;
+            });
+            Object.keys(byKey).forEach(function(key) {
+              if (orderedKeys.indexOf(key) === -1) orderedKeys.push(key);
+            });
+            orderedKeys.forEach(function(key) { wrapper.appendChild(byKey[key]); });
+          }
+          if (stored && stored.visibility) {
+            getDashboardTileCards().forEach(function(card) {
+              const key = card.dataset.dashboardTile;
+              if (typeof stored.visibility[key] === "boolean") {
+                card.classList.toggle("dashboard-user-hidden", !stored.visibility[key]);
+              }
+            });
+          }
+
+          renderDashboardTileSettings();
+          const resetButton = document.getElementById("resetDashboardTileSettings");
+          if (resetButton) resetButton.addEventListener("click", function() {
+            localStorage.removeItem(DASHBOARD_TILE_SETTINGS_KEY);
+            const cardsByKey = {};
+            getDashboardTileCards().forEach(function(card) {
+              cardsByKey[card.dataset.dashboardTile] = card;
+              card.classList.remove("dashboard-user-hidden");
+            });
+            DEFAULT_DASHBOARD_TILE_ORDER.forEach(function(key) {
+              if (cardsByKey[key]) wrapper.appendChild(cardsByKey[key]);
+            });
+            renderDashboardTileSettings();
+          });
         }
 
         /* =========================================================
@@ -3585,7 +4499,22 @@ function hideError() {
           }
         }
 
-        initializePerformanceSwiper();
+        function initializePortfolioToggle() {
+          initializeCardToggle({
+            cardId: "portfolioMergedCard",
+            titleId: "portfolioCardTitle",
+            attrName: "data-portfolio-tab",
+            defaultTab: "total",
+            tabs: {
+              ytd: { title: "YTD", panelId: "portfolioPanelYtd" },
+              total: { title: "GESAMT", panelId: "portfolioPanelTotal" }
+            }
+          });
+        }
+
+        initializeCompactPerformanceToggle();
+        initializePortfolioToggle();
+        initializeDashboardTileSettings();
         initializeSideMenu();
         loadDashboard();
         startAutoRefresh();

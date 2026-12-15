@@ -1015,7 +1015,7 @@
     .watchlist-bar .compact-bar-positive, .watchlist-bar .compact-bar-negative { display: block; position: absolute; top: 0; height: 3px; border-radius: 3px; }
     .news-card { margin-top: 17px; display: flex; flex-direction: column; overflow: hidden; }
     .news-card .chart-header { flex: 0 0 auto; margin-bottom: 12px; }
-    .news-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin: 0 3px 8px; }
+    .news-controls { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; margin: 0 3px 8px; }
     .news-filter-select { width: 100%; min-width: 0; min-height: 34px; padding: 6px 25px 6px 9px; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; outline: none; background: rgba(255,255,255,0.055); color: rgba(255,255,255,0.86); font: inherit; font-size: 10px; }
     .news-filter-select option { color: #172033; }
     .news-feed-status { flex: 0 0 auto; margin: 0 4px 7px; color: rgba(255,255,255,0.48); font-size: 9px; font-variant-numeric: tabular-nums; }
@@ -2005,11 +2005,6 @@
     <select id="newsStockFilter" class="news-filter-select" aria-label="Nach Aktie filtern">
       <option value="">Alle Aktien</option>
     </select>
-    <select id="newsSourceFilter" class="news-filter-select" aria-label="Nach Nachrichtenquelle filtern">
-      <option value="">Alle Newsfeeds</option>
-      <option value="finanz">FinanzNachrichten.de</option>
-      <option value="google">Google News</option>
-    </select>
   </div>
   <div id="newsFeedStatus" class="news-feed-status">Nachrichten werden geladen…</div>
   <div id="newsList" class="news-list">
@@ -2260,14 +2255,12 @@
           <div class="setting-item">
             <div class="setting-item-info">
               <strong>News-Zeitraum</strong>
-              <small>Zeitraum dieses Geräts · Standard 7 Tage</small>
+              <small>Zeitraum dieses Geräts · Heute bis maximal 7 Tage</small>
             </div>
             <select id="newsDaysSelect" class="setting-select">
-              <option value="1">1 Tag</option>
+              <option value="1">Heute</option>
               <option value="3">3 Tage</option>
               <option value="7" selected>7 Tage</option>
-              <option value="14">14 Tage</option>
-              <option value="30">30 Tage</option>
             </select>
           </div>
           <div class="setting-item">
@@ -2304,7 +2297,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.32</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.33</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2337,10 +2330,10 @@ let currentAuthToken = localStorage.getItem("dashboard_auth_token") || sessionSt
 const savedRefreshInterval = localStorage.getItem("dashboard_refresh_interval");
 let refreshIntervalMs = savedRefreshInterval === null ? 10000 : Number(savedRefreshInterval);
 if (![0, 10000, 30000, 60000].includes(refreshIntervalMs)) refreshIntervalMs = 10000;
-const NEWS_DAYS_KEY = "dashboard_news_days";
+const NEWS_DAYS_KEY = "dashboard_news_days_v2";
 const NEWS_INTERVAL_KEY = "dashboard_news_interval";
-let newsDays = Number(localStorage.getItem(NEWS_DAYS_KEY) || 7);
-if (![1, 3, 7, 14, 30].includes(newsDays)) newsDays = 7;
+let newsDays = Number(localStorage.getItem(NEWS_DAYS_KEY) || 1);
+if (![1, 3, 7].includes(newsDays)) newsDays = 1;
 let newsIntervalMs = Number(localStorage.getItem(NEWS_INTERVAL_KEY) || 3600000);
 if (![0, 900000, 1800000, 3600000, 7200000, 14400000].includes(newsIntervalMs)) newsIntervalMs = 3600000;
 let newsRefreshTimer = null;
@@ -3396,9 +3389,8 @@ window.addEventListener("resize", syncNewsCardHeight);
 function renderNewsFeed() {
   const list = document.getElementById("newsList");
   const stockFilter = document.getElementById("newsStockFilter");
-  const sourceFilter = document.getElementById("newsSourceFilter");
   const status = document.getElementById("newsFeedStatus");
-  if (!list || !stockFilter || !sourceFilter) return;
+  if (!list || !stockFilter) return;
 
   const selectedStock = stockFilter.value;
   const stocks = Array.from(new Set(newsItemsCache.map(function(item) { return item.stock; }).filter(Boolean))).sort();
@@ -3408,19 +3400,15 @@ function renderNewsFeed() {
   stockFilter.value = stocks.indexOf(selectedStock) !== -1 ? selectedStock : "";
 
   const filtered = newsItemsCache.filter(function(item) {
-    const stockMatches = !stockFilter.value || item.stock === stockFilter.value;
-    const source = String(item.source || "");
-    const sourceMatches = !sourceFilter.value ||
-      (sourceFilter.value === "finanz" && source.indexOf("FinanzNachrichten.de") === 0) ||
-      (sourceFilter.value === "google" && source === "Google News");
-    return stockMatches && sourceMatches;
+    return !stockFilter.value || item.stock === stockFilter.value;
   });
   if (status) {
     const updateTime = window.newsFeedUpdatedAt ? new Date(window.newsFeedUpdatedAt) : null;
     const updateLabel = updateTime && !isNaN(updateTime.getTime())
       ? ' · Quelle aktualisiert ' + updateTime.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
       : '';
-    status.innerText = filtered.length + ' Meldungen · letzte ' + newsDays + ' Tage' + updateLabel;
+    const periodLabel = newsDays === 1 ? 'heute' : 'letzte ' + newsDays + ' Tage';
+    status.innerText = filtered.length + ' Meldungen · ' + periodLabel + updateLabel;
   }
   if (!filtered.length) {
     list.innerHTML = '<div class="chart-loading">Keine passenden Nachrichten gefunden</div>';
@@ -3492,11 +3480,10 @@ function initializeNewsControls() {
   const daysSelect = document.getElementById("newsDaysSelect");
   const intervalSelect = document.getElementById("newsIntervalSelect");
   const stockFilter = document.getElementById("newsStockFilter");
-  const sourceFilter = document.getElementById("newsSourceFilter");
   if (daysSelect) {
     daysSelect.value = String(newsDays);
     daysSelect.addEventListener("change", function() {
-      newsDays = Number(this.value) || 7;
+      newsDays = Number(this.value) || 1;
       localStorage.setItem(NEWS_DAYS_KEY, String(newsDays));
       loadNewsData(true);
     });
@@ -3511,7 +3498,6 @@ function initializeNewsControls() {
     });
   }
   if (stockFilter) stockFilter.addEventListener("change", renderNewsFeed);
-  if (sourceFilter) sourceFilter.addEventListener("change", renderNewsFeed);
 }
 
 let lastHeatmapChartData = null;

@@ -89,8 +89,8 @@ function getNewsData(requestedDays) {
   // Diese API-Konfiguration bleibt bewusst unabhängig von news.gs,
   // damit auch getrennt bereitgestellte Apps-Script-Versionen den Feed lesen können.
   const newsSheetName = 'Newsfeed';
-  const defaultDays = 7;
-  const maxDays = 30;
+  const defaultDays = 1;
+  const maxDays = 7;
   const parsedDays = parseInt(requestedDays, 10);
   const days = Math.max(1, Math.min(maxDays, isNaN(parsedDays) ? defaultDays : parsedDays));
   const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -102,8 +102,11 @@ function getNewsData(requestedDays) {
   const rowCount = sheet.getLastRow() - 1;
   const rows = sheet.getRange(2, 1, rowCount, 11).getValues();
   const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+  const todayBerlin = Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd');
   const news = rows.filter(function(row) {
-    return row[3] === 'Unternehmen' && row[0] instanceof Date && row[0].getTime() >= cutoff;
+    if (row[3] !== 'Unternehmen' || row[4] !== 'Google News' || !(row[0] instanceof Date)) return false;
+    if (days === 1) return Utilities.formatDate(row[0], 'Europe/Berlin', 'yyyy-MM-dd') === todayBerlin;
+    return row[0].getTime() >= cutoff;
   }).map(function(row) {
     return {
       published: row[0].toISOString(),

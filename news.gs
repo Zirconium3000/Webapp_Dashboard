@@ -1,11 +1,10 @@
 /***************************************************************
  * INVESTMENT DASHBOARD – NEWS ENGINE V2
  *
- * Quellen:
- * 1. FinanzNachrichten.de
- * 2. Google News RSS
+ * Quelle:
+ * Google News RSS
  *
- * Speicherzeitraum: letzte 30 Tage (Anzeigezeitraum pro Gerät wählbar)
+ * Speicherzeitraum: maximal letzte 7 Tage (Anzeigezeitraum pro Gerät wählbar)
  * Aktien: 14 Depotwerte
  * Zielblatt: Newsfeed
  *
@@ -19,23 +18,16 @@ const NEWS_CONFIG = {
 
   SHEET_NAME: "Newsfeed",
 
-  FINANZNACHRICHTEN_FEEDS: [
-    {
-      name: "FinanzNachrichten.de",
-      url: "https://www.finanznachrichten.de/rss-aktien-nachrichten"
-    },
-    {
-      name: "FinanzNachrichten.de · Österreich 20",
-      url: "https://www.finanznachrichten.de/rss-austria-20-nachrichten-37"
-    }
-  ],
-
   GOOGLE_NEWS_URL:
     "https://news.google.com/rss/search?q=",
 
-  DEFAULT_DAYS: 7,
+  GOOGLE_REQUEST_DELAY_MS: 1200,
 
-  RETENTION_DAYS: 30,
+  GOOGLE_MAX_RETRIES: 2,
+
+  DEFAULT_DAYS: 1,
+
+  RETENTION_DAYS: 7,
 
   UPDATE_HOURS: 1,
 
@@ -423,7 +415,7 @@ function updateNews() {
 
     const sheet = setupNewsDatabase();
 
-    removeNonCompanyNews(sheet);
+    removeNonGoogleNews(sheet);
 
     const existingIds = new Set();
 
@@ -443,99 +435,32 @@ function updateNews() {
 
     const newNews = [];
 
-    let financeCount = 0;
     let googleCount = 0;
-    let financeReadCount = 0;
-    let financeDateCount = 0;
-    let financeMatchCount = 0;
-
-    // 1. FinanzNachrichten: allgemeiner Feed plus passende Spezialfeeds,
-    // damit ältere oder thematisch gruppierte Aktientreffer nicht aus dem Feed-Fenster fallen.
-    NEWS_CONFIG.FINANZNACHRICHTEN_FEEDS.forEach(feed => {
-      try {
-        const items = fetchRss(feed.url);
-        financeReadCount += items.length;
-
-        items.forEach(item => {
-          if (!isWithinPeriod(item.published, cutoff)) return;
-          financeDateCount++;
-          const matches = findStockMatches(item);
-          financeMatchCount += matches.length;
-
-          matches.forEach(match => {
-            if (addNewsItem(newNews, existingIds, item, match.stock, match.type, feed.name, match.sector)) {
-              financeCount++;
-            }
-          });
-        });
-      } catch (error) {
-        Logger.log("FinanzNachrichten-Fehler bei " + feed.name + ": " + error.message);
-      }
-    });
-
-
-    // 2. GOOGLE NEWS – INDIVIDUELLE SUCHE JE AKTIE
-
-    NEWS_STOCKS.forEach(stock => {
+    // Google News wird gezielt je Aktie abgefragt, damit kein Titel im Gruppenergebnis untergeht.
+    const dateString = Utilities.formatDate(cutoff, "UTC", "yyyy-MM-dd");
+    NEWS_STOCKS.forEach((stock, index) => {
+      const terms = stock.aliases.map(term => '"' + term + '"');
+      if (stock.isin) terms.push('"' + stock.isin + '"');
+      const query = "(" + terms.join(" OR ") + ") after:" + dateString;
+      const url = NEWS_CONFIG.GOOGLE_NEWS_URL + encodeURIComponent(query) + "&hl=de&gl=AT&ceid=AT:de";
 
       try {
-
-        const itemQuery = stock.aliases
-          .map(term => '"' + term + '"')
-          .join(" OR ");
-
-        const isinQuery = stock.isin
-          ? ' OR "' + stock.isin + '"'
-          : "";
-
-        const dateString = Utilities.formatDate(
-          cutoff,
-          "UTC",
-          "yyyy-MM-dd"
-        );
-
-        const query = "(" + itemQuery + isinQuery + ") after:" + dateString;
-
-        const url =
-          NEWS_CONFIG.GOOGLE_NEWS_URL +
-          encodeURIComponent(query) +
-          "&hl=de&gl=AT&ceid=AT:de";
-
+        if (index > 0) Utilities.sleep(NEWS_CONFIG.GOOGLE_REQUEST_DELAY_MS);
+        Logger.log("Google News " + (index + 1) + "/" + NEWS_STOCKS.length + " wird geladen: " + stock.name);
         const items = fetchRss(url);
-
+        Logger.log("Google News für " + stock.name + ": " + items.length + " Einträge empfangen.");
         items.forEach(item => {
-
           if (!isWithinPeriod(item.published, cutoff)) return;
-
-          const matches = findStockMatches(item);
-
+          const matches = findStockMatches(item).filter(match => match.stock.name === stock.name);
           matches.forEach(match => {
-
-            if (addNewsItem(
-              newNews,
-              existingIds,
-              item,
-              match.stock,
-              match.type,
-              "Google News",
-              match.sector
-            )) {
+            if (addNewsItem(newNews, existingIds, item, match.stock, match.type, "Google News", match.sector)) {
               googleCount++;
             }
-
           });
-
         });
-
       } catch (error) {
-
-        Logger.log(
-          "Google-News-Fehler bei " +
-          stock.name + ": " + error.message
-        );
-
+        Logger.log("Google-News-Fehler bei " + stock.name + ": " + error.message);
       }
-
     });
 
 
@@ -583,8 +508,6 @@ function updateNews() {
 
     Logger.log("================================");
     Logger.log("NEWS-UPDATE ABGESCHLOSSEN");
-    Logger.log("Neue FinanzNachrichten: " + financeCount);
-    Logger.log("FinanzNachrichten geprüft: " + financeReadCount + " Feed-Einträge, " + financeDateCount + " im Zeitraum, " + financeMatchCount + " Aktien-/Bereichstreffer");
     Logger.log("Neue Google News: " + googleCount);
     Logger.log("Gesamt neu: " + newNews.length);
     Logger.log("Aktuelle Datenbank: " + sheet.getLastRow());
@@ -603,24 +526,22 @@ function updateNews() {
 /********************* RSS AUSLESEN **************************/
 
 function fetchRss(url) {
-
-  const response = UrlFetchApp.fetch(url, {
-
-    muteHttpExceptions: true,
-    followRedirects: true,
-
-    headers: {
-      "User-Agent": "Mozilla/5.0"
+  let response = null;
+  const maxRetries = Math.max(0, Number(NEWS_CONFIG.GOOGLE_MAX_RETRIES) || 0);
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    response = UrlFetchApp.fetch(url, {
+      muteHttpExceptions: true,
+      followRedirects: true,
+      headers: { "User-Agent": "Mozilla/5.0" }
+    });
+    if (response.getResponseCode() === 200) break;
+    if (response.getResponseCode() === 429 && attempt < maxRetries) {
+      const waitMs = 3000 * (attempt + 1);
+      Logger.log("Google News drosselt die Abfrage (429); neuer Versuch in " + (waitMs / 1000) + " Sekunden.");
+      Utilities.sleep(waitMs);
+      continue;
     }
-
-  });
-
-  if (response.getResponseCode() !== 200) {
-
-    throw new Error(
-      "HTTP-Fehler: " + response.getResponseCode()
-    );
-
+    throw new Error("HTTP-Fehler: " + response.getResponseCode());
   }
 
   const xml = XmlService.parse(
@@ -678,7 +599,7 @@ function fetchRss(url) {
 
       }
 
-      // ISIN aus FinanzNachrichten-Namespace lesen
+      // Optionale ISIN aus Feed-Erweiterungen lesen
 
       const isinElements = item.getChildren().filter(
         element => element.getName() === "isin"
@@ -928,40 +849,31 @@ function createNewsId(value) {
 /********************* ALTE NACHRICHTEN LÖSCHEN **************/
 
 function removeOldNews(sheet, cutoff) {
-
-  const lastRow = sheet.getLastRow();
-
-  if (lastRow <= 1) return;
-
-  const dates = sheet.getRange(
-    2, 1, lastRow - 1, 1
-  ).getValues();
-
-  for (let i = dates.length - 1; i >= 0; i--) {
-
-    const date = dates[i][0];
-
-    if (!(date instanceof Date) ||
-        date.getTime() < cutoff.getTime()) {
-
-      sheet.deleteRow(i + 2);
-
-    }
-
-  }
-
-}
-
-// Entfernt ältere reine Bereichstreffer, damit der Feed nur Nachrichten zu den Titeln enthält.
-function removeNonCompanyNews(sheet) {
   const lastRow = sheet.getLastRow();
   if (lastRow <= 1) return;
   const rows = sheet.getRange(2, 1, lastRow - 1, NEWS_CONFIG.HEADERS.length).getValues();
-  const companyRows = rows.filter(row => row[3] === "Unternehmen");
-  if (companyRows.length === rows.length) return;
+  const currentRows = rows.filter(row =>
+    row[0] instanceof Date &&
+    !isNaN(row[0].getTime()) &&
+    row[0].getTime() >= cutoff.getTime()
+  );
+  if (currentRows.length === rows.length) return;
   sheet.getRange(2, 1, rows.length, NEWS_CONFIG.HEADERS.length).clearContent();
-  if (companyRows.length) {
-    sheet.getRange(2, 1, companyRows.length, NEWS_CONFIG.HEADERS.length).setValues(companyRows);
+  if (currentRows.length) {
+    sheet.getRange(2, 1, currentRows.length, NEWS_CONFIG.HEADERS.length).setValues(currentRows);
+  }
+}
+
+// Entfernt ältere reine Bereichstreffer, damit der Feed nur Nachrichten zu den Titeln enthält.
+function removeNonGoogleNews(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return;
+  const rows = sheet.getRange(2, 1, lastRow - 1, NEWS_CONFIG.HEADERS.length).getValues();
+  const googleRows = rows.filter(row => row[3] === "Unternehmen" && row[4] === "Google News");
+  if (googleRows.length === rows.length) return;
+  sheet.getRange(2, 1, rows.length, NEWS_CONFIG.HEADERS.length).clearContent();
+  if (googleRows.length) {
+    sheet.getRange(2, 1, googleRows.length, NEWS_CONFIG.HEADERS.length).setValues(googleRows);
   }
 }
 
@@ -1036,8 +948,6 @@ function initializeNewsSystem() {
 function testNewsConnection() {
 
   const sources = [
-
-    ...NEWS_CONFIG.FINANZNACHRICHTEN_FEEDS,
 
     {
       name: "Google News – AT&S",

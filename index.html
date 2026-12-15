@@ -1013,6 +1013,24 @@
     .watchlist-bar { position: relative; height: 3px; margin-top: 3px; overflow: hidden; border-radius: 3px; background: rgba(255,255,255,0.06); }
     .watchlist-bar .compact-bar-zero { background: rgba(255,255,255,0.3); }
     .watchlist-bar .compact-bar-positive, .watchlist-bar .compact-bar-negative { display: block; position: absolute; top: 0; height: 3px; border-radius: 3px; }
+    .news-card { margin-top: 17px; display: flex; flex-direction: column; overflow: hidden; }
+    .news-card .chart-header { flex: 0 0 auto; margin-bottom: 12px; }
+    .news-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin: 0 3px 8px; }
+    .news-filter-select { width: 100%; min-width: 0; min-height: 34px; padding: 6px 25px 6px 9px; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; outline: none; background: rgba(255,255,255,0.055); color: rgba(255,255,255,0.86); font: inherit; font-size: 10px; }
+    .news-filter-select option { color: #172033; }
+    .news-feed-status { flex: 0 0 auto; margin: 0 4px 7px; color: rgba(255,255,255,0.48); font-size: 9px; font-variant-numeric: tabular-nums; }
+    .news-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent; }
+    .news-list::-webkit-scrollbar { width: 5px; }
+    .news-list::-webkit-scrollbar-thumb { border-radius: 5px; background: rgba(255,255,255,0.22); }
+    .news-item { padding: 9px 4px 10px; border-bottom: 1px solid rgba(255,255,255,0.09); }
+    .news-item:last-child { border-bottom: 0; }
+    .news-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 4px; color: rgba(255,255,255,0.5); font-size: 9px; line-height: 1.35; }
+    .news-stock-tag, .news-sector-tag { color: rgba(255,255,255,0.78); font-weight: 650; }
+    .news-sector-tag { color: #8ec5ff; }
+    .news-item-title { display: block; color: rgba(255,255,255,0.94); font-size: 12px; line-height: 1.38; font-weight: 650; text-decoration: none; }
+    .news-item-title:hover, .news-original-link:hover { color: #8ec5ff; }
+    .news-item-description { margin-top: 4px; color: rgba(255,255,255,0.55); font-size: 10px; line-height: 1.4; }
+    .news-original-link { display: inline-block; margin-top: 5px; color: #8ec5ff; font-size: 9px; font-weight: 600; text-decoration: none; }
     .heatmap-tile {
       position: absolute;
       box-sizing: border-box;
@@ -1975,6 +1993,30 @@
   </div>
 </section>
 
+<section class="glass-card chart-card news-card" data-dashboard-tile="news" data-dashboard-title="Aktien-News">
+  <div class="chart-header">
+    <div>
+      <div class="card-label"><span class="indicator"></span>MARKT · NACHRICHTEN</div>
+      <div class="chart-title">Aktien-News</div>
+    </div>
+    <div class="chart-unit" aria-hidden="true">↻</div>
+  </div>
+  <div class="news-controls">
+    <select id="newsStockFilter" class="news-filter-select" aria-label="Nach Aktie filtern">
+      <option value="">Alle Aktien</option>
+    </select>
+    <select id="newsSourceFilter" class="news-filter-select" aria-label="Nach Nachrichtenquelle filtern">
+      <option value="">Alle Newsfeeds</option>
+      <option value="finanz">FinanzNachrichten.de</option>
+      <option value="google">Google News</option>
+    </select>
+  </div>
+  <div id="newsFeedStatus" class="news-feed-status">Nachrichten werden geladen…</div>
+  <div id="newsList" class="news-list">
+    <div class="chart-loading">Nachrichten werden geladen…</div>
+  </div>
+</section>
+
 </div>
 
 <section class="glass-card chart-card combined-chart-card red-led-card dashboard-hidden-card">
@@ -2215,6 +2257,33 @@
               <span>Sync</span>
             </button>
           </div>
+          <div class="setting-item">
+            <div class="setting-item-info">
+              <strong>News-Zeitraum</strong>
+              <small>Zeitraum dieses Geräts · Standard 7 Tage</small>
+            </div>
+            <select id="newsDaysSelect" class="setting-select">
+              <option value="1">1 Tag</option>
+              <option value="3">3 Tage</option>
+              <option value="7" selected>7 Tage</option>
+              <option value="14">14 Tage</option>
+              <option value="30">30 Tage</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <div class="setting-item-info">
+              <strong>News-Aktualisierung</strong>
+              <small>Feed-Abfrage dieses Geräts · Quellen stündlich</small>
+            </div>
+            <select id="newsIntervalSelect" class="setting-select">
+              <option value="900000">15 Minuten</option>
+              <option value="1800000">30 Minuten</option>
+              <option value="3600000" selected>1 Stunde</option>
+              <option value="7200000">2 Stunden</option>
+              <option value="14400000">4 Stunden</option>
+              <option value="0">Manuell</option>
+            </select>
+          </div>
         </section>
 
         <section class="glass-card menu-card">
@@ -2235,7 +2304,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.31</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.32</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2268,6 +2337,16 @@ let currentAuthToken = localStorage.getItem("dashboard_auth_token") || sessionSt
 const savedRefreshInterval = localStorage.getItem("dashboard_refresh_interval");
 let refreshIntervalMs = savedRefreshInterval === null ? 10000 : Number(savedRefreshInterval);
 if (![0, 10000, 30000, 60000].includes(refreshIntervalMs)) refreshIntervalMs = 10000;
+const NEWS_DAYS_KEY = "dashboard_news_days";
+const NEWS_INTERVAL_KEY = "dashboard_news_interval";
+let newsDays = Number(localStorage.getItem(NEWS_DAYS_KEY) || 7);
+if (![1, 3, 7, 14, 30].includes(newsDays)) newsDays = 7;
+let newsIntervalMs = Number(localStorage.getItem(NEWS_INTERVAL_KEY) || 3600000);
+if (![0, 900000, 1800000, 3600000, 7200000, 14400000].includes(newsIntervalMs)) newsIntervalMs = 3600000;
+let newsRefreshTimer = null;
+let newsLastFetchedAt = 0;
+let newsRequestInFlight = false;
+let newsItemsCache = [];
 let refreshTimer = null;
 let refreshCountdownTimer = null;
 let nextDashboardRefreshAt = 0;
@@ -2357,6 +2436,7 @@ function loadDashboard(isManual) {
       renderPortfolioAllocation(data.chartData);
       renderPortfolioHeatmap(data.chartData);
       renderWatchlist(data.watchlistData || []);
+      loadNewsData(Boolean(isManual));
       renderIntradayStockPicker(data.ytdData, data.lsIds || {});
       renderPortfolioIntradayGraph();
     })
@@ -3294,6 +3374,144 @@ function renderWatchlist(data) {
     '</div>';
   }).join("");
   syncWatchlistCardHeight();
+}
+
+let newsHeightSyncFrame = 0;
+function syncNewsCardHeight() {
+  if (newsHeightSyncFrame) cancelAnimationFrame(newsHeightSyncFrame);
+  newsHeightSyncFrame = requestAnimationFrame(function() {
+    newsHeightSyncFrame = 0;
+    const portfolioCard = document.getElementById("portfolioMergedCard");
+    const newsCard = document.querySelector(".news-card");
+    if (!portfolioCard || !newsCard) return;
+    const wasHidden = portfolioCard.classList.contains("dashboard-user-hidden");
+    if (wasHidden) portfolioCard.classList.remove("dashboard-user-hidden");
+    const targetHeight = portfolioCard.getBoundingClientRect().height;
+    if (wasHidden) portfolioCard.classList.add("dashboard-user-hidden");
+    if (targetHeight > 0) newsCard.style.height = targetHeight + "px";
+  });
+}
+window.addEventListener("resize", syncNewsCardHeight);
+
+function renderNewsFeed() {
+  const list = document.getElementById("newsList");
+  const stockFilter = document.getElementById("newsStockFilter");
+  const sourceFilter = document.getElementById("newsSourceFilter");
+  const status = document.getElementById("newsFeedStatus");
+  if (!list || !stockFilter || !sourceFilter) return;
+
+  const selectedStock = stockFilter.value;
+  const stocks = Array.from(new Set(newsItemsCache.map(function(item) { return item.stock; }).filter(Boolean))).sort();
+  stockFilter.innerHTML = '<option value="">Alle Aktien</option>' + stocks.map(function(name) {
+    return '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>';
+  }).join("");
+  stockFilter.value = stocks.indexOf(selectedStock) !== -1 ? selectedStock : "";
+
+  const filtered = newsItemsCache.filter(function(item) {
+    const stockMatches = !stockFilter.value || item.stock === stockFilter.value;
+    const source = String(item.source || "");
+    const sourceMatches = !sourceFilter.value ||
+      (sourceFilter.value === "finanz" && source.indexOf("FinanzNachrichten.de") === 0) ||
+      (sourceFilter.value === "google" && source === "Google News");
+    return stockMatches && sourceMatches;
+  });
+  if (status) {
+    const updateTime = window.newsFeedUpdatedAt ? new Date(window.newsFeedUpdatedAt) : null;
+    const updateLabel = updateTime && !isNaN(updateTime.getTime())
+      ? ' · Quelle aktualisiert ' + updateTime.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+      : '';
+    status.innerText = filtered.length + ' Meldungen · letzte ' + newsDays + ' Tage' + updateLabel;
+  }
+  if (!filtered.length) {
+    list.innerHTML = '<div class="chart-loading">Keine passenden Nachrichten gefunden</div>';
+    syncNewsCardHeight();
+    return;
+  }
+
+  list.innerHTML = filtered.map(function(item) {
+    const date = new Date(item.published);
+    const dateLabel = !isNaN(date.getTime())
+      ? date.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+      : '';
+    const safeLink = /^https?:\/\//i.test(String(item.link || "")) ? String(item.link) : "";
+    const title = safeLink
+      ? '<a class="news-item-title" href="' + escapeHtml(safeLink) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(item.title || "Ohne Titel") + '</a>'
+      : '<div class="news-item-title">' + escapeHtml(item.title || "Ohne Titel") + '</div>';
+    const description = item.description
+      ? '<div class="news-item-description">' + escapeHtml(item.description) + '</div>'
+      : '';
+    const originalLink = safeLink
+      ? '<a class="news-original-link" href="' + escapeHtml(safeLink) + '" target="_blank" rel="noopener noreferrer">Originalmeldung öffnen ↗</a>'
+      : '';
+    return '<article class="news-item">' +
+      '<div class="news-item-meta"><span class="news-stock-tag">' + escapeHtml(item.stock || "") + '</span>' +
+      (item.sector ? '<span class="news-sector-tag">' + escapeHtml(item.sector) + '</span>' : '') +
+      (dateLabel ? '<span>' + escapeHtml(dateLabel) + '</span>' : '') +
+      (item.source ? '<span>' + escapeHtml(item.source) + '</span>' : '') + '</div>' +
+      title + description + originalLink + '</article>';
+  }).join("");
+  syncNewsCardHeight();
+}
+
+function loadNewsData(force) {
+  if (!currentAuthToken || newsRequestInFlight) return;
+  const now = Date.now();
+  if (!force && newsLastFetchedAt && (newsIntervalMs === 0 || now - newsLastFetchedAt < newsIntervalMs)) return;
+  newsRequestInFlight = true;
+  newsLastFetchedAt = now;
+  const list = document.getElementById("newsList");
+  if (!newsItemsCache.length && list) list.innerHTML = '<div class="chart-loading">Nachrichten werden geladen…</div>';
+  const url = APPS_SCRIPT_URL + "?action=news&days=" + encodeURIComponent(newsDays) + "&t=" + now + "&token=" + encodeURIComponent(currentAuthToken);
+  fetch(url, { method: "GET", cache: "no-store" })
+    .then(function(response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
+    .then(function(data) {
+      if (data.error) throw new Error(data.message || data.error);
+      newsItemsCache = Array.isArray(data.news) ? data.news : [];
+      window.newsFeedUpdatedAt = data.updatedAt || null;
+      renderNewsFeed();
+    })
+    .catch(function(error) {
+      if (list && !newsItemsCache.length) list.innerHTML = '<div class="chart-loading">News konnten nicht geladen werden: ' + escapeHtml(error.message) + '</div>';
+    })
+    .finally(function() { newsRequestInFlight = false; });
+}
+
+function startNewsAutoRefresh() {
+  if (newsRefreshTimer) clearInterval(newsRefreshTimer);
+  if (newsIntervalMs > 0) {
+    newsRefreshTimer = setInterval(function() {
+      if (!document.hidden && currentAuthToken) loadNewsData(true);
+    }, newsIntervalMs);
+  }
+}
+
+function initializeNewsControls() {
+  const daysSelect = document.getElementById("newsDaysSelect");
+  const intervalSelect = document.getElementById("newsIntervalSelect");
+  const stockFilter = document.getElementById("newsStockFilter");
+  const sourceFilter = document.getElementById("newsSourceFilter");
+  if (daysSelect) {
+    daysSelect.value = String(newsDays);
+    daysSelect.addEventListener("change", function() {
+      newsDays = Number(this.value) || 7;
+      localStorage.setItem(NEWS_DAYS_KEY, String(newsDays));
+      loadNewsData(true);
+    });
+  }
+  if (intervalSelect) {
+    intervalSelect.value = String(newsIntervalMs);
+    intervalSelect.addEventListener("change", function() {
+      newsIntervalMs = Number(this.value) || 0;
+      localStorage.setItem(NEWS_INTERVAL_KEY, String(newsIntervalMs));
+      startNewsAutoRefresh();
+      loadNewsData(true);
+    });
+  }
+  if (stockFilter) stockFilter.addEventListener("change", renderNewsFeed);
+  if (sourceFilter) sourceFilter.addEventListener("change", renderNewsFeed);
 }
 
 let lastHeatmapChartData = null;
@@ -4325,7 +4543,8 @@ function hideError() {
           "portfolioPerformance",
           "allocation",
           "heatmap",
-          "watchlist"
+          "watchlist",
+          "news"
         ];
 
         function getDashboardTileCards() {
@@ -4684,9 +4903,11 @@ function hideError() {
         initializeCompactPerformanceToggle();
         initializePortfolioToggle();
         initializeDashboardTileSettings();
+        initializeNewsControls();
         initializeSideMenu();
         loadDashboard();
         startAutoRefresh();
+        startNewsAutoRefresh();
 
   </script>
 

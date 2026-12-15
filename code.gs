@@ -55,6 +55,8 @@ function doGet(e) {
       const stockName = e.parameter.name || '';
       const explicitId = e.parameter.id || '';
       data = getLsIntradayData(stockName, explicitId);
+    } else if (action === 'news') {
+      data = getNewsData(e.parameter.days);
     } else {
       data = getDashboardData();
     }
@@ -80,6 +82,48 @@ function doGet(e) {
       .createTextOutput(JSON.stringify({ error: String(err) }))
       .setMimeType(ContentService.MimeType.JSON);
   }
+}
+
+// Liefert den gewünschten Zeitraum aus dem Newsfeed-Tab des Dashboard-Spreadsheets.
+function getNewsData(requestedDays) {
+  // Diese API-Konfiguration bleibt bewusst unabhängig von news.gs,
+  // damit auch getrennt bereitgestellte Apps-Script-Versionen den Feed lesen können.
+  const newsSheetName = 'Newsfeed';
+  const defaultDays = 7;
+  const maxDays = 30;
+  const parsedDays = parseInt(requestedDays, 10);
+  const days = Math.max(1, Math.min(maxDays, isNaN(parsedDays) ? defaultDays : parsedDays));
+  const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = spreadsheet.getSheetByName(newsSheetName);
+  if (!sheet || sheet.getLastRow() <= 1) {
+    return { news: [], days: days, updatedAt: PropertiesService.getScriptProperties().getProperty('NEWS_LAST_UPDATED') || null };
+  }
+
+  const rowCount = sheet.getLastRow() - 1;
+  const rows = sheet.getRange(2, 1, rowCount, 11).getValues();
+  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+  const news = rows.filter(function(row) {
+    return row[3] === 'Unternehmen' && row[0] instanceof Date && row[0].getTime() >= cutoff;
+  }).map(function(row) {
+    return {
+      published: row[0].toISOString(),
+      stock: String(row[1] || ''),
+      type: String(row[3] || ''),
+      source: String(row[4] || ''),
+      title: String(row[5] || ''),
+      description: String(row[6] || ''),
+      link: String(row[7] || ''),
+      sector: String(row[10] || '')
+    };
+  }).sort(function(a, b) {
+    return new Date(b.published).getTime() - new Date(a.published).getTime();
+  });
+
+  return {
+    news: news,
+    days: days,
+    updatedAt: PropertiesService.getScriptProperties().getProperty('NEWS_LAST_UPDATED') || null
+  };
 }
 
 

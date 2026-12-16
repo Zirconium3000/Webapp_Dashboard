@@ -7,7 +7,7 @@
   <meta name="viewport"
         content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="theme-color" content="#0b0d12">
 
   <style>
@@ -26,6 +26,7 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
+      background-color: #0b0d12;
     }
 
     body {
@@ -64,6 +65,8 @@
           #171a20 50%,
           #0b0d12
         );
+
+      background-color: #0b0d12;
 
       background-attachment: fixed;
 
@@ -1925,9 +1928,6 @@
   html.ios-standalone body {
     background-attachment: scroll;
   }
-  html.ios-standalone .light {
-    position: absolute;
-  }
   html.ios-standalone .app {
     padding-top: max(5px, env(safe-area-inset-top));
     padding-bottom: 5px;
@@ -2571,7 +2571,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.39</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.40</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>

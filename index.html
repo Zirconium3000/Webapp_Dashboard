@@ -1949,6 +1949,8 @@
     padding-bottom: 5px;
   }
   html.ios-standalone #dashboardTiles > [data-dashboard-tile].app-view-active {
+    transform: translate3d(0, 0, 0);
+    -webkit-backface-visibility: hidden;
     border-radius: 30px;
     border-bottom-left-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
     border-bottom-right-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
@@ -2587,7 +2589,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.43</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.44</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>

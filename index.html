@@ -2562,7 +2562,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.37</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.38</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -4958,7 +4958,7 @@ function hideError() {
           if (menuButton) {
             nav.appendChild(menuButton);
           } else {
-            nav.insertAdjacentHTML("beforeend", '<button type="button" id="openMenuBtn" class="dashboard-nav-btn dashboard-nav-settings" aria-label="Einstellungen öffnen" title="Einstellungen öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-1.98 1.72l-.18 1.28a8 8 0 0 0-1.05.61l-1.2-.5a2 2 0 0 0-2.52.91l-.22.38a2 2 0 0 0 .53 2.63l1.02.78a8 8 0 0 0 0 1.22l-1.02.78a2 2 0 0 0-.53 2.63l.22.38a2 2 0 0 0 2.52.91l1.2-.5c.33.24.68.44 1.05.61l.18 1.28A2 2 0 0 0 11.78 22h.44a2 2 0 0 0 1.98-1.72l.18-1.28c.37-.17.72-.37 1.05-.61l1.2.5a2 2 0 0 0 2.52-.91l.22-.38a2 2 0 0 0-.53-2.63l-1.02-.78a8 8 0 0 0 0-1.22l1.02-.78a2 2 0 0 0 .53-2.63l-.22-.38a2 2 0 0 0-2.52-.91l-1.2.5a8 8 0 0 0-1.05-.61l-.18-1.28A2 2 0 0 0 12.22 2z"/><circle cx="12" cy="12" r="3"/></svg><span id="menuAuthBadge" class="menu-auth-badge" title="Authentifizierungsstatus"></span></button>');
+            nav.insertAdjacentHTML("beforeend", '<button type="button" id="openMenuBtn" class="dashboard-nav-btn dashboard-nav-settings" aria-label="Einstellungen öffnen" title="Einstellungen öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span id="menuAuthBadge" class="menu-auth-badge" title="Authentifizierungsstatus"></span></button>');
           }
           nav.querySelectorAll(".dashboard-nav-btn").forEach(function(button) {
             button.addEventListener("click", function() { activateDashboardTile(button.dataset.tileKey, true); });

@@ -1210,6 +1210,11 @@
     .watchlist-bar .compact-bar-positive, .watchlist-bar .compact-bar-negative { display: block; position: absolute; top: 0; height: 3px; border-radius: 3px; }
     .news-card { margin-top: 17px; display: flex; flex-direction: column; overflow: hidden; }
     .news-card .chart-header { flex: 0 0 auto; margin-bottom: 12px; }
+    .news-events-card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .news-events-card > .chart-header { flex: 0 0 auto; margin-bottom: 12px; }
+    .news-events-panel { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: hidden; }
+    .news-events-panel.news-card, .news-events-panel.events-card { margin-top: 0; }
+    .news-events-toggle { flex: 0 0 auto; }
     .news-controls { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; margin: 0 3px 8px; }
     .news-filter-select { width: 100%; min-width: 0; min-height: 34px; padding: 6px 25px 6px 9px; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; outline: none; background: rgba(255,255,255,0.055); color: rgba(255,255,255,0.86); font: inherit; font-size: 10px; }
     .news-filter-select option { color: #172033; }
@@ -2286,41 +2291,41 @@
   </div>
 </section>
 
-<section class="glass-card chart-card news-card" data-dashboard-tile="news" data-dashboard-title="Aktien-News">
+<section id="newsEventsCard" class="glass-card chart-card news-events-card" data-dashboard-tile="newsEvents" data-dashboard-title="News & Termine">
   <div class="chart-header">
     <div>
-      <div class="card-label"><span class="indicator"></span>MARKT · NACHRICHTEN</div>
-      <div class="chart-title">Aktien-News</div>
+      <div class="card-label"><span class="indicator"></span>Markt</div>
+      <div id="newsEventsTitle" class="chart-title">Aktien-News</div>
     </div>
-    <div class="chart-unit" aria-hidden="true">↻</div>
-  </div>
-  <div class="news-controls">
-    <select id="newsStockFilter" class="news-filter-select" aria-label="Nach Aktie filtern">
-      <option value="">Alle Aktien</option>
-    </select>
-  </div>
-  <div id="newsFeedStatus" class="news-feed-status">Nachrichten werden geladen…</div>
-  <div id="newsList" class="news-list">
-    <div class="chart-loading">Nachrichten werden geladen…</div>
-  </div>
-</section>
-
-<section class="glass-card chart-card events-card" data-dashboard-tile="events" data-dashboard-title="Aktien-Termine">
-  <div class="chart-header">
-    <div>
-      <div class="card-label"><span class="indicator"></span>DEPOT · TERMINE</div>
-      <div class="chart-title">Aktien-Termine</div>
+    <div class="chart-header-actions">
+      <div class="portfolio-toggle news-events-toggle" role="group" aria-label="News oder Termine auswählen">
+        <button type="button" class="portfolio-toggle-btn is-active" data-news-events-tab="news" aria-pressed="true">News</button>
+        <button type="button" class="portfolio-toggle-btn" data-news-events-tab="events" aria-pressed="false">Termine</button>
+      </div>
+      <div class="chart-unit">↻</div>
     </div>
-    <div class="chart-unit" aria-hidden="true">↻</div>
   </div>
-  <div class="events-controls">
-    <select id="eventsStockFilter" class="news-filter-select" aria-label="Termine nach Aktie filtern">
-      <option value="">Alle Aktien</option>
-    </select>
+  <div id="newsPanel" class="news-events-panel news-card" role="tabpanel">
+    <div class="news-controls">
+      <select id="newsStockFilter" class="news-filter-select" aria-label="Nach Aktie filtern">
+        <option value="">Alle Aktien</option>
+      </select>
+    </div>
+    <div id="newsFeedStatus" class="news-feed-status">Nachrichten werden geladen…</div>
+    <div id="newsList" class="news-list">
+      <div class="chart-loading">Nachrichten werden geladen…</div>
+    </div>
   </div>
-  <div id="eventsStatus" class="events-status">Termine werden geladen…</div>
-  <div id="eventsList" class="events-list">
-    <div class="chart-loading">Termine werden geladen…</div>
+  <div id="eventsPanel" class="news-events-panel events-card" role="tabpanel" style="display:none">
+    <div class="events-controls">
+      <select id="eventsStockFilter" class="news-filter-select" aria-label="Termine nach Aktie filtern">
+        <option value="">Alle Aktien</option>
+      </select>
+    </div>
+    <div id="eventsStatus" class="events-status">Termine werden geladen…</div>
+    <div id="eventsList" class="events-list">
+      <div class="chart-loading">Termine werden geladen…</div>
+    </div>
   </div>
 </section>
 
@@ -2617,7 +2622,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.48</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.49</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -3716,8 +3721,12 @@ function syncNewsCardHeight() {
   newsHeightSyncFrame = requestAnimationFrame(function() {
     newsHeightSyncFrame = 0;
     const portfolioCard = document.getElementById("portfolioMergedCard");
-    const newsCard = document.querySelector(".news-card");
+    const newsCard = document.querySelector(".news-events-card");
     if (!portfolioCard || !newsCard) return;
+    if (window.matchMedia("(max-width: 1100px)").matches) {
+      newsCard.style.removeProperty("height");
+      return;
+    }
     const wasHidden = portfolioCard.classList.contains("dashboard-user-hidden");
     if (wasHidden) portfolioCard.classList.remove("dashboard-user-hidden");
     const targetHeight = portfolioCard.getBoundingClientRect().height;
@@ -3849,8 +3858,12 @@ function syncEventsCardHeight() {
   eventsHeightSyncFrame = requestAnimationFrame(function() {
     eventsHeightSyncFrame = 0;
     const portfolioCard = document.getElementById("portfolioMergedCard");
-    const eventsCard = document.querySelector(".events-card");
+    const eventsCard = document.querySelector(".news-events-card");
     if (!portfolioCard || !eventsCard) return;
+    if (window.matchMedia("(max-width: 1100px)").matches) {
+      eventsCard.style.removeProperty("height");
+      return;
+    }
     const wasHidden = portfolioCard.classList.contains("dashboard-user-hidden");
     if (wasHidden) portfolioCard.classList.remove("dashboard-user-hidden");
     const targetHeight = portfolioCard.getBoundingClientRect().height;
@@ -4989,7 +5002,7 @@ function hideError() {
           allocation: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9h9A9 9 0 1 1 12 3Z"/><path d="M16 3.7A9 9 0 0 1 20.3 8H16z"/></svg>',
           heatmap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>',
           watchlist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h10"/><circle cx="18" cy="17" r="3"/><path d="M18 15.5v3m-1.5-1.5h3"/></svg>',
-          news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v14H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 8h12M7 12h5m-5 4h5m3-4h4v4h-4z"/></svg>',
+          newsEvents: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v14H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 8h12M7 12h5m-5 4h5m3-4h4v4h-4z"/></svg>',
           events: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M7 2v4m10-4v4M3 9h18m-12 4 2 2 4-4"/></svg>'
         };
 
@@ -5217,8 +5230,7 @@ function hideError() {
           "allocation",
           "heatmap",
           "watchlist",
-          "news",
-          "events"
+          "newsEvents"
         ];
 
         function getDashboardTileCards() {
@@ -5235,6 +5247,7 @@ function hideError() {
         function getDashboardStartTileKey() {
           let selectedKey = "";
           try { selectedKey = localStorage.getItem(DASHBOARD_START_TILE_KEY) || ""; } catch (error) {}
+          if (selectedKey === "news" || selectedKey === "events") selectedKey = "newsEvents";
           const visibleCards = getVisibleDashboardTileCards();
           if (visibleCards.some(function(card) { return card.dataset.dashboardTile === selectedKey; })) return selectedKey;
           const fallback = visibleCards.find(function(card) { return card.dataset.dashboardTile === DEFAULT_DASHBOARD_START_TILE; }) || visibleCards[0];
@@ -5618,8 +5631,22 @@ function hideError() {
           });
         }
 
+        function initializeNewsEventsToggle() {
+          initializeCardToggle({
+            cardId: "newsEventsCard",
+            titleId: "newsEventsTitle",
+            attrName: "data-news-events-tab",
+            defaultTab: "news",
+            tabs: {
+              news: { title: "Aktien-News", panelId: "newsPanel" },
+              events: { title: "Aktien-Termine", panelId: "eventsPanel" }
+            }
+          });
+        }
+
         initializeCompactPerformanceToggle();
         initializePortfolioToggle();
+        initializeNewsEventsToggle();
         initializeDashboardTileSettings();
         initializeDashboardSwipeNavigation();
         initializeNewsControls();

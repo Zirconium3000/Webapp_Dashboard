@@ -833,6 +833,7 @@
       }
 
       #dashboardTiles {
+        position: relative;
         display: flex;
         min-height: 0;
         overflow: hidden;
@@ -847,6 +848,17 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
+      }
+      #dashboardTiles > [data-dashboard-tile].app-view-exit {
+        display: flex !important;
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        border-radius: 30px;
+        pointer-events: none;
       }
       #dashboardTiles > [data-dashboard-tile].app-view-active { padding-bottom: 82px; }
       #dashboardTiles > [data-dashboard-tile].dashboard-user-hidden { display: none !important; }
@@ -910,6 +922,7 @@
       @media (min-width: 650px) {
         .app { padding-left: 5px; padding-right: 5px; }
         #dashboardTiles > [data-dashboard-tile].app-view-active { border-radius: 28px; }
+        #dashboardTiles > [data-dashboard-tile].app-view-exit { border-radius: 28px; }
         .dashboard-app-nav { justify-content: center; flex-wrap: nowrap; gap: 5px; min-height: 56px; }
         .dashboard-nav-btn { flex: 0 0 40px; min-width: 40px; min-height: 42px; }
         .dashboard-nav-settings { flex: 0 0 42px; }
@@ -1328,6 +1341,13 @@
     .previous-week-label { color: rgba(255,255,255,0.68); font-size: 9px; font-weight: 600; }
     .previous-week-dates { color: rgba(255,255,255,0.48); font-size: 8px; white-space: nowrap; }
     .previous-week-tile strong { max-width: 100%; overflow: hidden; font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .today-events-summary { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .today-events-list { display: grid; gap: 6px; margin-top: 7px; }
+    .today-event-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 8px; padding: 2px 0 5px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .today-event-copy { display: grid; gap: 2px; min-width: 0; }
+    .today-event-name { overflow: hidden; color: rgba(255,255,255,0.88); font-size: 10px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .today-event-label { color: rgba(255,255,255,0.68); font-size: 10px; line-height: 1.25; }
+    .today-event-status { max-width: 100px; color: rgba(255,255,255,0.52); font-size: 9px; text-align: right; }
 
     /* =========================================================
        SIDE-MENU & AUTHENTIFIZIERUNG (LIQUID GLASS)
@@ -1954,6 +1974,11 @@
     border-bottom-right-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
     padding-bottom: 82px;
   }
+  html.ios-standalone #dashboardTiles > [data-dashboard-tile].app-view-exit {
+    border-radius: 30px;
+    border-bottom-left-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
+    border-bottom-right-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
+  }
   html.ios-standalone .dashboard-app-nav {
     bottom: calc(env(safe-area-inset-bottom) - 2px);
     width: min(540px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
@@ -2072,6 +2097,11 @@
       <div class="previous-weeks-summary">
         <div class="card-label">VORHERIGE WOCHEN</div>
         <div id="previousWeekTiles" class="previous-week-tiles"></div>
+      </div>
+
+      <div id="todayEventsSummary" class="today-events-summary" hidden>
+        <div class="card-label">TERMINE HEUTE</div>
+        <div id="todayEventsList" class="today-events-list"></div>
       </div>
 
         </section>
@@ -2587,7 +2617,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.47</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.48</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -3830,6 +3860,43 @@ function syncEventsCardHeight() {
 }
 window.addEventListener("resize", syncEventsCardHeight);
 
+function getBerlinDateKey(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (isNaN(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+  const values = {};
+  parts.forEach(function(part) { if (part.type !== "literal") values[part.type] = part.value; });
+  return values.year + "-" + values.month + "-" + values.day;
+}
+
+function renderTodayEvents(events) {
+  const summary = document.getElementById("todayEventsSummary");
+  const list = document.getElementById("todayEventsList");
+  if (!summary || !list) return;
+
+  const todayKey = getBerlinDateKey(new Date());
+  const todaysEvents = (Array.isArray(events) ? events : []).filter(function(item) {
+    return item && getBerlinDateKey(item.date) === todayKey;
+  });
+
+  summary.hidden = todaysEvents.length === 0;
+  list.innerHTML = todaysEvents.map(function(item) {
+    const status = String(item.status || "").trim();
+    return '<article class="today-event-row">' +
+      '<div class="today-event-copy">' +
+        '<span class="today-event-name">' + escapeHtml(item.name) + '</span>' +
+        '<span class="today-event-label">' + escapeHtml(String(item.label || "Termin").trim()) + '</span>' +
+      '</div>' +
+      (status ? '<span class="today-event-status">' + escapeHtml(status) + '</span>' : '') +
+    '</article>';
+  }).join("");
+}
+
 function renderEvents(data) {
   const list = document.getElementById("eventsList");
   const stockFilter = document.getElementById("eventsStockFilter");
@@ -3841,6 +3908,7 @@ function renderEvents(data) {
   }).sort(function(a, b) {
     return new Date(a.date).getTime() - new Date(b.date).getTime();
   });
+  renderTodayEvents(eventsItemsCache);
 
   const selectedStock = stockFilter.value;
   const stocks = Array.from(new Set(eventsItemsCache.map(function(item) { return item.name; }))).sort();
@@ -4911,6 +4979,7 @@ function hideError() {
         const DASHBOARD_ACTIVE_TILE_KEY = "dashboard_active_tile_v1";
         const DASHBOARD_START_TILE_KEY = "dashboard_start_tile_v1";
         const DEFAULT_DASHBOARD_START_TILE = "intradayDelta";
+        const dashboardTileTransitionAnimations = new WeakMap();
         const DASHBOARD_TILE_NAV_LABELS = {
           intradayDelta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
           compactPerformance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 5-7"/></svg>',
@@ -4934,12 +5003,57 @@ function hideError() {
           });
           if (!visibleCards.length) return;
           const activeCard = visibleCards.find(function(card) { return card.dataset.dashboardTile === key; }) || visibleCards[0];
+          const previousCard = visibleCards.find(function(card) { return card.classList.contains("app-view-active"); });
           const activeKey = activeCard.dataset.dashboardTile;
+
+          getDashboardTileCards().forEach(function(card) {
+            const previousAnimation = dashboardTileTransitionAnimations.get(card);
+            if (previousAnimation) {
+              previousAnimation.cancel();
+              dashboardTileTransitionAnimations.delete(card);
+            }
+            card.classList.remove("app-view-exit");
+          });
+
+          const shouldAnimate = isAppNavigationLayout() && previousCard && previousCard !== activeCard &&
+            typeof activeCard.animate === "function" &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          let slideDirection = 1;
+          if (shouldAnimate && visibleCards.indexOf(activeCard) < visibleCards.indexOf(previousCard)) slideDirection = -1;
+          if (shouldAnimate) previousCard.classList.add("app-view-exit");
+
           getDashboardTileCards().forEach(function(card) {
             const active = isAppNavigationLayout() && card === activeCard;
             card.classList.toggle("app-view-active", active);
             card.setAttribute("aria-hidden", isAppNavigationLayout() && !active && !card.classList.contains("dashboard-user-hidden") ? "true" : "false");
           });
+
+          if (shouldAnimate) {
+            const duration = 280;
+            const easing = "cubic-bezier(0.22, 0.61, 0.36, 1)";
+            const outgoingAnimation = previousCard.animate([
+              { transform: "translateX(0)", opacity: 1 },
+              { transform: "translateX(" + (-slideDirection * 100) + "%)", opacity: 0.72 }
+            ], { duration: duration, easing: easing });
+            dashboardTileTransitionAnimations.set(previousCard, outgoingAnimation);
+            outgoingAnimation.onfinish = function() {
+              if (dashboardTileTransitionAnimations.get(previousCard) !== outgoingAnimation) return;
+              dashboardTileTransitionAnimations.delete(previousCard);
+              previousCard.classList.remove("app-view-exit");
+            };
+
+            const incomingAnimation = activeCard.animate([
+              { transform: "translateX(" + (slideDirection * 100) + "%)", opacity: 0.72 },
+              { transform: "translateX(0)", opacity: 1 }
+            ], { duration: duration, easing: easing });
+            dashboardTileTransitionAnimations.set(activeCard, incomingAnimation);
+            incomingAnimation.onfinish = function() {
+              if (dashboardTileTransitionAnimations.get(activeCard) === incomingAnimation) {
+                dashboardTileTransitionAnimations.delete(activeCard);
+              }
+            };
+          }
+
           document.querySelectorAll(".dashboard-nav-btn").forEach(function(button) {
             const active = button.dataset.tileKey === activeKey;
             button.classList.toggle("is-active", active);

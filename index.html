@@ -1426,10 +1426,6 @@
     .side-menu-drawer.is-open {
       transform: translateX(0);
     }
-    .side-menu-drawer.menu-no-transition,
-    .side-menu-backdrop.menu-no-transition {
-      transition: none !important;
-    }
 
     .menu-light {
       position: absolute;
@@ -1941,8 +1937,13 @@
     pointer-events: none;
   }
   html.ios-standalone body {
+    background-image:
+      radial-gradient(circle at 15% 100%, rgba(108, 132, 147, 0.18), transparent 40%),
+      linear-gradient(150deg, #0b0d12, #171a20 55%, #0b0d12);
+    background-color: #0b0d12;
     background-attachment: scroll;
   }
+  html.ios-standalone .light-one { display: none; }
   html.ios-standalone .app {
     padding-top: max(5px, env(safe-area-inset-top));
     padding-bottom: 5px;
@@ -2586,7 +2587,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.42</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.43</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -5336,25 +5337,6 @@ function hideError() {
           if (openBtn) openBtn.addEventListener("click", openMenu);
           if (closeBtn) closeBtn.addEventListener("click", closeMenu);
           if (backdrop) backdrop.addEventListener("click", closeMenu);
-
-          // iOS standalone occasionally leaves a light veil in the top safe area
-          // until the settings drawer causes the first full-screen repaint.
-          if (standaloneDisplayMode) {
-            window.setTimeout(function() {
-              if (drawer.classList.contains("is-open")) return;
-              drawer.classList.add("menu-no-transition");
-              backdrop.classList.add("menu-no-transition");
-              openMenu();
-              void drawer.offsetWidth;
-              window.requestAnimationFrame(function() {
-                closeMenu();
-                window.requestAnimationFrame(function() {
-                  drawer.classList.remove("menu-no-transition");
-                  backdrop.classList.remove("menu-no-transition");
-                });
-              });
-            }, 250);
-          }
 
           document.addEventListener("keydown", function(e) {
             if (e.key === "Escape" && drawer.classList.contains("is-open")) {

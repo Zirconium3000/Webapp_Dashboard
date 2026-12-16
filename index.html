@@ -1944,13 +1944,36 @@
     background-attachment: scroll;
   }
   html.ios-standalone .light-one { display: none; }
+  html.ios-standalone .side-menu-backdrop {
+    visibility: hidden;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: opacity 0.32s ease, visibility 0s linear 0.32s;
+  }
+  html.ios-standalone .side-menu-backdrop.is-open {
+    visibility: visible;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: opacity 0.32s ease, visibility 0s;
+  }
+  html.ios-standalone .side-menu-drawer {
+    visibility: hidden;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.36s;
+  }
+  html.ios-standalone .side-menu-drawer.is-open {
+    visibility: visible;
+    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+  }
   html.ios-standalone .app {
     padding-top: max(5px, env(safe-area-inset-top));
     padding-bottom: 5px;
   }
   html.ios-standalone #dashboardTiles > [data-dashboard-tile].app-view-active {
-    transform: translate3d(0, 0, 0);
-    -webkit-backface-visibility: hidden;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: linear-gradient(135deg, rgba(42, 47, 59, 0.94), rgba(22, 27, 38, 0.92));
     border-radius: 30px;
     border-bottom-left-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
     border-bottom-right-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
@@ -2589,7 +2612,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.44</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.45</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>

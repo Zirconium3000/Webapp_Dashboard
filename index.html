@@ -6,6 +6,9 @@
 
   <meta name="viewport"
         content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b0d12">
 
   <style>
 
@@ -1919,6 +1922,12 @@
 /* Home-Screen-/Standalone-Modus auf iPhone und iPad: Freiraum für den
    Home-Indikator lassen, damit Kartenrundung und schwebende Navigation frei liegen. */
 @media (max-width: 1100px) {
+  html.ios-standalone body {
+    background-attachment: scroll;
+  }
+  html.ios-standalone .light {
+    position: absolute;
+  }
   html.ios-standalone .app {
     padding-top: max(5px, env(safe-area-inset-top));
     padding-bottom: 5px;
@@ -1930,7 +1939,7 @@
     padding-bottom: 82px;
   }
   html.ios-standalone .dashboard-app-nav {
-    bottom: calc(env(safe-area-inset-bottom) + 8px);
+    bottom: calc(env(safe-area-inset-bottom) - 2px);
     width: min(540px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     border-radius: 24px;
   }
@@ -2562,7 +2571,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.38</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.39</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -4976,6 +4985,99 @@ function hideError() {
           }
         }
 
+        function initializeDashboardSwipeNavigation() {
+          const tiles = document.getElementById("dashboardTiles");
+          if (!tiles || tiles.dataset.swipeNavigationBound === "true") return;
+          tiles.dataset.swipeNavigationBound = "true";
+
+          let startX = 0;
+          let startY = 0;
+          let swipeStartedOnCard = false;
+
+          tiles.addEventListener("touchstart", function(event) {
+            if (!isAppNavigationLayout() || event.touches.length !== 1) {
+              swipeStartedOnCard = false;
+              return;
+            }
+            const target = event.target;
+            swipeStartedOnCard = !!(target.closest("[data-dashboard-tile].app-view-active") &&
+              !target.closest("button, a, input, select, textarea, svg, .news-list, .events-list, .watchlist-list, .ytd-pie-legend"));
+            if (!swipeStartedOnCard) return;
+            startX = event.touches[0].clientX;
+            startY = event.touches[0].clientY;
+          }, { passive: true });
+
+          tiles.addEventListener("touchend", function(event) {
+            if (!swipeStartedOnCard || !isAppNavigationLayout() || event.changedTouches.length !== 1) return;
+            swipeStartedOnCard = false;
+            const deltaX = event.changedTouches[0].clientX - startX;
+            const deltaY = event.changedTouches[0].clientY - startY;
+            if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+
+            const visibleCards = getVisibleDashboardTileCards();
+            const activeCard = visibleCards.find(function(card) { return card.classList.contains("app-view-active"); });
+            const activeIndex = visibleCards.indexOf(activeCard);
+            if (activeIndex < 0) return;
+            const nextIndex = Math.max(0, Math.min(visibleCards.length - 1, activeIndex + (deltaX < 0 ? 1 : -1)));
+            if (nextIndex !== activeIndex) activateDashboardTile(visibleCards[nextIndex].dataset.dashboardTile, true);
+          }, { passive: true });
+
+          tiles.addEventListener("touchcancel", function() { swipeStartedOnCard = false; }, { passive: true });
+
+          const nav = document.getElementById("dashboardAppNav");
+          if (!nav || nav.dataset.dragNavigationBound === "true") return;
+          nav.dataset.dragNavigationBound = "true";
+
+          let navTouchId = null;
+          let navStartX = 0;
+          let navStartY = 0;
+          let navDragging = false;
+          let lastDraggedKey = "";
+
+          nav.addEventListener("touchstart", function(event) {
+            if (!isAppNavigationLayout() || event.touches.length !== 1) {
+              navTouchId = null;
+              return;
+            }
+            const button = event.target.closest(".dashboard-nav-btn[data-tile-key]");
+            if (!button || !nav.contains(button)) {
+              navTouchId = null;
+              return;
+            }
+            navTouchId = event.touches[0].identifier;
+            navStartX = event.touches[0].clientX;
+            navStartY = event.touches[0].clientY;
+            navDragging = false;
+            lastDraggedKey = button.dataset.tileKey;
+          }, { passive: true });
+
+          nav.addEventListener("touchmove", function(event) {
+            if (navTouchId === null || event.touches.length !== 1) return;
+            const touch = Array.from(event.touches).find(function(item) { return item.identifier === navTouchId; });
+            if (!touch) return;
+            const dx = touch.clientX - navStartX;
+            const dy = touch.clientY - navStartY;
+            if (!navDragging && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy)) navDragging = true;
+            if (!navDragging) return;
+
+            event.preventDefault();
+            const element = document.elementFromPoint(touch.clientX, touch.clientY);
+            const button = element && element.closest(".dashboard-nav-btn[data-tile-key]");
+            if (button && nav.contains(button) && button.dataset.tileKey !== lastDraggedKey) {
+              lastDraggedKey = button.dataset.tileKey;
+              activateDashboardTile(lastDraggedKey, true);
+            }
+          }, { passive: false });
+
+          function finishNavTouch() {
+            navTouchId = null;
+            navDragging = false;
+            lastDraggedKey = "";
+          }
+          nav.addEventListener("touchend", finishNavTouch, { passive: true });
+          nav.addEventListener("touchcancel", finishNavTouch, { passive: true });
+        }
+
         const DEFAULT_DASHBOARD_TILE_ORDER = [
           "intradayDelta",
           "compactPerformance",
@@ -5381,6 +5483,7 @@ function hideError() {
         initializeCompactPerformanceToggle();
         initializePortfolioToggle();
         initializeDashboardTileSettings();
+        initializeDashboardSwipeNavigation();
         initializeNewsControls();
         initializeSideMenu();
         loadDashboard();

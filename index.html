@@ -1944,38 +1944,11 @@
     background-attachment: scroll;
   }
   html.ios-standalone .light-one { display: none; }
-  html.ios-standalone .glass-card,
-  html.ios-standalone .side-menu-backdrop,
-  html.ios-standalone .dashboard-app-nav {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  html.ios-standalone .side-menu-backdrop {
-    visibility: hidden;
-    transition: opacity 0.32s ease, visibility 0s linear 0.32s;
-  }
-  html.ios-standalone .side-menu-backdrop.is-open {
-    visibility: visible;
-    transition: opacity 0.32s ease, visibility 0s;
-  }
-  html.ios-standalone .side-menu-drawer {
-    visibility: hidden;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.36s;
-  }
-  html.ios-standalone .side-menu-drawer.is-open {
-    visibility: visible;
-    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
-  }
   html.ios-standalone .app {
     padding-top: max(5px, env(safe-area-inset-top));
     padding-bottom: 5px;
   }
   html.ios-standalone #dashboardTiles > [data-dashboard-tile].app-view-active {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: linear-gradient(135deg, rgba(42, 47, 59, 0.94), rgba(22, 27, 38, 0.92));
     border-radius: 30px;
     border-bottom-left-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
     border-bottom-right-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
@@ -2614,7 +2587,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.46</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.47</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -5364,6 +5337,14 @@ function hideError() {
           if (openBtn) openBtn.addEventListener("click", openMenu);
           if (closeBtn) closeBtn.addEventListener("click", closeMenu);
           if (backdrop) backdrop.addEventListener("click", closeMenu);
+
+          if (standaloneDisplayMode) {
+            window.setTimeout(function() {
+              if (drawer.classList.contains("is-open")) return;
+              openMenu();
+              window.setTimeout(closeMenu, 500);
+            }, 250);
+          }
 
           document.addEventListener("keydown", function(e) {
             if (e.key === "Escape" && drawer.classList.contains("is-open")) {

@@ -1944,16 +1944,18 @@
     background-attachment: scroll;
   }
   html.ios-standalone .light-one { display: none; }
+  html.ios-standalone .glass-card,
+  html.ios-standalone .side-menu-backdrop,
+  html.ios-standalone .dashboard-app-nav {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
   html.ios-standalone .side-menu-backdrop {
     visibility: hidden;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
     transition: opacity 0.32s ease, visibility 0s linear 0.32s;
   }
   html.ios-standalone .side-menu-backdrop.is-open {
     visibility: visible;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     transition: opacity 0.32s ease, visibility 0s;
   }
   html.ios-standalone .side-menu-drawer {
@@ -2612,7 +2614,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.45</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.46</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>

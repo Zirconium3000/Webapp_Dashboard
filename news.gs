@@ -4,7 +4,7 @@
  * Quelle:
  * Google News RSS
  *
- * Speicherzeitraum: maximal letzte 7 Tage (Anzeigezeitraum pro Gerät wählbar)
+ * Speicherzeitraum: maximal letzte 24 Stunden (Anzeigezeitraum pro Gerät)
  * Aktien: 14 Depotwerte
  * Zielblatt: Newsfeed
  *
@@ -27,7 +27,7 @@ const NEWS_CONFIG = {
 
   DEFAULT_DAYS: 1,
 
-  RETENTION_DAYS: 7,
+  RETENTION_DAYS: 1,
 
   UPDATE_HOURS: 1,
 

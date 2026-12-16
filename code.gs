@@ -95,7 +95,7 @@ function getNewsData(requestedDays) {
   // damit auch getrennt bereitgestellte Apps-Script-Versionen den Feed lesen können.
   const newsSheetName = 'Newsfeed';
   const defaultDays = 1;
-  const maxDays = 7;
+  const maxDays = 1;
   const parsedDays = parseInt(requestedDays, 10);
   const days = Math.max(1, Math.min(maxDays, isNaN(parsedDays) ? defaultDays : parsedDays));
   const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);

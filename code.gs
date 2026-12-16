@@ -55,6 +55,8 @@ function doGet(e) {
       const stockName = e.parameter.name || '';
       const explicitId = e.parameter.id || '';
       data = getLsIntradayData(stockName, explicitId);
+    } else if (action === 'news') {
+      data = getNewsData(e.parameter.days);
     } else {
       data = getDashboardData();
     }
@@ -82,6 +84,51 @@ function doGet(e) {
   }
 }
 
+// Liefert den gewünschten Zeitraum aus dem Newsfeed-Tab des Dashboard-Spreadsheets.
+function getNewsData(requestedDays) {
+  // Diese API-Konfiguration bleibt bewusst unabhängig von news.gs,
+  // damit auch getrennt bereitgestellte Apps-Script-Versionen den Feed lesen können.
+  const newsSheetName = 'Newsfeed';
+  const defaultDays = 1;
+  const maxDays = 7;
+  const parsedDays = parseInt(requestedDays, 10);
+  const days = Math.max(1, Math.min(maxDays, isNaN(parsedDays) ? defaultDays : parsedDays));
+  const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = spreadsheet.getSheetByName(newsSheetName);
+  if (!sheet || sheet.getLastRow() <= 1) {
+    return { news: [], days: days, updatedAt: PropertiesService.getScriptProperties().getProperty('NEWS_LAST_UPDATED') || null };
+  }
+
+  const rowCount = sheet.getLastRow() - 1;
+  const rows = sheet.getRange(2, 1, rowCount, 11).getValues();
+  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+  const todayBerlin = Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd');
+  const news = rows.filter(function(row) {
+    if (row[3] !== 'Unternehmen' || row[4] !== 'Google News' || !(row[0] instanceof Date)) return false;
+    if (days === 1) return Utilities.formatDate(row[0], 'Europe/Berlin', 'yyyy-MM-dd') === todayBerlin;
+    return row[0].getTime() >= cutoff;
+  }).map(function(row) {
+    return {
+      published: row[0].toISOString(),
+      stock: String(row[1] || ''),
+      type: String(row[3] || ''),
+      source: String(row[4] || ''),
+      title: String(row[5] || ''),
+      description: String(row[6] || ''),
+      link: String(row[7] || ''),
+      sector: String(row[10] || '')
+    };
+  }).sort(function(a, b) {
+    return new Date(b.published).getTime() - new Date(a.published).getTime();
+  });
+
+  return {
+    news: news,
+    days: days,
+    updatedAt: PropertiesService.getScriptProperties().getProperty('NEWS_LAST_UPDATED') || null
+  };
+}
+
 
 // ============================================================
 // GOOGLE SHEET HOLEN
@@ -107,7 +154,43 @@ function getDashboardData() {
   const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheet = getSheet(spreadsheet, 'MSD_small_2026');
   const trendSheet = getSheet(spreadsheet, 'MSD_trend_2026');
+  const watchlistSheet = getSheet(spreadsheet, 'Beobachtung_2026');
+  const eventsSheet = getSheet(spreadsheet, 'Termine');
   const trendData = trendSheet.getRange('A2:F21').getValues();
+  const eventValues = eventsSheet.getRange('B2:E200').getValues();
+  const eventDisplayValues = eventsSheet.getRange('B2:E200').getDisplayValues();
+  const todayBerlin = Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd');
+  const eventsData = eventValues.map(function(row, index) {
+    const name = String(row[0] || '').trim();
+    const rawDate = row[1];
+    const displayDate = String(eventDisplayValues[index][1] || '').trim();
+    let eventDate = rawDate instanceof Date ? rawDate : parseDashboardEventDate_(rawDate, displayDate);
+    if (!name || !eventDate || isNaN(eventDate.getTime())) return null;
+    const dateKey = Utilities.formatDate(eventDate, 'Europe/Berlin', 'yyyy-MM-dd');
+    if (dateKey < todayBerlin) return null;
+    return {
+      name: name,
+      date: eventDate.toISOString(),
+      dateLabel: /^Irgendwann\s+\d{4}$/i.test(displayDate) ? displayDate : '',
+      label: String(row[2] || '').trim(),
+      status: String(row[3] || '').trim()
+    };
+  }).filter(Boolean).sort(function(a, b) {
+    return new Date(a.date).getTime() - new Date(b.date).getTime();
+  });
+  const watchlistData = watchlistSheet.getRange('A2:E51').getValues()
+    .map(function(row) {
+      return {
+        name: String(row[0] || '').trim(),
+        previousPrice: Number(row[1]) || 0,
+        currentPrice: Number(row[2]) || 0,
+        changeEuro: Number(row[3]) || 0,
+        changePercent: Number(row[4]) || 0
+      };
+    })
+    .filter(function(item) {
+      return item.name !== '';
+    });
 
   // ----------------------------------------------------------
   // INTRADAY DELTA
@@ -271,6 +354,10 @@ function getDashboardData() {
 
     trendData: trendData,
 
+    watchlistData: watchlistData,
+
+    eventsData: eventsData,
+
     holdingsData: holdingsData,
 
     lsIds: LS_INSTRUMENT_IDS,
@@ -280,6 +367,23 @@ function getDashboardData() {
 
   };
 
+}
+
+function parseDashboardEventDate_(rawValue, displayValue) {
+  if (rawValue instanceof Date) return rawValue;
+  if (typeof rawValue === 'number' && isFinite(rawValue)) {
+    return new Date(Date.UTC(1899, 11, 30) + rawValue * 24 * 60 * 60 * 1000);
+  }
+  const text = String(displayValue || rawValue || '').trim();
+  const somedayYear = text.match(/^Irgendwann\s+(\d{4})$/i);
+  if (somedayYear) return new Date(Number(somedayYear[1]), 11, 31, 23, 59, 59);
+  const germanDate = text.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (germanDate) {
+    const parsed = new Date(Number(germanDate[3]), Number(germanDate[2]) - 1, Number(germanDate[1]), Number(germanDate[4] || 0), Number(germanDate[5] || 0), Number(germanDate[6] || 0));
+    return parsed.getFullYear() === Number(germanDate[3]) && parsed.getMonth() === Number(germanDate[2]) - 1 && parsed.getDate() === Number(germanDate[1]) ? parsed : null;
+  }
+  const parsed = new Date(text);
+  return isNaN(parsed.getTime()) ? null : parsed;
 }
 
 // ============================================================
@@ -373,7 +477,7 @@ function getLsIntradayData(name, explicitId) {
   };
 
   try {
-    cache.put(cacheKey, JSON.stringify(result), 20);
+    cache.put(cacheKey, JSON.stringify(result), 10);
   } catch (e) {
     // Cache-Limit ignorieren falls Serie sehr groß
   }

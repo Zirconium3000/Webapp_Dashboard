@@ -1925,6 +1925,17 @@
 /* Home-Screen-/Standalone-Modus auf iPhone und iPad: Freiraum für den
    Home-Indikator lassen, damit Kartenrundung und schwebende Navigation frei liegen. */
 @media (max-width: 1100px) {
+  html.ios-standalone body::before {
+    content: "";
+    position: fixed;
+    z-index: 25;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: env(safe-area-inset-top, 0px);
+    background: #0b0d12;
+    pointer-events: none;
+  }
   html.ios-standalone body {
     background-attachment: scroll;
   }
@@ -2571,7 +2582,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.40</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.41</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>

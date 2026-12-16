@@ -155,7 +155,29 @@ function getDashboardData() {
   const sheet = getSheet(spreadsheet, 'MSD_small_2026');
   const trendSheet = getSheet(spreadsheet, 'MSD_trend_2026');
   const watchlistSheet = getSheet(spreadsheet, 'Beobachtung_2026');
+  const eventsSheet = getSheet(spreadsheet, 'Termine');
   const trendData = trendSheet.getRange('A2:F21').getValues();
+  const eventValues = eventsSheet.getRange('B2:E200').getValues();
+  const eventDisplayValues = eventsSheet.getRange('B2:E200').getDisplayValues();
+  const todayBerlin = Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd');
+  const eventsData = eventValues.map(function(row, index) {
+    const name = String(row[0] || '').trim();
+    const rawDate = row[1];
+    const displayDate = String(eventDisplayValues[index][1] || '').trim();
+    let eventDate = rawDate instanceof Date ? rawDate : parseDashboardEventDate_(rawDate, displayDate);
+    if (!name || !eventDate || isNaN(eventDate.getTime())) return null;
+    const dateKey = Utilities.formatDate(eventDate, 'Europe/Berlin', 'yyyy-MM-dd');
+    if (dateKey < todayBerlin) return null;
+    return {
+      name: name,
+      date: eventDate.toISOString(),
+      dateLabel: /^Irgendwann\s+\d{4}$/i.test(displayDate) ? displayDate : '',
+      label: String(row[2] || '').trim(),
+      status: String(row[3] || '').trim()
+    };
+  }).filter(Boolean).sort(function(a, b) {
+    return new Date(a.date).getTime() - new Date(b.date).getTime();
+  });
   const watchlistData = watchlistSheet.getRange('A2:E51').getValues()
     .map(function(row) {
       return {
@@ -334,6 +356,8 @@ function getDashboardData() {
 
     watchlistData: watchlistData,
 
+    eventsData: eventsData,
+
     holdingsData: holdingsData,
 
     lsIds: LS_INSTRUMENT_IDS,
@@ -343,6 +367,23 @@ function getDashboardData() {
 
   };
 
+}
+
+function parseDashboardEventDate_(rawValue, displayValue) {
+  if (rawValue instanceof Date) return rawValue;
+  if (typeof rawValue === 'number' && isFinite(rawValue)) {
+    return new Date(Date.UTC(1899, 11, 30) + rawValue * 24 * 60 * 60 * 1000);
+  }
+  const text = String(displayValue || rawValue || '').trim();
+  const somedayYear = text.match(/^Irgendwann\s+(\d{4})$/i);
+  if (somedayYear) return new Date(Number(somedayYear[1]), 11, 31, 23, 59, 59);
+  const germanDate = text.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (germanDate) {
+    const parsed = new Date(Number(germanDate[3]), Number(germanDate[2]) - 1, Number(germanDate[1]), Number(germanDate[4] || 0), Number(germanDate[5] || 0), Number(germanDate[6] || 0));
+    return parsed.getFullYear() === Number(germanDate[3]) && parsed.getMonth() === Number(germanDate[2]) - 1 && parsed.getDate() === Number(germanDate[1]) ? parsed : null;
+  }
+  const parsed = new Date(text);
+  return isNaN(parsed.getTime()) ? null : parsed;
 }
 
 // ============================================================

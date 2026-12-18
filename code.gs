@@ -62,6 +62,8 @@ function doGet(e) {
       data = getLsIntradayData(stockName, explicitId);
     } else if (action === 'news') {
       data = getNewsData(e.parameter.days);
+    } else if (action === 'refreshNews') {
+      data = updateNews();
     } else {
       data = getDashboardData();
     }

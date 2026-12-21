@@ -6,6 +6,9 @@
 
   <meta name="viewport"
         content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="theme-color" content="#0b0d12">
 
   <style>
 
@@ -23,6 +26,7 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
+      background-color: #0b0d12;
     }
 
     body {
@@ -62,10 +66,14 @@
           #0b0d12
         );
 
+      background-color: #0b0d12;
+
       background-attachment: fixed;
 
       overflow-x: hidden;
     }
+
+    body.app-shell-active { overflow: hidden; }
 
 
     /* =========================================================
@@ -122,6 +130,12 @@
         16px
         max(35px, env(safe-area-inset-bottom));
     }
+
+    .app-topbar { display: none !important; }
+    .dashboard-app-nav { display: none; }
+
+    #dashboardTiles { display: flex; flex-direction: column; gap: 17px; }
+    #dashboardTiles > [data-dashboard-tile] { min-width: 0; }
 
 
     /* =========================================================
@@ -481,6 +495,7 @@
       border-color: rgba(83,250,162,0.55);
       color: #53faa2;
     }
+    #newsRefreshButton svg { display: block; width: 17px; height: 17px; }
 
 
     /* =========================================================
@@ -796,6 +811,187 @@
 
     }
 
+    /* =========================================================
+       APP-ANSICHT: iPHONE & TABLET
+       ========================================================= */
+    @media (max-width: 1100px) {
+      body.app-shell-active {
+        height: 100vh;
+        height: 100dvh;
+      }
+
+      .app {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        margin: 0;
+        padding: max(5px, env(safe-area-inset-top)) 5px 5px;
+      }
+
+      #dashboardTiles {
+        position: relative;
+        display: flex;
+        min-height: 0;
+        overflow: hidden;
+      }
+      #dashboardTiles > [data-dashboard-tile] { display: none; }
+      #dashboardTiles > [data-dashboard-tile].app-view-active {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+      }
+      #dashboardTiles > [data-dashboard-tile].app-view-exit {
+        display: flex !important;
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        border-radius: 30px;
+        pointer-events: none;
+      }
+      #dashboardTiles > [data-dashboard-tile].app-view-active { padding-bottom: 82px; }
+      #dashboardTiles > [data-dashboard-tile].dashboard-user-hidden { display: none !important; }
+      .dashboard-app-nav {
+        position: fixed;
+        z-index: 30;
+        left: 50%;
+        bottom: max(10px, calc(env(safe-area-inset-bottom) + 8px));
+        transform: translateX(-50%);
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 3px;
+        width: min(540px, calc(100vw - 20px));
+        min-height: 54px;
+        max-width: none;
+        margin: 0;
+        padding: 6px 8px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        border: 1px solid rgba(255,255,255,.18);
+        border-radius: 24px;
+        background: linear-gradient(145deg, rgba(42,47,59,.84), rgba(19,22,30,.78));
+        box-shadow: 0 12px 36px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.16);
+        backdrop-filter: blur(30px) saturate(170%);
+        -webkit-backdrop-filter: blur(30px) saturate(170%);
+      }
+      .dashboard-app-nav::-webkit-scrollbar { display: none; }
+      .dashboard-nav-btn {
+        display: inline-flex;
+        flex: 1 1 0;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        max-width: 52px;
+        min-height: 40px;
+        padding: 0;
+        border: 1px solid rgba(255,255,255,.13);
+        border-radius: 16px;
+        background: rgba(255,255,255,.055);
+        color: rgba(255,255,255,.62);
+        font: inherit;
+        cursor: pointer;
+        transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+      }
+      .dashboard-nav-btn svg { display: block; width: 19px; height: 19px; flex: 0 0 auto; }
+      .dashboard-nav-btn.is-active {
+        color: #fff;
+        background: linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.10));
+        border-color: rgba(255,255,255,.30);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 3px 12px rgba(0,0,0,.20);
+      }
+      .dashboard-nav-btn:active { transform: scale(.92); }
+      .dashboard-nav-settings { position: relative; flex: 0 0 40px; margin-left: 4px; border-left-color: rgba(255,255,255,.20); border-radius: 15px; }
+      .footer { display: none; }
+      #error { position: fixed; z-index: 20; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); }
+      .delta-card, .chart-card { flex: 0 0 auto; width: 100%; margin-top: 0; }
+
+      @media (min-width: 650px) {
+        .app { padding-left: 5px; padding-right: 5px; }
+        #dashboardTiles > [data-dashboard-tile].app-view-active { border-radius: 28px; }
+        #dashboardTiles > [data-dashboard-tile].app-view-exit { border-radius: 28px; }
+        .dashboard-app-nav { justify-content: center; flex-wrap: nowrap; gap: 5px; min-height: 56px; }
+        .dashboard-nav-btn { flex: 0 0 40px; min-width: 40px; min-height: 42px; }
+        .dashboard-nav-settings { flex: 0 0 42px; }
+      }
+    }
+
+    /* =========================================================
+       DASHBOARD-ANSICHT: DESKTOP
+       ========================================================= */
+    @media (min-width: 1101px) {
+      body { height: 100vh; height: 100dvh; overflow: hidden; }
+      .app {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: 0;
+        width: 100%;
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        margin: 0;
+        padding: 5px;
+      }
+      #dashboardTiles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        min-height: 0;
+        overflow: hidden;
+        padding-bottom: 42px;
+      }
+      #dashboardTiles > [data-dashboard-tile] {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        margin: 0;
+        padding: 18px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        border-radius: 24px;
+      }
+      #dashboardTiles > [data-dashboard-tile].dashboard-user-hidden { display: none !important; }
+      .dashboard-app-nav { position: fixed; z-index: 30; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; justify-content: center; gap: 8px; width: min(540px, calc(100vw - 20px)); min-height: 48px; margin: 0; padding: 4px 8px; border: 1px solid rgba(255,255,255,.18); border-radius: 22px; background: linear-gradient(145deg, rgba(42,47,59,.84), rgba(19,22,30,.78)); box-shadow: 0 12px 36px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.16); backdrop-filter: blur(30px) saturate(170%); -webkit-backdrop-filter: blur(30px) saturate(170%); }
+      .dashboard-nav-btn { flex: 0 1 44px; min-width: 40px; min-height: 40px; }
+      .dashboard-nav-settings { position: relative; flex-basis: 48px; }
+      .dashboard-app-nav .dashboard-nav-btn.is-active { outline: 1px solid rgba(255,255,255,.34); }
+      .footer { display: none; }
+      .delta-card-header { flex: 0 0 35px; }
+      .delta-card { --delta-card-padding: 18px; }
+      .main-value { margin-top: 12px; }
+      #intradayDelta { font-size: clamp(42px, 3.2vw, 65px); }
+      .delta-card > .comparison, .delta-card > .weekly-summary { margin-top: 10px; }
+      .previous-weeks-summary { margin-top: 10px; }
+      .chart-header { margin-bottom: 10px; }
+      .ytd-donut { width: min(190px, 45%); height: auto; aspect-ratio: 1; flex-basis: auto; }
+      .ytd-donut-center { width: 58%; height: auto; aspect-ratio: 1; }
+      .ytd-pie-layout { gap: 8px; margin-top: -6px; }
+      .ytd-pie-legend { max-height: 110px; }
+      .chart-row { margin-bottom: 8px; }
+    }
+
+    @media (min-width: 1600px) {
+      #dashboardTiles { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    }
+
 
     /* =========================================================
        KLEINE IPHONES
@@ -935,6 +1131,66 @@
     .compact-intraday-spark:active { transform: scale(0.94); opacity: 0.82; }
     .compact-intraday-spark svg { display: block; width: 100%; height: 100%; }
     .intraday-graph-card { scroll-margin-top: 14px; }
+    .delta-jump-target, .previous-week-tile, .today-event-row {
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .delta-jump-target:active, .previous-week-tile:active, .today-event-row:active {
+      transform: scale(0.97);
+      opacity: 0.84;
+    }
+    .delta-news-ticker { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .delta-news-viewport { position: relative; height: 56px; margin-top: 7px; overflow: hidden; border-radius: 11px; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.08); }
+    .delta-news-slide { position: absolute; inset: 0; padding: 6px 10px; display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: pointer; transform: translateX(0); opacity: 1; transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease; will-change: transform, opacity; }
+    .delta-news-slide.is-entering { transform: translateX(100%); opacity: 0; transition: none; }
+    .delta-news-slide.is-leaving { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+    .delta-news-meta { display: flex; align-items: center; gap: 6px; font-size: 9px; color: rgba(255,255,255,0.52); white-space: nowrap; overflow: hidden; }
+    .delta-news-stock { color: #8ec5ff; font-weight: 650; flex: 0 0 auto; }
+    .delta-news-headline { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.92); line-height: 1.28; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .news-item.is-highlighted, .watchlist-row.is-highlighted { background: rgba(142, 197, 255, 0.14); border-radius: 10px; transition: background 0.3s ease; }
+    .delta-watchlist-marquee { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); display: grid; gap: 6px; }
+    .delta-marquee-row {
+      position: relative;
+      overflow: hidden;
+      padding: 4px 0;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    }
+    .delta-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: deltaMarqueeScroll var(--marquee-dur, 24s) linear infinite;
+      will-change: transform;
+    }
+    .delta-marquee-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-right: 16px;
+    }
+    .delta-marquee-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      white-space: nowrap;
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+    .delta-marquee-item:active { background: rgba(255,255,255,0.12); }
+    .delta-marquee-name { color: #8ec5ff; font-weight: 650; }
+    .delta-marquee-price { color: rgba(255,255,255,0.9); font-weight: 600; }
+    .delta-marquee-pct { font-weight: 650; }
+    @keyframes deltaMarqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
     .chart-header-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
     @media (max-width: 390px) {
       .chart-header .chart-title { font-size: 17px; }
@@ -1015,6 +1271,11 @@
     .watchlist-bar .compact-bar-positive, .watchlist-bar .compact-bar-negative { display: block; position: absolute; top: 0; height: 3px; border-radius: 3px; }
     .news-card { margin-top: 17px; display: flex; flex-direction: column; overflow: hidden; }
     .news-card .chart-header { flex: 0 0 auto; margin-bottom: 12px; }
+    .news-events-card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .news-events-card > .chart-header { flex: 0 0 auto; margin-bottom: 12px; }
+    .news-events-panel { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: hidden; }
+    .news-events-panel.news-card, .news-events-panel.events-card { margin-top: 0; }
+    .news-events-toggle { flex: 0 0 auto; }
     .news-controls { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; margin: 0 3px 8px; }
     .news-filter-select { width: 100%; min-width: 0; min-height: 34px; padding: 6px 25px 6px 9px; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; outline: none; background: rgba(255,255,255,0.055); color: rgba(255,255,255,0.86); font: inherit; font-size: 10px; }
     .news-filter-select option { color: #172033; }
@@ -1146,6 +1407,8 @@
     .previous-week-label { color: rgba(255,255,255,0.68); font-size: 9px; font-weight: 600; }
     .previous-week-dates { color: rgba(255,255,255,0.48); font-size: 8px; white-space: nowrap; }
     .previous-week-tile strong { max-width: 100%; overflow: hidden; font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .today-events-summary { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .today-events-list { position: relative; height: 56px; margin-top: 7px; overflow: hidden; border-radius: 11px; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.08); }
 
     /* =========================================================
        SIDE-MENU & AUTHENTIFIZIERUNG (LIQUID GLASS)
@@ -1703,6 +1966,87 @@
       background: rgba(0, 0, 0, 0.15);
     }
 
+/* Einheitliche Kachelpositionen trotz älterer Einzel-Kachel-Abstände */
+@media (max-width: 1100px) {
+  #dashboardTiles { gap: 0 !important; }
+  #dashboardTiles > [data-dashboard-tile] {
+    width: 100%;
+    align-self: stretch;
+    margin-top: 0 !important;
+  }
+}
+@media (min-width: 1101px) {
+  #dashboardTiles > [data-dashboard-tile] { margin: 0 !important; }
+}
+
+/* Desktop-Karten bleiben in der Breite bei der iPhone-Kachelgröße.
+   Bei breiten Monitoren entstehen mehr Spalten und dadurch höhere Kartenzeilen. */
+@media (min-width: 1101px) {
+  #dashboardTiles {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: minmax(420px, calc((100dvh - 80px) / 2));
+    justify-content: center;
+    align-content: start;
+    gap: 14px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 0 0 58px;
+  }
+  #dashboardTiles > [data-dashboard-tile] {
+    width: 100%;
+    max-width: 392px;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    justify-self: center;
+  }
+}
+
+/* Home-Screen-/Standalone-Modus auf iPhone und iPad: Freiraum für den
+   Home-Indikator lassen, damit Kartenrundung und schwebende Navigation frei liegen. */
+@media (max-width: 1100px) {
+  html.ios-standalone body::before {
+    content: "";
+    position: fixed;
+    z-index: 25;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: env(safe-area-inset-top, 0px);
+    background: #0b0d12;
+    pointer-events: none;
+  }
+  html.ios-standalone body {
+    background-image:
+      radial-gradient(circle at 15% 100%, rgba(108, 132, 147, 0.18), transparent 40%),
+      linear-gradient(150deg, #0b0d12, #171a20 55%, #0b0d12);
+    background-color: #0b0d12;
+    background-attachment: scroll;
+  }
+  html.ios-standalone .light-one { display: none; }
+  html.ios-standalone .app {
+    padding-top: max(5px, env(safe-area-inset-top));
+    padding-bottom: 5px;
+  }
+  html.ios-standalone #dashboardTiles > [data-dashboard-tile].app-view-active {
+    border-radius: 30px;
+    border-bottom-left-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
+    border-bottom-right-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
+    padding-bottom: 82px;
+  }
+  html.ios-standalone #dashboardTiles > [data-dashboard-tile].app-view-exit {
+    border-radius: 30px;
+    border-bottom-left-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
+    border-bottom-right-radius: max(42px, calc(env(safe-area-inset-bottom) + 12px));
+  }
+  html.ios-standalone .dashboard-app-nav {
+    bottom: calc(env(safe-area-inset-bottom) - 2px);
+    width: min(540px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    border-radius: 24px;
+  }
+}
+
 /* L&S Kurs links in der Intraday-Delta-Kachel */
 .compact-intraday-prices {
   display: flex;
@@ -1748,7 +2092,6 @@
 
   <main class="app">
 
-
     <!-- =====================================================
          HEADER
          ===================================================== -->
@@ -1766,14 +2109,6 @@
           <span class="indicator"></span>
           <span id="intradayHeadingTitle" class="delta-heading-title">INTRADAY (<span id="intradayTradeTime">–</span>)</span>
         </div>
-        <button id="openMenuBtn" class="menu-trigger-btn" aria-label="Menü & Einstellungen öffnen" title="Menü & Einstellungen">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17" x2="20" y2="17"></line>
-          </svg>
-          <span id="menuAuthBadge" class="menu-auth-badge" title="Authentifizierungsstatus"></span>
-        </button>
       </div>
 
 
@@ -1823,6 +2158,22 @@
       <div class="previous-weeks-summary">
         <div class="card-label">VORHERIGE WOCHEN</div>
         <div id="previousWeekTiles" class="previous-week-tiles"></div>
+      </div>
+
+      <div id="todayEventsSummary" class="today-events-summary" hidden>
+        <div class="card-label">TERMINE HEUTE</div>
+        <div id="todayEventsList" class="today-events-list"></div>
+      </div>
+
+      <div id="deltaNewsTicker" class="delta-news-ticker" hidden>
+        <div class="card-label">NEWS HEUTE</div>
+        <div id="deltaNewsViewport" class="delta-news-viewport"></div>
+      </div>
+
+      <div id="deltaWatchlistMarquee" class="delta-watchlist-marquee" hidden>
+        <div class="card-label">WATCHLIST</div>
+        <div id="deltaWatchlistRowIndexes" class="delta-marquee-row" hidden></div>
+        <div id="deltaWatchlistRowStocks" class="delta-marquee-row" hidden></div>
       </div>
 
         </section>
@@ -1956,41 +2307,41 @@
       </div>
     </section>
 
-<section class="glass-card chart-card allocation-card" data-dashboard-tile="allocation" data-dashboard-title="Depot-Allokation">
+<section id="allocationMergedCard" class="glass-card chart-card allocation-card" data-dashboard-tile="allocation" data-dashboard-title="Depot-Allokation / Heatmap">
   <div class="chart-header">
     <div>
       <div class="card-label"><span class="indicator"></span>DEPOT · GEWICHTUNG</div>
-      <div class="chart-title">Depot-Allokation</div>
+      <div class="chart-title" id="allocationMergedTitle">Depot-Allokation</div>
     </div>
-    <div class="chart-unit">€</div>
-  </div>
-  <div class="trend-graph-summary">
-    <div><span>Gesamtwert</span><strong id="allocationTotalValue">–</strong></div>
-    <div><span>Positionen</span><strong id="allocationCount">–</strong></div>
-  </div>
-  <div id="allocationChartContainer">
-    <div class="chart-loading">Daten werden geladen...</div>
-  </div>
-</section>
-
-<section class="glass-card chart-card heatmap-card" data-dashboard-tile="heatmap" data-dashboard-title="Depot-Heatmap">
-  <div class="chart-header">
-    <div>
-      <div class="card-label"><span class="indicator"></span>DEPOT · INTRADAY HEATMAP</div>
-      <div class="chart-title">Depot-Heatmap</div>
+    <div class="chart-header-actions">
+      <div class="portfolio-toggle" role="group" aria-label="Darstellung wählen">
+        <button type="button" class="portfolio-toggle-btn is-active" data-alloc-tab="allo" aria-pressed="true">Allo</button>
+        <button type="button" class="portfolio-toggle-btn" data-alloc-tab="heat" aria-pressed="false">Heat</button>
+      </div>
+      <div class="chart-unit">€</div>
     </div>
-    <div class="chart-unit">€</div>
   </div>
-  <div class="trend-graph-summary">
-    <div><span>Gesamtwert</span><strong id="heatmapTotalValue">–</strong></div>
-    <div><span>Fläche = Wert · Farbe = Intraday</span><strong id="heatmapCount">–</strong></div>
+  <div id="allocationPanelAllo">
+    <div class="trend-graph-summary">
+      <div><span>Gesamtwert</span><strong id="allocationTotalValue">–</strong></div>
+      <div><span>Positionen</span><strong id="allocationCount">–</strong></div>
+    </div>
+    <div id="allocationChartContainer">
+      <div class="chart-loading">Daten werden geladen...</div>
+    </div>
   </div>
-  <div id="heatmapContainer">
-    <div class="chart-loading">Daten werden geladen...</div>
-  </div>
-  <div id="heatmapSelectedInfo" class="heatmap-selected-info" aria-live="polite">
-    <div class="heatmap-info-top"><strong>Kachel antippen für Details</strong><span>–</span></div>
-    <div class="heatmap-info-meta">Gewinn · Depotwert · Gewichtung · Stückzahl</div>
+  <div id="allocationPanelHeat" style="display:none;">
+    <div class="trend-graph-summary">
+      <div><span>Gesamtwert</span><strong id="heatmapTotalValue">–</strong></div>
+      <div><span>Fläche = Wert · Farbe = Intraday</span><strong id="heatmapCount">–</strong></div>
+    </div>
+    <div id="heatmapContainer">
+      <div class="chart-loading">Daten werden geladen...</div>
+    </div>
+    <div id="heatmapSelectedInfo" class="heatmap-selected-info" aria-live="polite">
+      <div class="heatmap-info-top"><strong>Kachel antippen für Details</strong><span>–</span></div>
+      <div class="heatmap-info-meta">Gewinn · Depotwert · Gewichtung · Stückzahl</div>
+    </div>
   </div>
 </section>
 
@@ -2007,45 +2358,49 @@
   </div>
 </section>
 
-<section class="glass-card chart-card news-card" data-dashboard-tile="news" data-dashboard-title="Aktien-News">
+<section id="newsEventsCard" class="glass-card chart-card news-events-card" data-dashboard-tile="newsEvents" data-dashboard-title="News & Termine">
   <div class="chart-header">
     <div>
-      <div class="card-label"><span class="indicator"></span>MARKT · NACHRICHTEN</div>
-      <div class="chart-title">Aktien-News</div>
+      <div class="card-label"><span class="indicator"></span>Markt</div>
+      <div id="newsEventsTitle" class="chart-title">Aktien-News</div>
     </div>
-    <div class="chart-unit" aria-hidden="true">↻</div>
-  </div>
-  <div class="news-controls">
-    <select id="newsStockFilter" class="news-filter-select" aria-label="Nach Aktie filtern">
-      <option value="">Alle Aktien</option>
-    </select>
-  </div>
-  <div id="newsFeedStatus" class="news-feed-status">Nachrichten werden geladen…</div>
-  <div id="newsList" class="news-list">
-    <div class="chart-loading">Nachrichten werden geladen…</div>
-  </div>
-</section>
-
-<section class="glass-card chart-card events-card" data-dashboard-tile="events" data-dashboard-title="Aktien-Termine">
-  <div class="chart-header">
-    <div>
-      <div class="card-label"><span class="indicator"></span>DEPOT · TERMINE</div>
-      <div class="chart-title">Aktien-Termine</div>
+    <div class="chart-header-actions">
+      <div class="portfolio-toggle news-events-toggle" role="group" aria-label="News oder Termine auswählen">
+        <button type="button" class="portfolio-toggle-btn is-active" data-news-events-tab="news" aria-pressed="true">News</button>
+        <button type="button" class="portfolio-toggle-btn" data-news-events-tab="events" aria-pressed="false">Termine</button>
+      </div>
+      <div id="newsRefreshButton" class="chart-unit" aria-label="Google News abrufen" title="Google News abrufen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M5 17v4h14v-4"/></svg>
+      </div>
     </div>
-    <div class="chart-unit" aria-hidden="true">↻</div>
   </div>
-  <div class="events-controls">
-    <select id="eventsStockFilter" class="news-filter-select" aria-label="Termine nach Aktie filtern">
-      <option value="">Alle Aktien</option>
-    </select>
+  <div id="newsPanel" class="news-events-panel news-card" role="tabpanel">
+    <div class="news-controls">
+      <select id="newsStockFilter" class="news-filter-select" aria-label="Nach Aktie filtern">
+        <option value="">Alle Aktien</option>
+      </select>
+    </div>
+    <div id="newsFeedStatus" class="news-feed-status">Nachrichten werden geladen…</div>
+    <div id="newsList" class="news-list">
+      <div class="chart-loading">Nachrichten werden geladen…</div>
+    </div>
   </div>
-  <div id="eventsStatus" class="events-status">Termine werden geladen…</div>
-  <div id="eventsList" class="events-list">
-    <div class="chart-loading">Termine werden geladen…</div>
+  <div id="eventsPanel" class="news-events-panel events-card" role="tabpanel" style="display:none">
+    <div class="events-controls">
+      <select id="eventsStockFilter" class="news-filter-select" aria-label="Termine nach Aktie filtern">
+        <option value="">Alle Aktien</option>
+      </select>
+    </div>
+    <div id="eventsStatus" class="events-status">Termine werden geladen…</div>
+    <div id="eventsList" class="events-list">
+      <div class="chart-loading">Termine werden geladen…</div>
+    </div>
   </div>
 </section>
 
 </div>
+
+    <nav id="dashboardAppNav" class="dashboard-app-nav" aria-label="Dashboard-Bereiche"></nav>
 
 <section class="glass-card chart-card combined-chart-card red-led-card dashboard-hidden-card">
 
@@ -2260,6 +2615,14 @@
 
           <div class="setting-item">
             <div class="setting-item-info">
+              <strong>Startkachel</strong>
+              <small>Wird beim nächsten Laden zuerst geöffnet</small>
+            </div>
+            <select id="dashboardStartTileSelect" class="setting-select" aria-label="Startkachel auswählen"></select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-item-info">
               <strong>Aktualisierungsintervall</strong>
               <small>Automatische Datenabfrage</small>
             </div>
@@ -2288,26 +2651,29 @@
           <div class="setting-item">
             <div class="setting-item-info">
               <strong>News-Zeitraum</strong>
-              <small>Zeitraum dieses Geräts · Heute bis maximal 7 Tage</small>
+              <small>Zeitraum dieses Geräts · nur heute</small>
             </div>
             <select id="newsDaysSelect" class="setting-select">
-              <option value="1">Heute</option>
-              <option value="3">3 Tage</option>
-              <option value="7" selected>7 Tage</option>
+              <option value="1" selected>Heute</option>
             </select>
           </div>
+
           <div class="setting-item">
             <div class="setting-item-info">
-              <strong>News-Aktualisierung</strong>
-              <small>Feed-Abfrage dieses Geräts · Quellen stündlich</small>
+              <strong>News-Ticker Dauer</strong>
+              <small>Anhaltezeit pro Meldung (1–10 Sek.)</small>
             </div>
-            <select id="newsIntervalSelect" class="setting-select">
-              <option value="900000">15 Minuten</option>
-              <option value="1800000">30 Minuten</option>
-              <option value="3600000" selected>1 Stunde</option>
-              <option value="7200000">2 Stunden</option>
-              <option value="14400000">4 Stunden</option>
-              <option value="0">Manuell</option>
+            <select id="newsTickerDurationSelect" class="setting-select">
+              <option value="1">1 Sekunde</option>
+              <option value="2">2 Sekunden</option>
+              <option value="3">3 Sekunden</option>
+              <option value="4">4 Sekunden</option>
+              <option value="5" selected>5 Sekunden</option>
+              <option value="6">6 Sekunden</option>
+              <option value="7">7 Sekunden</option>
+              <option value="8">8 Sekunden</option>
+              <option value="9">9 Sekunden</option>
+              <option value="10">10 Sekunden</option>
             </select>
           </div>
         </section>
@@ -2330,7 +2696,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.34</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.50</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2352,11 +2718,19 @@
 
 <script>
 
+    const standaloneDisplayMode =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches ||
+      window.navigator.standalone === true;
+    if (standaloneDisplayMode) {
+      document.documentElement.classList.add("ios-standalone");
+    }
 
     /* =========================================================
        DASHBOARD LADEN
        ========================================================= */
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmNNAJbM87_fuN2IBixqvKOC4NHGqMXbV9IfPbQfG2n7gu-bLVSwGj0oupKT-MbkVwkw/exec";
+const NEWS_UPDATE_URL = APPS_SCRIPT_URL; // Läuft im selben Apps-Script-Projekt wie code.gs.
 let dashboardRequestId = 0;
 
 let currentAuthToken = localStorage.getItem("dashboard_auth_token") || sessionStorage.getItem("dashboard_session_token") || "";
@@ -2364,14 +2738,15 @@ const savedRefreshInterval = localStorage.getItem("dashboard_refresh_interval");
 let refreshIntervalMs = savedRefreshInterval === null ? 10000 : Number(savedRefreshInterval);
 if (![0, 10000, 30000, 60000].includes(refreshIntervalMs)) refreshIntervalMs = 10000;
 const NEWS_DAYS_KEY = "dashboard_news_days_v2";
-const NEWS_INTERVAL_KEY = "dashboard_news_interval";
 let newsDays = Number(localStorage.getItem(NEWS_DAYS_KEY) || 1);
-if (![1, 3, 7].includes(newsDays)) newsDays = 1;
-let newsIntervalMs = Number(localStorage.getItem(NEWS_INTERVAL_KEY) || 3600000);
-if (![0, 900000, 1800000, 3600000, 7200000, 14400000].includes(newsIntervalMs)) newsIntervalMs = 3600000;
-let newsRefreshTimer = null;
-let newsLastFetchedAt = 0;
+if (newsDays !== 1) {
+  newsDays = 1;
+  localStorage.setItem(NEWS_DAYS_KEY, "1");
+}
+let newsHasLoaded = false;
 let newsRequestInFlight = false;
+let newsRequestPromise = null;
+let newsUpdateInFlight = false;
 let newsItemsCache = [];
 let eventsItemsCache = [];
 let refreshTimer = null;
@@ -2463,7 +2838,7 @@ function loadDashboard(isManual) {
       renderPortfolioAllocation(data.chartData);
       renderPortfolioHeatmap(data.chartData);
       renderWatchlist(data.watchlistData || []);
-      loadNewsData(Boolean(isManual));
+      loadNewsData(false).catch(function() {});
       renderEvents(data.eventsData || []);
       renderIntradayStockPicker(data.ytdData, data.lsIds || {});
       renderPortfolioIntradayGraph();
@@ -2977,12 +3352,11 @@ function renderCompactPeriod(data, listId, period) {
       const stockName = spark.getAttribute("data-ls-spark") || "";
       if (!stockName) return;
       selectedIntradayStockName = stockName;
+      if (typeof activateDashboardTile === "function") {
+        activateDashboardTile("intradayGraph", true);
+      }
       updateIntradayPickerSelection();
       loadIntradaySeries(stockName, false);
-      const targetCard = document.querySelector(".intraday-graph-card");
-      if (targetCard) {
-        targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
     };
   }
 }
@@ -3169,6 +3543,16 @@ let selectedIntradayStockName = "";
 let intradayRequestId = 0;
 let holdingsQuantities = {};
 let intradayLsSeriesCache = {};
+const LS_CLIENT_REFRESH_INTERVAL_MS = 10000;
+const intradayLsLastRequestAt = Object.create(null);
+
+function allowIntradayLsRequest(stockName, forceRefresh) {
+  const now = Date.now();
+  const lastRequestAt = intradayLsLastRequestAt[stockName] || 0;
+  if (!forceRefresh && now - lastRequestAt < LS_CLIENT_REFRESH_INTERVAL_MS) return false;
+  intradayLsLastRequestAt[stockName] = now;
+  return true;
+}
 
 function formatQuantity(qty) {
   const num = Number(qty) || 0;
@@ -3390,7 +3774,7 @@ function renderWatchlist(data) {
     const barClass = changePercent > 0 ? "compact-bar-positive" : "compact-bar-negative";
     const barWidth = Math.abs(changePercent) / maxAbsolutePercent * 50;
     const bar = changePercent === 0 ? "" : '<span class="' + barClass + '" style="width:' + barWidth + '%"></span>';
-    return '<div class="watchlist-row">' +
+    return '<div class="watchlist-row" data-watchlist-name="' + escapeHtml(name) + '">' +
       '<div class="watchlist-row-top">' +
         '<span class="watchlist-row-name" title="' + escapeHtml(name) + '">' + escapeHtml(name) + '</span>' +
         '<span class="watchlist-row-change ' + valueClass + '">' + formatSignedEuro(changeEuro) +
@@ -3401,7 +3785,73 @@ function renderWatchlist(data) {
       '<div class="watchlist-bar"><span class="compact-bar-zero"></span>' + bar + '</div>' +
     '</div>';
   }).join("");
+  renderDeltaWatchlistMarquee(entries);
   syncWatchlistCardHeight();
+}
+
+let lastWatchlistMarqueeSig = "";
+
+function isWatchlistIndexName(name) {
+  const lower = String(name || "").toLowerCase();
+  return lower.indexOf("atx") !== -1 ||
+    lower.indexOf("dax") !== -1 ||
+    lower.indexOf("nasdaq") !== -1 ||
+    lower.indexOf("dow") !== -1;
+}
+
+function buildDeltaMarqueeRowHtml(items, isIndexRow) {
+  const groupHtml = items.map(function(item) {
+    const name = String(item.name || "").trim();
+    const price = Number(item.currentPrice) || 0;
+    const pct = Number(item.changePercent) || 0;
+    const colorVal = (Number(item.changeEuro) || 0) || pct;
+    const pctCls = colorVal > 0 ? "positive" : colorVal < 0 ? "negative" : "neutral";
+    return '<span class="delta-marquee-item" data-watchlist-name="' + escapeHtml(name) + '" role="button" tabindex="0">' +
+      '<span class="delta-marquee-name">' + escapeHtml(name) + '</span>' +
+      '<span class="delta-marquee-price">' + formatNumber(price) + (isIndexRow ? '' : ' €') + '</span>' +
+      '<span class="delta-marquee-pct ' + pctCls + '">(' + formatSignedPercent(pct / 100) + ')</span>' +
+    '</span>';
+  }).join("");
+  const dur = Math.max(14, items.length * 4.5);
+  return '<div class="delta-marquee-track" style="--marquee-dur:' + dur + 's;">' +
+    '<div class="delta-marquee-group">' + groupHtml + '</div>' +
+    '<div class="delta-marquee-group" aria-hidden="true">' + groupHtml + '</div>' +
+  '</div>';
+}
+
+function renderDeltaWatchlistMarquee(entries) {
+  const wrapper = document.getElementById("deltaWatchlistMarquee");
+  const idxRow = document.getElementById("deltaWatchlistRowIndexes");
+  const stkRow = document.getElementById("deltaWatchlistRowStocks");
+  if (!wrapper || !idxRow || !stkRow) return;
+
+  if (!Array.isArray(entries) || !entries.length) {
+    wrapper.hidden = true;
+    lastWatchlistMarqueeSig = "";
+    return;
+  }
+
+  const sig = entries.map(function(it) {
+    return [it.name, it.currentPrice, it.changePercent].join(":");
+  }).join("|");
+  if (sig === lastWatchlistMarqueeSig) return;
+  lastWatchlistMarqueeSig = sig;
+
+  const indexes = [];
+  const stocks = [];
+  entries.forEach(function(item) {
+    if (isWatchlistIndexName(item.name)) {
+      indexes.push(item);
+    } else {
+      stocks.push(item);
+    }
+  });
+
+  wrapper.hidden = false;
+  idxRow.hidden = indexes.length === 0;
+  idxRow.innerHTML = indexes.length ? buildDeltaMarqueeRowHtml(indexes, true) : "";
+  stkRow.hidden = stocks.length === 0;
+  stkRow.innerHTML = stocks.length ? buildDeltaMarqueeRowHtml(stocks, false) : "";
 }
 
 let newsHeightSyncFrame = 0;
@@ -3410,8 +3860,12 @@ function syncNewsCardHeight() {
   newsHeightSyncFrame = requestAnimationFrame(function() {
     newsHeightSyncFrame = 0;
     const portfolioCard = document.getElementById("portfolioMergedCard");
-    const newsCard = document.querySelector(".news-card");
+    const newsCard = document.querySelector(".news-events-card");
     if (!portfolioCard || !newsCard) return;
+    if (window.matchMedia("(max-width: 1100px)").matches) {
+      newsCard.style.removeProperty("height");
+      return;
+    }
     const wasHidden = portfolioCard.classList.contains("dashboard-user-hidden");
     if (wasHidden) portfolioCard.classList.remove("dashboard-user-hidden");
     const targetHeight = portfolioCard.getBoundingClientRect().height;
@@ -3466,7 +3920,8 @@ function renderNewsFeed() {
     const originalLink = safeLink
       ? '<a class="news-original-link" href="' + escapeHtml(safeLink) + '" target="_blank" rel="noopener noreferrer">Originalmeldung öffnen ↗</a>'
       : '';
-    return '<article class="news-item">' +
+    const itemKey = getNewsItemKey(item);
+    return '<article class="news-item" data-news-key="' + escapeHtml(itemKey) + '">' +
       '<div class="news-item-meta"><span class="news-stock-tag">' + escapeHtml(item.stock || "") + '</span>' +
       (item.sector ? '<span class="news-sector-tag">' + escapeHtml(item.sector) + '</span>' : '') +
       (dateLabel ? '<span>' + escapeHtml(dateLabel) + '</span>' : '') +
@@ -3477,15 +3932,15 @@ function renderNewsFeed() {
 }
 
 function loadNewsData(force) {
-  if (!currentAuthToken || newsRequestInFlight) return;
+  if (!currentAuthToken) return Promise.resolve(null);
+  if (newsRequestInFlight) return newsRequestPromise || Promise.resolve(null);
+  if (!force && newsHasLoaded) return Promise.resolve(null);
   const now = Date.now();
-  if (!force && newsLastFetchedAt && (newsIntervalMs === 0 || now - newsLastFetchedAt < newsIntervalMs)) return;
   newsRequestInFlight = true;
-  newsLastFetchedAt = now;
   const list = document.getElementById("newsList");
   if (!newsItemsCache.length && list) list.innerHTML = '<div class="chart-loading">Nachrichten werden geladen…</div>';
   const url = APPS_SCRIPT_URL + "?action=news&days=" + encodeURIComponent(newsDays) + "&t=" + now + "&token=" + encodeURIComponent(currentAuthToken);
-  fetch(url, { method: "GET", cache: "no-store" })
+  newsRequestPromise = fetch(url, { method: "GET", cache: "no-store" })
     .then(function(response) {
       if (!response.ok) throw new Error("HTTP " + response.status);
       return response.json();
@@ -3494,26 +3949,193 @@ function loadNewsData(force) {
       if (data.error) throw new Error(data.message || data.error);
       newsItemsCache = Array.isArray(data.news) ? data.news : [];
       window.newsFeedUpdatedAt = data.updatedAt || null;
+      newsHasLoaded = true;
       renderNewsFeed();
+      renderDeltaNewsTicker();
+      return data;
     })
     .catch(function(error) {
       if (list && !newsItemsCache.length) list.innerHTML = '<div class="chart-loading">News konnten nicht geladen werden: ' + escapeHtml(error.message) + '</div>';
+      const status = document.getElementById("newsFeedStatus");
+      if (status) status.innerText = "News konnten nicht geladen werden: " + error.message;
+      throw error;
     })
-    .finally(function() { newsRequestInFlight = false; });
+    .finally(function() {
+      newsRequestInFlight = false;
+      newsRequestPromise = null;
+    });
+  return newsRequestPromise;
 }
 
-function startNewsAutoRefresh() {
-  if (newsRefreshTimer) clearInterval(newsRefreshTimer);
-  if (newsIntervalMs > 0) {
-    newsRefreshTimer = setInterval(function() {
-      if (!document.hidden && currentAuthToken) loadNewsData(true);
-    }, newsIntervalMs);
+function refreshGoogleNews(button) {
+  const status = document.getElementById("newsFeedStatus");
+  if (newsUpdateInFlight) return;
+  if (!currentAuthToken) {
+    if (status) status.innerText = "Bitte zuerst im Menü anmelden.";
+    return;
   }
+  if (!NEWS_UPDATE_URL) {
+    if (status) status.innerText = "NEWS_UPDATE_URL fehlt: URL der News-Script-Web-App eintragen.";
+    return;
+  }
+
+  newsUpdateInFlight = true;
+  if (button) {
+    button.classList.add("is-refreshing");
+    button.setAttribute("aria-busy", "true");
+  }
+  if (status) status.innerText = "Google News wird abgerufen…";
+
+  const separator = NEWS_UPDATE_URL.indexOf("?") === -1 ? "?" : "&";
+  const updateUrl = NEWS_UPDATE_URL + separator + "action=refreshNews&token=" + encodeURIComponent(currentAuthToken) + "&t=" + Date.now();
+  fetch(updateUrl, { method: "GET", cache: "no-store" })
+    .then(function(response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
+    .then(function(result) {
+      if (result.error || result.ok === false) throw new Error(result.message || result.error || "Google-News-Abruf fehlgeschlagen");
+      if (result.updatedAt) window.newsFeedUpdatedAt = result.updatedAt;
+      const waitForCurrentRead = newsRequestInFlight && newsRequestPromise
+        ? newsRequestPromise.catch(function() {})
+        : Promise.resolve();
+      return waitForCurrentRead.then(function() {
+        return loadNewsData(true).then(function() { return result; });
+      });
+    })
+    .then(function(result) {
+      const completedAt = result.updatedAt ? new Date(result.updatedAt) : new Date();
+      const timeText = completedAt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      if (status) status.innerText = "Google News abgeschlossen · Anzeige aktualisiert " + timeText + " · " + (Number(result.added) || 0) + " neue Meldungen";
+    })
+    .catch(function(error) {
+      if (status) status.innerText = "Google News konnten nicht aktualisiert werden: " + error.message;
+    })
+    .finally(function() {
+      newsUpdateInFlight = false;
+      if (button) {
+        button.classList.remove("is-refreshing");
+        button.removeAttribute("aria-busy");
+      }
+    });
+}
+
+const NEWS_TICKER_SEC_KEY = "dashboard_news_ticker_sec";
+let deltaNewsTickerIndex = 0;
+let deltaEventsTickerIndex = 0;
+let deltaTodayEventsCache = [];
+let deltaNewsTickerTimer = null;
+let deltaNewsDwellSec = Math.max(1, Math.min(10, Number(localStorage.getItem(NEWS_TICKER_SEC_KEY)) || 5));
+
+function getNewsItemKey(item) {
+  if (!item) return "";
+  return String(item.id || item.link || ((item.stock || "") + "|" + (item.title || "")));
+}
+
+function buildDeltaNewsSlideEl(item, stateClass) {
+  const slide = document.createElement("div");
+  slide.className = "delta-news-slide" + (stateClass ? " " + stateClass : "");
+  slide.setAttribute("data-news-key", getNewsItemKey(item));
+  slide.setAttribute("role", "button");
+  slide.setAttribute("tabindex", "0");
+
+  const d = new Date(item.published);
+  const timeStr = !isNaN(d.getTime())
+    ? ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2)
+    : "";
+  const metaParts = [];
+  if (timeStr) metaParts.push(timeStr);
+  if (item.source) metaParts.push(item.source);
+
+  slide.innerHTML =
+    '<div class="delta-news-meta">' +
+      '<span class="delta-news-stock">' + escapeHtml(item.stock || "News") + '</span>' +
+      (metaParts.length ? '<span>' + escapeHtml(metaParts.join(" · ")) + '</span>' : '') +
+    '</div>' +
+    '<div class="delta-news-headline">' + escapeHtml(item.title || "Ohne Titel") + '</div>';
+  return slide;
+}
+
+function buildDeltaEventSlideEl(item, stateClass) {
+  const slide = document.createElement("article");
+  slide.className = "delta-news-slide today-event-row" + (stateClass ? " " + stateClass : "");
+  slide.setAttribute("role", "button");
+  slide.setAttribute("tabindex", "0");
+  const status = String(item.status || "").trim();
+  slide.innerHTML =
+    '<div class="delta-news-meta">' +
+      '<span class="delta-news-stock">' + escapeHtml(item.name || "Termin") + '</span>' +
+      (status ? '<span>' + escapeHtml(status) + '</span>' : '') +
+    '</div>' +
+    '<div class="delta-news-headline">' + escapeHtml(String(item.label || "Termin").trim()) + '</div>';
+  return slide;
+}
+
+function advanceSlideViewport(viewportId, items, nextIndex, buildFn) {
+  const viewport = document.getElementById(viewportId);
+  if (!viewport || !Array.isArray(items) || items.length <= 1) return;
+
+  const nextItem = items[nextIndex];
+  const currentSlide = viewport.querySelector(".delta-news-slide:not(.is-leaving)");
+  const nextSlide = buildFn(nextItem, "is-entering");
+
+  viewport.appendChild(nextSlide);
+  void nextSlide.offsetWidth;
+
+  if (currentSlide) {
+    currentSlide.classList.add("is-leaving");
+    setTimeout(function() {
+      if (currentSlide.parentNode) currentSlide.parentNode.removeChild(currentSlide);
+    }, 520);
+  }
+  nextSlide.classList.remove("is-entering");
+}
+
+function startDeltaNewsTickerTimer() {
+  if (deltaNewsTickerTimer) {
+    clearInterval(deltaNewsTickerTimer);
+    deltaNewsTickerTimer = null;
+  }
+  const hasMultipleNews = Array.isArray(newsItemsCache) && newsItemsCache.length > 1;
+  const hasMultipleEvents = Array.isArray(deltaTodayEventsCache) && deltaTodayEventsCache.length > 1;
+  if (!hasMultipleNews && !hasMultipleEvents) return;
+
+  deltaNewsTickerTimer = setInterval(function() {
+    if (document.hidden) return;
+    if (Array.isArray(newsItemsCache) && newsItemsCache.length > 1) {
+      deltaNewsTickerIndex = (deltaNewsTickerIndex + 1) % newsItemsCache.length;
+      advanceSlideViewport("deltaNewsViewport", newsItemsCache, deltaNewsTickerIndex, buildDeltaNewsSlideEl);
+    }
+    if (Array.isArray(deltaTodayEventsCache) && deltaTodayEventsCache.length > 1) {
+      deltaEventsTickerIndex = (deltaEventsTickerIndex + 1) % deltaTodayEventsCache.length;
+      advanceSlideViewport("todayEventsList", deltaTodayEventsCache, deltaEventsTickerIndex, buildDeltaEventSlideEl);
+    }
+  }, deltaNewsDwellSec * 1000);
+}
+
+function renderDeltaNewsTicker() {
+  const wrapper = document.getElementById("deltaNewsTicker");
+  const viewport = document.getElementById("deltaNewsViewport");
+  if (!wrapper || !viewport) return;
+
+  if (!Array.isArray(newsItemsCache) || !newsItemsCache.length) {
+    wrapper.hidden = true;
+    viewport.innerHTML = "";
+    startDeltaNewsTickerTimer();
+    return;
+  }
+
+  wrapper.hidden = false;
+  if (deltaNewsTickerIndex >= newsItemsCache.length) deltaNewsTickerIndex = 0;
+
+  viewport.innerHTML = "";
+  viewport.appendChild(buildDeltaNewsSlideEl(newsItemsCache[deltaNewsTickerIndex], ""));
+  startDeltaNewsTickerTimer();
 }
 
 function initializeNewsControls() {
   const daysSelect = document.getElementById("newsDaysSelect");
-  const intervalSelect = document.getElementById("newsIntervalSelect");
+  const tickerSelect = document.getElementById("newsTickerDurationSelect");
   const stockFilter = document.getElementById("newsStockFilter");
   const eventsFilter = document.getElementById("eventsStockFilter");
   if (daysSelect) {
@@ -3524,13 +4146,13 @@ function initializeNewsControls() {
       loadNewsData(true);
     });
   }
-  if (intervalSelect) {
-    intervalSelect.value = String(newsIntervalMs);
-    intervalSelect.addEventListener("change", function() {
-      newsIntervalMs = Number(this.value) || 0;
-      localStorage.setItem(NEWS_INTERVAL_KEY, String(newsIntervalMs));
-      startNewsAutoRefresh();
-      loadNewsData(true);
+  if (tickerSelect) {
+    tickerSelect.value = String(deltaNewsDwellSec);
+    tickerSelect.addEventListener("change", function() {
+      const val = Number(this.value);
+      deltaNewsDwellSec = Math.max(1, Math.min(10, isNaN(val) ? 5 : val));
+      localStorage.setItem(NEWS_TICKER_SEC_KEY, String(deltaNewsDwellSec));
+      startDeltaNewsTickerTimer();
     });
   }
   if (stockFilter) stockFilter.addEventListener("change", renderNewsFeed);
@@ -3543,8 +4165,12 @@ function syncEventsCardHeight() {
   eventsHeightSyncFrame = requestAnimationFrame(function() {
     eventsHeightSyncFrame = 0;
     const portfolioCard = document.getElementById("portfolioMergedCard");
-    const eventsCard = document.querySelector(".events-card");
+    const eventsCard = document.querySelector(".news-events-card");
     if (!portfolioCard || !eventsCard) return;
+    if (window.matchMedia("(max-width: 1100px)").matches) {
+      eventsCard.style.removeProperty("height");
+      return;
+    }
     const wasHidden = portfolioCard.classList.contains("dashboard-user-hidden");
     if (wasHidden) portfolioCard.classList.remove("dashboard-user-hidden");
     const targetHeight = portfolioCard.getBoundingClientRect().height;
@@ -3553,6 +4179,42 @@ function syncEventsCardHeight() {
   });
 }
 window.addEventListener("resize", syncEventsCardHeight);
+
+function getBerlinDateKey(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (isNaN(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+  const values = {};
+  parts.forEach(function(part) { if (part.type !== "literal") values[part.type] = part.value; });
+  return values.year + "-" + values.month + "-" + values.day;
+}
+
+function renderTodayEvents(events) {
+  const summary = document.getElementById("todayEventsSummary");
+  const list = document.getElementById("todayEventsList");
+  if (!summary || !list) return;
+
+  const todayKey = getBerlinDateKey(new Date());
+  deltaTodayEventsCache = (Array.isArray(events) ? events : []).filter(function(item) {
+    return item && getBerlinDateKey(item.date) === todayKey;
+  });
+
+  summary.hidden = deltaTodayEventsCache.length === 0;
+  list.innerHTML = "";
+  if (!deltaTodayEventsCache.length) {
+    startDeltaNewsTickerTimer();
+    return;
+  }
+
+  if (deltaEventsTickerIndex >= deltaTodayEventsCache.length) deltaEventsTickerIndex = 0;
+  list.appendChild(buildDeltaEventSlideEl(deltaTodayEventsCache[deltaEventsTickerIndex], ""));
+  startDeltaNewsTickerTimer();
+}
 
 function renderEvents(data) {
   const list = document.getElementById("eventsList");
@@ -3565,6 +4227,7 @@ function renderEvents(data) {
   }).sort(function(a, b) {
     return new Date(a.date).getTime() - new Date(b.date).getTime();
   });
+  renderTodayEvents(eventsItemsCache);
 
   const selectedStock = stockFilter.value;
   const stocks = Array.from(new Set(eventsItemsCache.map(function(item) { return item.name; }))).sort();
@@ -3610,10 +4273,22 @@ function syncHeatmapCardHeight() {
     const heatmapStage = heatmapCard && heatmapCard.querySelector(".heatmap-stage");
     if (!allocationCard || !heatmapCard || !heatmapStage) return;
 
-    const heightDifference = allocationCard.getBoundingClientRect().height - heatmapCard.getBoundingClientRect().height;
+    if (typeof isAppNavigationLayout === "function" && isAppNavigationLayout()) {
+      heatmapStage.style.removeProperty("height");
+      return;
+    }
+
+    const allocHeight = allocationCard.getBoundingClientRect().height;
+    const heatmapHeight = heatmapCard.getBoundingClientRect().height;
+    if (allocHeight <= 0 || heatmapHeight <= 0) {
+      heatmapStage.style.removeProperty("height");
+      return;
+    }
+
+    const heightDifference = allocHeight - heatmapHeight;
     const adjustedStageHeight = heatmapStage.getBoundingClientRect().height + heightDifference;
     if (Math.abs(heightDifference) > 1) {
-      heatmapStage.style.height = Math.max(300, adjustedStageHeight) + "px";
+      heatmapStage.style.height = Math.max(300, Math.min(460, adjustedStageHeight)) + "px";
     }
   });
 }
@@ -3876,13 +4551,22 @@ function renderIntradayStockPicker(ytdData, lsIds) {
   });
 }
 
+const intradayDotRequests = Object.create(null);
+
 function fetchIntradayDotColor(stockName) {
-  if (!currentAuthToken || !stockName) return;
-  const url = APPS_SCRIPT_URL + "?action=intraday&name=" + encodeURIComponent(stockName) + "&t=" + Date.now() + "&token=" + encodeURIComponent(currentAuthToken);
+  if (!currentAuthToken || !stockName || intradayDotRequests[stockName]) return;
+  if (!allowIntradayLsRequest(stockName, false)) return;
+  intradayDotRequests[stockName] = true;
+  const token = currentAuthToken;
+  const url = APPS_SCRIPT_URL + "?action=intraday&name=" + encodeURIComponent(stockName) + "&t=" + Date.now() + "&token=" + encodeURIComponent(token);
   fetch(url, { method: "GET", cache: "no-store" })
     .then(function(res) { return res.json(); })
-    .then(function(data) { updateIntradayDotColor(stockName, data); })
-    .catch(function() {});
+    .then(function(data) {
+      if (token === currentAuthToken && data && data.ok) updateIntradayDotColor(stockName, data);
+      else if (data && data.error) console.warn("L&S-Abruf für " + stockName + ": " + data.error);
+    })
+    .catch(function() {})
+    .finally(function() { delete intradayDotRequests[stockName]; });
 }
 
 function updateIntradayDotColor(stockName, data) {
@@ -3964,6 +4648,11 @@ function loadIntradaySeries(stockName, isBackgroundRefresh) {
     document.getElementById("intradayAxisRange").innerText = "–";
     document.getElementById("intradayAxisEnd").innerText = "–";
     chartEl.innerHTML = '<div class="chart-loading">Keine L&amp;S-ID für „' + escapeHtml(stockName) + '“ in code.gs hinterlegt.</div>';
+    return;
+  }
+
+  if (!allowIntradayLsRequest(stockName, !isBackgroundRefresh)) {
+    if (intradayLsSeriesCache[stockName]) renderIntradaySeriesChart(intradayLsSeriesCache[stockName]);
     return;
   }
 
@@ -4618,6 +5307,238 @@ function hideError() {
         }
 
         const DASHBOARD_TILE_SETTINGS_KEY = "dashboard_tile_settings_v1";
+        const DASHBOARD_ACTIVE_TILE_KEY = "dashboard_active_tile_v1";
+        const DASHBOARD_START_TILE_KEY = "dashboard_start_tile_v1";
+        const DEFAULT_DASHBOARD_START_TILE = "intradayDelta";
+        const dashboardTileTransitionAnimations = new WeakMap();
+        const DASHBOARD_TILE_NAV_LABELS = {
+          intradayDelta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
+          compactPerformance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 5-7"/></svg>',
+          intradayGraph: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M5 15l4-5 4 3 6-8"/><circle cx="19" cy="5" r="1"/></svg>',
+          fourWeekTrend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M7 2v4m10-4v4M3 9h18M7 13h3m-3 4h3m4-4h3m-3 4h3"/></svg>',
+          portfolioPerformance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-5 5h2"/><path d="M4 11h16"/></svg>',
+          allocation: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9h9A9 9 0 1 1 12 3Z"/><path d="M16 3.7A9 9 0 0 1 20.3 8H16z"/></svg>',
+          heatmap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>',
+          watchlist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h10"/><circle cx="18" cy="17" r="3"/><path d="M18 15.5v3m-1.5-1.5h3"/></svg>',
+          newsEvents: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v14H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 8h12M7 12h5m-5 4h5m3-4h4v4h-4z"/></svg>',
+          events: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M7 2v4m10-4v4M3 9h18m-12 4 2 2 4-4"/></svg>'
+        };
+
+        function isAppNavigationLayout() {
+          return window.matchMedia("(max-width: 1100px)").matches;
+        }
+
+        function activateDashboardTile(key, persist) {
+          const visibleCards = getDashboardTileCards().filter(function(card) {
+            return !card.classList.contains("dashboard-user-hidden");
+          });
+          if (!visibleCards.length) return;
+          const activeCard = visibleCards.find(function(card) { return card.dataset.dashboardTile === key; }) || visibleCards[0];
+          const previousCard = visibleCards.find(function(card) { return card.classList.contains("app-view-active"); });
+          const activeKey = activeCard.dataset.dashboardTile;
+
+          getDashboardTileCards().forEach(function(card) {
+            const previousAnimation = dashboardTileTransitionAnimations.get(card);
+            if (previousAnimation) {
+              previousAnimation.cancel();
+              dashboardTileTransitionAnimations.delete(card);
+            }
+            card.classList.remove("app-view-exit");
+          });
+
+          const shouldAnimate = isAppNavigationLayout() && previousCard && previousCard !== activeCard &&
+            typeof activeCard.animate === "function" &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          let slideDirection = 1;
+          if (shouldAnimate && visibleCards.indexOf(activeCard) < visibleCards.indexOf(previousCard)) slideDirection = -1;
+          if (shouldAnimate) previousCard.classList.add("app-view-exit");
+
+          getDashboardTileCards().forEach(function(card) {
+            const active = isAppNavigationLayout() && card === activeCard;
+            card.classList.toggle("app-view-active", active);
+            card.setAttribute("aria-hidden", isAppNavigationLayout() && !active && !card.classList.contains("dashboard-user-hidden") ? "true" : "false");
+          });
+
+          if (shouldAnimate) {
+            const duration = 280;
+            const easing = "cubic-bezier(0.22, 0.61, 0.36, 1)";
+            const outgoingAnimation = previousCard.animate([
+              { transform: "translateX(0)", opacity: 1 },
+              { transform: "translateX(" + (-slideDirection * 100) + "%)", opacity: 0.72 }
+            ], { duration: duration, easing: easing });
+            dashboardTileTransitionAnimations.set(previousCard, outgoingAnimation);
+            outgoingAnimation.onfinish = function() {
+              if (dashboardTileTransitionAnimations.get(previousCard) !== outgoingAnimation) return;
+              dashboardTileTransitionAnimations.delete(previousCard);
+              previousCard.classList.remove("app-view-exit");
+            };
+
+            const incomingAnimation = activeCard.animate([
+              { transform: "translateX(" + (slideDirection * 100) + "%)", opacity: 0.72 },
+              { transform: "translateX(0)", opacity: 1 }
+            ], { duration: duration, easing: easing });
+            dashboardTileTransitionAnimations.set(activeCard, incomingAnimation);
+            incomingAnimation.onfinish = function() {
+              if (dashboardTileTransitionAnimations.get(activeCard) === incomingAnimation) {
+                dashboardTileTransitionAnimations.delete(activeCard);
+              }
+            };
+          }
+
+          document.querySelectorAll(".dashboard-nav-btn").forEach(function(button) {
+            const active = button.dataset.tileKey === activeKey;
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-current", active ? "page" : "false");
+            if (active && isAppNavigationLayout()) button.scrollIntoView({ block: "nearest", inline: "nearest" });
+          });
+          if (activeKey === "intradayGraph" && isAppNavigationLayout()) {
+            window.requestAnimationFrame(function() {
+              if (selectedIntradayStockName === PORTFOLIO_INTRADAY_KEY) {
+                renderPortfolioIntradayGraph();
+              } else if (intradayLsSeriesCache[selectedIntradayStockName]) {
+                renderIntradaySeriesChart(intradayLsSeriesCache[selectedIntradayStockName]);
+              } else {
+                loadIntradaySeries(selectedIntradayStockName, true);
+              }
+            });
+          }
+          if (persist) {
+            try { localStorage.setItem(DASHBOARD_ACTIVE_TILE_KEY, activeKey); } catch (error) {}
+          }
+        }
+
+        function renderDashboardAppNavigation() {
+          const nav = document.getElementById("dashboardAppNav");
+          if (!nav) return;
+          const menuButton = nav.querySelector("#openMenuBtn");
+          const currentActiveCard = getDashboardTileCards().find(function(card) {
+            return card.classList.contains("app-view-active") && !card.classList.contains("dashboard-user-hidden");
+          });
+          const currentActiveKey = currentActiveCard ? currentActiveCard.dataset.dashboardTile : "";
+          document.body.classList.toggle("app-shell-active", isAppNavigationLayout());
+          const cards = getDashboardTileCards().filter(function(card) {
+            return !card.classList.contains("dashboard-user-hidden");
+          });
+          nav.innerHTML = cards.map(function(card) {
+            const key = card.dataset.dashboardTile;
+            const icon = DASHBOARD_TILE_NAV_LABELS[key] || "";
+            const label = card.dataset.dashboardTitle || key;
+            return '<button type="button" class="dashboard-nav-btn" data-tile-key="' + escapeHtml(key) + '" aria-label="' + escapeHtml(label) + '" title="' + escapeHtml(label) + '">' + icon + '</button>';
+          }).join("");
+          if (menuButton) {
+            nav.appendChild(menuButton);
+          } else {
+            nav.insertAdjacentHTML("beforeend", '<button type="button" id="openMenuBtn" class="dashboard-nav-btn dashboard-nav-settings" aria-label="Einstellungen öffnen" title="Einstellungen öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span id="menuAuthBadge" class="menu-auth-badge" title="Authentifizierungsstatus"></span></button>');
+          }
+          nav.querySelectorAll(".dashboard-nav-btn").forEach(function(button) {
+            button.addEventListener("click", function() { activateDashboardTile(button.dataset.tileKey, true); });
+          });
+          const selectedKey = currentActiveKey || getDashboardStartTileKey();
+          activateDashboardTile(selectedKey, false);
+          renderDashboardStartTileOptions();
+          if (!renderDashboardAppNavigation.resizeBound) {
+            renderDashboardAppNavigation.resizeBound = true;
+            let resizeTimer = 0;
+            window.addEventListener("resize", function() {
+              window.clearTimeout(resizeTimer);
+              resizeTimer = window.setTimeout(renderDashboardAppNavigation, 120);
+            });
+          }
+        }
+
+        function initializeDashboardSwipeNavigation() {
+          const tiles = document.getElementById("dashboardTiles");
+          if (!tiles || tiles.dataset.swipeNavigationBound === "true") return;
+          tiles.dataset.swipeNavigationBound = "true";
+
+          let startX = 0;
+          let startY = 0;
+          let swipeStartedOnCard = false;
+
+          tiles.addEventListener("touchstart", function(event) {
+            if (!isAppNavigationLayout() || event.touches.length !== 1) {
+              swipeStartedOnCard = false;
+              return;
+            }
+            const target = event.target;
+            swipeStartedOnCard = !!(target.closest("[data-dashboard-tile].app-view-active") &&
+              !target.closest("button, a, input, select, textarea, svg, .news-list, .events-list, .watchlist-list, .ytd-pie-legend"));
+            if (!swipeStartedOnCard) return;
+            startX = event.touches[0].clientX;
+            startY = event.touches[0].clientY;
+          }, { passive: true });
+
+          tiles.addEventListener("touchend", function(event) {
+            if (!swipeStartedOnCard || !isAppNavigationLayout() || event.changedTouches.length !== 1) return;
+            swipeStartedOnCard = false;
+            const deltaX = event.changedTouches[0].clientX - startX;
+            const deltaY = event.changedTouches[0].clientY - startY;
+            if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+
+            const visibleCards = getVisibleDashboardTileCards();
+            const activeCard = visibleCards.find(function(card) { return card.classList.contains("app-view-active"); });
+            const activeIndex = visibleCards.indexOf(activeCard);
+            if (activeIndex < 0) return;
+            const nextIndex = Math.max(0, Math.min(visibleCards.length - 1, activeIndex + (deltaX < 0 ? 1 : -1)));
+            if (nextIndex !== activeIndex) activateDashboardTile(visibleCards[nextIndex].dataset.dashboardTile, true);
+          }, { passive: true });
+
+          tiles.addEventListener("touchcancel", function() { swipeStartedOnCard = false; }, { passive: true });
+
+          const nav = document.getElementById("dashboardAppNav");
+          if (!nav || nav.dataset.dragNavigationBound === "true") return;
+          nav.dataset.dragNavigationBound = "true";
+
+          let navTouchId = null;
+          let navStartX = 0;
+          let navStartY = 0;
+          let navDragging = false;
+          let lastDraggedKey = "";
+
+          nav.addEventListener("touchstart", function(event) {
+            if (!isAppNavigationLayout() || event.touches.length !== 1) {
+              navTouchId = null;
+              return;
+            }
+            const button = event.target.closest(".dashboard-nav-btn[data-tile-key]");
+            if (!button || !nav.contains(button)) {
+              navTouchId = null;
+              return;
+            }
+            navTouchId = event.touches[0].identifier;
+            navStartX = event.touches[0].clientX;
+            navStartY = event.touches[0].clientY;
+            navDragging = false;
+            lastDraggedKey = button.dataset.tileKey;
+          }, { passive: true });
+
+          nav.addEventListener("touchmove", function(event) {
+            if (navTouchId === null || event.touches.length !== 1) return;
+            const touch = Array.from(event.touches).find(function(item) { return item.identifier === navTouchId; });
+            if (!touch) return;
+            const dx = touch.clientX - navStartX;
+            const dy = touch.clientY - navStartY;
+            if (!navDragging && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy)) navDragging = true;
+            if (!navDragging) return;
+
+            event.preventDefault();
+            const element = document.elementFromPoint(touch.clientX, touch.clientY);
+            const button = element && element.closest(".dashboard-nav-btn[data-tile-key]");
+            if (button && nav.contains(button) && button.dataset.tileKey !== lastDraggedKey) {
+              lastDraggedKey = button.dataset.tileKey;
+              activateDashboardTile(lastDraggedKey, true);
+            }
+          }, { passive: false });
+
+          function finishNavTouch() {
+            navTouchId = null;
+            navDragging = false;
+            lastDraggedKey = "";
+          }
+          nav.addEventListener("touchend", finishNavTouch, { passive: true });
+          nav.addEventListener("touchcancel", finishNavTouch, { passive: true });
+        }
+
         const DEFAULT_DASHBOARD_TILE_ORDER = [
           "intradayDelta",
           "compactPerformance",
@@ -4625,15 +5546,43 @@ function hideError() {
           "fourWeekTrend",
           "portfolioPerformance",
           "allocation",
-          "heatmap",
           "watchlist",
-          "news",
-          "events"
+          "newsEvents"
         ];
 
         function getDashboardTileCards() {
           const wrapper = document.getElementById("dashboardTiles");
           return wrapper ? Array.from(wrapper.querySelectorAll(":scope > [data-dashboard-tile]")) : [];
+        }
+
+        function getVisibleDashboardTileCards() {
+          return getDashboardTileCards().filter(function(card) {
+            return !card.classList.contains("dashboard-user-hidden");
+          });
+        }
+
+        function getDashboardStartTileKey() {
+          let selectedKey = "";
+          try { selectedKey = localStorage.getItem(DASHBOARD_START_TILE_KEY) || ""; } catch (error) {}
+          if (selectedKey === "news" || selectedKey === "events") selectedKey = "newsEvents";
+          if (selectedKey === "heatmap") selectedKey = "allocation";
+          const visibleCards = getVisibleDashboardTileCards();
+          if (visibleCards.some(function(card) { return card.dataset.dashboardTile === selectedKey; })) return selectedKey;
+          const fallback = visibleCards.find(function(card) { return card.dataset.dashboardTile === DEFAULT_DASHBOARD_START_TILE; }) || visibleCards[0];
+          return fallback ? fallback.dataset.dashboardTile : DEFAULT_DASHBOARD_START_TILE;
+        }
+
+        function renderDashboardStartTileOptions() {
+          const select = document.getElementById("dashboardStartTileSelect");
+          if (!select) return;
+          const visibleCards = getVisibleDashboardTileCards();
+          select.innerHTML = visibleCards.map(function(card) {
+            const key = card.dataset.dashboardTile;
+            return '<option value="' + escapeHtml(key) + '">' + escapeHtml(card.dataset.dashboardTitle || key) + '</option>';
+          }).join("");
+          const selectedKey = getDashboardStartTileKey();
+          select.value = selectedKey;
+          try { localStorage.setItem(DASHBOARD_START_TILE_KEY, selectedKey); } catch (error) {}
         }
 
         function getDashboardTileSettings() {
@@ -4702,6 +5651,7 @@ function hideError() {
               if (!card) return;
               card.classList.toggle("dashboard-user-hidden", !input.checked);
               saveDashboardTileSettings();
+              renderDashboardAppNavigation();
             });
           });
 
@@ -4721,6 +5671,7 @@ function hideError() {
               cards.forEach(function(card) { wrapper.appendChild(card); });
               saveDashboardTileSettings();
               refreshDashboardTileMoveButtons();
+              renderDashboardAppNavigation();
             });
           });
           refreshDashboardTileMoveButtons();
@@ -4752,6 +5703,11 @@ function hideError() {
           }
 
           renderDashboardTileSettings();
+          renderDashboardAppNavigation();
+          const startTileSelect = document.getElementById("dashboardStartTileSelect");
+          if (startTileSelect) startTileSelect.addEventListener("change", function() {
+            try { localStorage.setItem(DASHBOARD_START_TILE_KEY, startTileSelect.value); } catch (error) {}
+          });
           const resetButton = document.getElementById("resetDashboardTileSettings");
           if (resetButton) resetButton.addEventListener("click", function() {
             localStorage.removeItem(DASHBOARD_TILE_SETTINGS_KEY);
@@ -4764,6 +5720,7 @@ function hideError() {
               if (cardsByKey[key]) wrapper.appendChild(cardsByKey[key]);
             });
             renderDashboardTileSettings();
+            renderDashboardAppNavigation();
           });
         }
 
@@ -4825,6 +5782,14 @@ function hideError() {
           if (openBtn) openBtn.addEventListener("click", openMenu);
           if (closeBtn) closeBtn.addEventListener("click", closeMenu);
           if (backdrop) backdrop.addEventListener("click", closeMenu);
+
+          if (standaloneDisplayMode) {
+            window.setTimeout(function() {
+              if (drawer.classList.contains("is-open")) return;
+              openMenu();
+              window.setTimeout(closeMenu, 500);
+            }, 250);
+          }
 
           document.addEventListener("keydown", function(e) {
             if (e.key === "Escape" && drawer.classList.contains("is-open")) {
@@ -4894,13 +5859,19 @@ function hideError() {
             });
           }
 
-          // Sofortige Aktualisierung beim Klick auf das €-Symbol in jeder Kachel
+          // Dashboard-Daten aktualisieren; der News-Kreis startet separat Google News.
           document.querySelectorAll(".chart-unit").forEach(function(unitBtn) {
             unitBtn.setAttribute("role", "button");
             unitBtn.setAttribute("tabindex", "0");
-            unitBtn.setAttribute("title", "Jetzt aktualisieren");
-            unitBtn.setAttribute("aria-label", "Dashboard jetzt aktualisieren");
+            if (unitBtn.id !== "newsRefreshButton") {
+              unitBtn.setAttribute("title", "Jetzt aktualisieren");
+              unitBtn.setAttribute("aria-label", "Dashboard jetzt aktualisieren");
+            }
             function triggerRefresh() {
+              if (unitBtn.id === "newsRefreshButton") {
+                refreshGoogleNews(unitBtn);
+                return;
+              }
               unitBtn.classList.remove("is-refreshing");
               void unitBtn.offsetWidth;
               unitBtn.classList.add("is-refreshing");
@@ -4984,14 +5955,201 @@ function hideError() {
           });
         }
 
+        function initializeNewsEventsToggle() {
+          initializeCardToggle({
+            cardId: "newsEventsCard",
+            titleId: "newsEventsTitle",
+            attrName: "data-news-events-tab",
+            defaultTab: "news",
+            tabs: {
+              news: { title: "Aktien-News", panelId: "newsPanel" },
+              events: { title: "Aktien-Termine", panelId: "eventsPanel" }
+            }
+          });
+        }
+
+        function navigateToDashboardSection(tileKey, toggleSelector) {
+          if (toggleSelector) {
+            const toggleBtn = document.querySelector(toggleSelector);
+            if (toggleBtn) toggleBtn.click();
+          }
+          const targetCard = document.querySelector('#dashboardTiles > [data-dashboard-tile="' + tileKey + '"]');
+          if (!targetCard) return;
+
+          if (isAppNavigationLayout()) {
+            if (targetCard.classList.contains("dashboard-user-hidden")) {
+              targetCard.classList.remove("dashboard-user-hidden");
+            }
+            activateDashboardTile(tileKey, true);
+          } else {
+            targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+
+        function initializeDeltaCardJumpLinks() {
+          const deltaCard = document.querySelector('.delta-card[data-dashboard-tile="intradayDelta"]');
+          if (!deltaCard) return;
+
+          function bindJumpElement(el, label, handler) {
+            if (!el) return;
+            el.classList.add("delta-jump-target");
+            el.setAttribute("role", "button");
+            el.setAttribute("tabindex", "0");
+            el.setAttribute("aria-label", label);
+            el.addEventListener("click", handler);
+            el.addEventListener("keydown", function(event) {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                handler();
+              }
+            });
+          }
+
+          bindJumpElement(
+            deltaCard.querySelector(".main-value"),
+            "Zur Kachel Performance Intraday wechseln",
+            function() {
+              navigateToDashboardSection("compactPerformance", '#compactPerformanceCard [data-compact-tab="intraday"]');
+            }
+          );
+
+          bindJumpElement(
+            deltaCard.querySelector(".weekly-main-value"),
+            "Zur Kachel Performance Woche wechseln",
+            function() {
+              navigateToDashboardSection("compactPerformance", '#compactPerformanceCard [data-compact-tab="week"]');
+            }
+          );
+
+          const previousWeeksEl = document.getElementById("previousWeekTiles");
+          if (previousWeeksEl) {
+            previousWeeksEl.addEventListener("click", function(event) {
+              if (!event.target.closest(".previous-week-tile")) return;
+              navigateToDashboardSection("fourWeekTrend");
+            });
+          }
+
+          const todayEventsEl = document.getElementById("todayEventsList");
+          if (todayEventsEl) {
+            todayEventsEl.addEventListener("click", function(event) {
+              if (!event.target.closest(".today-event-row")) return;
+              navigateToDashboardSection("newsEvents", '#newsEventsCard [data-news-events-tab="events"]');
+            });
+          }
+
+          const deltaNewsViewport = document.getElementById("deltaNewsViewport");
+          if (deltaNewsViewport) {
+            function openNewsItemFromTicker(slide) {
+              if (!slide) return;
+              const newsKey = slide.getAttribute("data-news-key") || "";
+              navigateToDashboardSection("newsEvents", '#newsEventsCard [data-news-events-tab="news"]');
+              if (!newsKey) return;
+
+              requestAnimationFrame(function() {
+                const newsList = document.getElementById("newsList");
+                if (!newsList) return;
+                let targetArticle = Array.from(newsList.querySelectorAll(".news-item")).find(function(el) {
+                  return el.getAttribute("data-news-key") === newsKey;
+                });
+                if (!targetArticle) {
+                  const stockFilter = document.getElementById("newsStockFilter");
+                  if (stockFilter && stockFilter.value) {
+                    stockFilter.value = "";
+                    renderNewsFeed();
+                    targetArticle = Array.from(newsList.querySelectorAll(".news-item")).find(function(el) {
+                      return el.getAttribute("data-news-key") === newsKey;
+                    });
+                  }
+                }
+                if (targetArticle) {
+                  targetArticle.scrollIntoView({ behavior: "smooth", block: "center" });
+                  targetArticle.classList.remove("is-highlighted");
+                  void targetArticle.offsetWidth;
+                  targetArticle.classList.add("is-highlighted");
+                  setTimeout(function() {
+                    targetArticle.classList.remove("is-highlighted");
+                  }, 1800);
+                }
+              });
+            }
+
+            deltaNewsViewport.addEventListener("click", function(event) {
+              openNewsItemFromTicker(event.target.closest(".delta-news-slide"));
+            });
+            deltaNewsViewport.addEventListener("keydown", function(event) {
+              if (event.key === "Enter" || event.key === " ") {
+                const slide = event.target.closest(".delta-news-slide");
+                if (!slide) return;
+                event.preventDefault();
+                openNewsItemFromTicker(slide);
+              }
+            });
+          }
+
+          const deltaWatchlistMarquee = document.getElementById("deltaWatchlistMarquee");
+          if (deltaWatchlistMarquee) {
+            function openWatchlistItemFromMarquee(itemEl) {
+              if (!itemEl) return;
+              const stockName = itemEl.getAttribute("data-watchlist-name") || "";
+              navigateToDashboardSection("watchlist");
+              if (!stockName) return;
+
+              requestAnimationFrame(function() {
+                const watchlistList = document.getElementById("watchlistList");
+                if (!watchlistList) return;
+                const targetRow = Array.from(watchlistList.querySelectorAll(".watchlist-row")).find(function(el) {
+                  return el.getAttribute("data-watchlist-name") === stockName;
+                });
+                if (targetRow) {
+                  targetRow.scrollIntoView({ behavior: "smooth", block: "center" });
+                  targetRow.classList.remove("is-highlighted");
+                  void targetRow.offsetWidth;
+                  targetRow.classList.add("is-highlighted");
+                  setTimeout(function() {
+                    targetRow.classList.remove("is-highlighted");
+                  }, 1800);
+                }
+              });
+            }
+
+            deltaWatchlistMarquee.addEventListener("click", function(event) {
+              openWatchlistItemFromMarquee(event.target.closest(".delta-marquee-item"));
+            });
+            deltaWatchlistMarquee.addEventListener("keydown", function(event) {
+              if (event.key === "Enter" || event.key === " ") {
+                const itemEl = event.target.closest(".delta-marquee-item");
+                if (!itemEl) return;
+                event.preventDefault();
+                openWatchlistItemFromMarquee(itemEl);
+              }
+            });
+          }
+        }
+
+        function initializeAllocationToggle() {
+          initializeCardToggle({
+            cardId: "allocationMergedCard",
+            titleId: "allocationMergedTitle",
+            attrName: "data-alloc-tab",
+            defaultTab: "allo",
+            tabs: {
+              allo: { title: "Depot-Allokation", panelId: "allocationPanelAllo" },
+              heat: { title: "Depot-Heatmap", panelId: "allocationPanelHeat" }
+            }
+          });
+        }
+
         initializeCompactPerformanceToggle();
         initializePortfolioToggle();
+        initializeAllocationToggle();
+        initializeNewsEventsToggle();
+        initializeDeltaCardJumpLinks();
         initializeDashboardTileSettings();
+        initializeDashboardSwipeNavigation();
         initializeNewsControls();
         initializeSideMenu();
         loadDashboard();
         startAutoRefresh();
-        startNewsAutoRefresh();
 
   </script>
 

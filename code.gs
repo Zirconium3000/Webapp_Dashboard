@@ -11,6 +11,11 @@ const SPREADSHEET_ID = '1zzrDZmACN5ov2uqyBvV1TULH8tmyZ6eUxHt_FBcguH0';
 // Wenn leer (''), ist der Zugriff ungeschützt.
 const AUTH_TOKEN = '1234';
 
+// Dashboard- und L&S-Aktualisierung laufen im 10-Sekunden-Takt. Der gemeinsame
+// Cache verhindert doppelte Abrufe für dasselbe Instrument innerhalb dieses Fensters.
+const LS_CACHE_TTL_SECONDS = 10;
+const LS_ERROR_CACHE_TTL_SECONDS = 300;
+
 // Lang & Schwarz Instrument-IDs für den Intraday-Graphen.
 // Schlüssel = exakter Name aus dem Google Sheet (Spalte A in MSD_small_2026),
 // Wert = L&S instrumentId (z. B. '45389' für 'AT&S', oder '45389@1').
@@ -57,6 +62,8 @@ function doGet(e) {
       data = getLsIntradayData(stockName, explicitId);
     } else if (action === 'news') {
       data = getNewsData(e.parameter.days);
+    } else if (action === 'refreshNews') {
+      data = updateNews();
     } else {
       data = getDashboardData();
     }
@@ -90,7 +97,7 @@ function getNewsData(requestedDays) {
   // damit auch getrennt bereitgestellte Apps-Script-Versionen den Feed lesen können.
   const newsSheetName = 'Newsfeed';
   const defaultDays = 1;
-  const maxDays = 7;
+  const maxDays = 1;
   const parsedDays = parseInt(requestedDays, 10);
   const days = Math.max(1, Math.min(maxDays, isNaN(parsedDays) ? defaultDays : parsedDays));
   const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -432,25 +439,47 @@ function getLsIntradayData(name, explicitId) {
     + '&marketId=' + encodeURIComponent(parsed.marketId)
     + '&quotetype=mid&series=intraday&localeId=1';
 
-  const response = UrlFetchApp.fetch(url, {
-    method: 'get',
-    muteHttpExceptions: true,
-    headers: {
-      'User-Agent': 'Mozilla/5.0'
-    }
-  });
+  let response;
+  try {
+    response = UrlFetchApp.fetch(url, {
+      method: 'get',
+      muteHttpExceptions: true,
+      headers: {
+        'User-Agent': 'Mozilla/5.0'
+      }
+    });
+  } catch (err) {
+    return cacheLsIntradayResult_(cache, cacheKey, {
+      ok: false,
+      configured: true,
+      name: name || '',
+      instrumentId: parsed.instrumentId,
+      error: String(err)
+    }, LS_ERROR_CACHE_TTL_SECONDS);
+  }
 
   if (response.getResponseCode() !== 200) {
-    return {
+    return cacheLsIntradayResult_(cache, cacheKey, {
       ok: false,
       configured: true,
       name: name || '',
       instrumentId: parsed.instrumentId,
       error: 'L&S HTTP-Fehler ' + response.getResponseCode()
-    };
+    }, LS_ERROR_CACHE_TTL_SECONDS);
   }
 
-  const json = JSON.parse(response.getContentText());
+  let json;
+  try {
+    json = JSON.parse(response.getContentText());
+  } catch (err) {
+    return cacheLsIntradayResult_(cache, cacheKey, {
+      ok: false,
+      configured: true,
+      name: name || '',
+      instrumentId: parsed.instrumentId,
+      error: 'Ungültige JSON-Antwort von L&S: ' + String(err)
+    }, LS_ERROR_CACHE_TTL_SECONDS);
+  }
   const points = (json.series && json.series.intraday && json.series.intraday.data) || [];
   let previousDay = null;
   if (json.info && Array.isArray(json.info.plotlines)) {
@@ -476,12 +505,15 @@ function getLsIntradayData(name, explicitId) {
     points: points
   };
 
-  try {
-    cache.put(cacheKey, JSON.stringify(result), 10);
-  } catch (e) {
-    // Cache-Limit ignorieren falls Serie sehr groß
-  }
+  return cacheLsIntradayResult_(cache, cacheKey, result, LS_CACHE_TTL_SECONDS);
+}
 
+function cacheLsIntradayResult_(cache, cacheKey, result, ttlSeconds) {
+  try {
+    cache.put(cacheKey, JSON.stringify(result), ttlSeconds);
+  } catch (err) {
+    // Falls die Antwort das Cache-Limit überschreitet, trotzdem zurückgeben.
+  }
   return result;
 }
 

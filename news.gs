@@ -4,7 +4,7 @@
  * Quelle:
  * Google News RSS
  *
- * Speicherzeitraum: maximal letzte 7 Tage (Anzeigezeitraum pro Gerät wählbar)
+ * Speicherzeitraum: maximal letzte 24 Stunden (Anzeigezeitraum pro Gerät)
  * Aktien: 14 Depotwerte
  * Zielblatt: Newsfeed
  *
@@ -25,11 +25,12 @@ const NEWS_CONFIG = {
 
   GOOGLE_MAX_RETRIES: 2,
 
+  // Muss mit AUTH_TOKEN in code.gs übereinstimmen.
+  API_TOKEN: "1234",
+
   DEFAULT_DAYS: 1,
 
-  RETENTION_DAYS: 7,
-
-  UPDATE_HOURS: 1,
+  RETENTION_DAYS: 1,
 
   MAX_ITEMS_PER_FEED: 100,
 
@@ -50,6 +51,12 @@ const NEWS_CONFIG = {
   ]
 
 };
+
+
+/********************* MANUELLER WEB-APP-ABRUF **************/
+
+// Hinweis: doGet(e) liegt zentral in code.gs (action=refreshNews -> updateNews()),
+// da news.gs und code.gs im selben Apps-Script-Projekt laufen.
 
 
 /********************* DEPOTWERTE *****************************/
@@ -408,7 +415,12 @@ function updateNews() {
 
   if (!lock.tryLock(1000)) {
     Logger.log("News-Aktualisierung läuft bereits.");
-    return;
+    return {
+      ok: false,
+      running: true,
+      message: "Google-News-Aktualisierung läuft bereits.",
+      updatedAt: PropertiesService.getScriptProperties().getProperty("NEWS_LAST_UPDATED") || null
+    };
   }
 
   try {
@@ -504,7 +516,8 @@ function updateNews() {
     trimNewsDatabase(sheet);
 
     SpreadsheetApp.flush();
-    PropertiesService.getScriptProperties().setProperty("NEWS_LAST_UPDATED", new Date().toISOString());
+    const updatedAt = new Date().toISOString();
+    PropertiesService.getScriptProperties().setProperty("NEWS_LAST_UPDATED", updatedAt);
 
     Logger.log("================================");
     Logger.log("NEWS-UPDATE ABGESCHLOSSEN");
@@ -513,6 +526,15 @@ function updateNews() {
     Logger.log("Aktuelle Datenbank: " + sheet.getLastRow());
     Logger.log("Speicherzeitraum: letzte " + NEWS_CONFIG.RETENTION_DAYS + " Tage");
     Logger.log("================================");
+
+    return {
+      ok: true,
+      source: "Google News",
+      added: googleCount,
+      totalAdded: newNews.length,
+      updatedAt: updatedAt,
+      databaseRows: Math.max(0, sheet.getLastRow() - 1)
+    };
 
   } finally {
 
@@ -914,14 +936,7 @@ function createNewsTrigger() {
 
   });
 
-  ScriptApp.newTrigger("updateNews")
-    .timeBased()
-    .everyHours(NEWS_CONFIG.UPDATE_HOURS)
-    .create();
-
-  Logger.log(
-    "News-Trigger: alle " + NEWS_CONFIG.UPDATE_HOURS + " Stunde(n) eingerichtet."
-  );
+  Logger.log("Automatische News-Trigger entfernt. Google News wird nur manuell abgerufen.");
 
 }
 
@@ -937,7 +952,7 @@ function initializeNewsSystem() {
   createNewsTrigger();
 
   Logger.log(
-    "News-System vollständig eingerichtet."
+    "News-System eingerichtet. Automatische Abfrage ist deaktiviert."
   );
 
 }

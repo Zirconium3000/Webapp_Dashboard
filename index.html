@@ -260,16 +260,17 @@
     .delta-heading-title { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
     .delta-heading-title::after { content: ""; position: absolute; left: 0; bottom: -5px; width: calc(100% + 8px); height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(83,250,162,0.95), rgba(83,250,162,0.38)); transform: scaleX(var(--refresh-progress, 1)); transform-origin: left center; transition: transform 1s linear; pointer-events: none; }
     .delta-card .main-value { margin-top: 0; }
-    .intraday-summary-row { display: flex; gap: 30px; align-items: flex-start; margin-top: 3px; }
+    .intraday-summary-row { display: flex; gap: 15px; align-items: flex-start; margin-top: 3px; }
     .intraday-movers { display: grid; flex: 1 1 0; min-width: 0; gap: 0; }
-    .intraday-mover { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 4px; align-items: center; min-width: 0; height: 13px; line-height: 12px; font-variant-numeric: tabular-nums; }
-    .intraday-mover-rank { color: rgba(255,255,255,0.48); font-size: clamp(8px, 2.4vw, 10.5px); font-weight: 700; }
+    .intraday-mover { display: grid; grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 4px; align-items: center; min-width: 0; height: 13px; line-height: 12px; font-variant-numeric: tabular-nums; }
+    .intraday-mover-rank { color: rgba(255,255,255,0.48); font-size: clamp(8px, 2.4vw, 10.5px); font-weight: 700; text-align: left; }
     .intraday-mover-name { min-width: 0; overflow: hidden; color: #8ec5ff; font-size: clamp(8px, 2.4vw, 10.5px); font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
     .intraday-mover-change { overflow: hidden; font-size: clamp(8px, 2.4vw, 10.5px); font-weight: 650; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
     .intraday-mover-change span { color: inherit; font-size: clamp(8px, 2.4vw, 10.5px); font-weight: 500; }
     .intraday-mover { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; appearance: none; -webkit-appearance: none; }
     .intraday-mover:focus-visible { outline: 1px solid rgba(255,255,255,0.45); outline-offset: 1px; border-radius: 3px; }
-    .intraday-mover-separator { height: 4px; color: rgba(255,255,255,0.42); font-size: 8px; line-height: 4px; letter-spacing: 2px; text-align: left; }
+    .intraday-mover-separator { display: flex; align-items: center; height: 6.5px; }
+    .intraday-mover-separator::before { width: 14px; border-top: 1px dashed rgba(255,255,255,0.28); content: ""; }
     .delta-card .intraday-summary-row > .comparison { flex: 0 0 auto; align-items: flex-end; flex-direction: column; gap: 4px; justify-content: flex-start; margin-top: 0; }
     .delta-card > .weekly-summary { margin-top: 16px; padding-top: 12px; }
     .delta-card .weekly-summary-values { margin-top: 6px; }
@@ -2730,7 +2731,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.52</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.53</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -3164,7 +3165,7 @@ function renderIntradayMovers(data) {
     const item = entry.item;
     const valueClass = item.value > 0 ? "positive" : item.value < 0 ? "negative" : "neutral";
     const rankLabel = (entry.rank < 10 ? "0" : "") + entry.rank + ".";
-    const separator = entry.rank === worstStart + 1 ? '<div class="intraday-mover-separator" role="separator" aria-label="Weitere Titel">...</div>' : '';
+    const separator = entry.rank === worstStart + 1 ? '<div class="intraday-mover-separator" role="separator" aria-label="Weitere Titel"></div>' : '';
     return separator + '<button type="button" class="intraday-mover" aria-label="' +
       escapeHtml(item.name + ", Veränderung " + formatSignedEuro(item.value) + " " + formatSignedPercent(item.percentage / 100)) + '">' +
       '<span class="intraday-mover-rank">' + rankLabel + '</span>' +

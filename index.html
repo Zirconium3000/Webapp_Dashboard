@@ -1236,6 +1236,9 @@
     }
     .delta-news-ticker { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
     .delta-news-viewport { position: relative; height: 56px; margin-top: 7px; overflow: hidden; border-radius: 11px; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.08); }
+    .delta-news-empty { display: flex; align-items: center; height: 100%; padding: 0 10px; color: rgba(255,255,255,0.52); font-size: 11px; }
+    .delta-news-empty-link { cursor: pointer; }
+    .delta-news-empty-link:focus-visible { outline: 1px solid rgba(255,255,255,0.5); outline-offset: -3px; border-radius: 9px; }
     .delta-news-slide { position: absolute; inset: 0; padding: 6px 10px; display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: pointer; transform: translateX(0); opacity: 1; transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease; will-change: transform, opacity; }
     .delta-news-slide.is-entering { transform: translateX(100%); opacity: 0; transition: none; }
     .delta-news-slide.is-leaving { transform: translateX(-100%); opacity: 0; pointer-events: none; }
@@ -2148,6 +2151,9 @@
   html.ios-standalone .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys {
     width: min(540px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
   }
+  html.ios-standalone .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys .dashboard-nav-btn svg {
+    transform: translateY(10px);
+  }
 }
 
 /* L&S Kurs links in der Intraday-Delta-Kachel */
@@ -2265,14 +2271,14 @@
         <div id="previousWeekTiles" class="previous-week-tiles" role="list" aria-label="Vorwochen und Performance-Zeiträume, horizontal wischbar"></div>
       </div>
 
-      <div id="todayEventsSummary" class="today-events-summary" hidden>
+      <div id="todayEventsSummary" class="today-events-summary">
         <div class="card-label">TERMINE HEUTE</div>
-        <div id="todayEventsList" class="today-events-list"></div>
+        <div id="todayEventsList" class="today-events-list" aria-live="polite"><div class="delta-news-empty delta-news-empty-link" role="button" tabindex="0">Heute keine Termine</div></div>
       </div>
 
-      <div id="deltaNewsTicker" class="delta-news-ticker" hidden>
+      <div id="deltaNewsTicker" class="delta-news-ticker">
         <div class="card-label">NEWS HEUTE</div>
-        <div id="deltaNewsViewport" class="delta-news-viewport"></div>
+        <div id="deltaNewsViewport" class="delta-news-viewport" aria-live="polite"><div class="delta-news-empty delta-news-empty-link" role="button" tabindex="0">Heute keine News vorhanden</div></div>
       </div>
 
       <div id="deltaWatchlistMarquee" class="delta-watchlist-marquee" hidden>
@@ -2824,7 +2830,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.55</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.56</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -4337,8 +4343,8 @@ function renderDeltaNewsTicker() {
   if (!wrapper || !viewport) return;
 
   if (!Array.isArray(newsItemsCache) || !newsItemsCache.length) {
-    wrapper.hidden = true;
-    viewport.innerHTML = "";
+    wrapper.hidden = false;
+    viewport.innerHTML = '<div class="delta-news-empty delta-news-empty-link" role="button" tabindex="0">Heute keine News vorhanden</div>';
     startDeltaNewsTickerTimer();
     return;
   }
@@ -4422,13 +4428,15 @@ function renderTodayEvents(events) {
     return item && getBerlinDateKey(item.date) === todayKey;
   });
 
-  summary.hidden = deltaTodayEventsCache.length === 0;
   list.innerHTML = "";
   if (!deltaTodayEventsCache.length) {
+    summary.hidden = false;
+    list.innerHTML = '<div class="delta-news-empty delta-news-empty-link" role="button" tabindex="0">Heute keine Termine</div>';
     startDeltaNewsTickerTimer();
     return;
   }
 
+  summary.hidden = false;
   if (deltaEventsTickerIndex >= deltaTodayEventsCache.length) deltaEventsTickerIndex = 0;
   list.appendChild(buildDeltaEventSlideEl(deltaTodayEventsCache[deltaEventsTickerIndex], ""));
   startDeltaNewsTickerTimer();
@@ -6237,9 +6245,18 @@ function hideError() {
 
           const todayEventsEl = document.getElementById("todayEventsList");
           if (todayEventsEl) {
-            todayEventsEl.addEventListener("click", function(event) {
-              if (!event.target.closest(".today-event-row")) return;
+            function openTodayEvents() {
               navigateToDashboardSection("newsEvents", '#newsEventsCard [data-news-events-tab="events"]');
+            }
+            todayEventsEl.addEventListener("click", function(event) {
+              if (!event.target.closest(".today-event-row, .delta-news-empty-link")) return;
+              openTodayEvents();
+            });
+            todayEventsEl.addEventListener("keydown", function(event) {
+              if ((event.key === "Enter" || event.key === " ") && event.target.closest(".delta-news-empty-link")) {
+                event.preventDefault();
+                openTodayEvents();
+              }
             });
           }
 
@@ -6280,14 +6297,23 @@ function hideError() {
             }
 
             deltaNewsViewport.addEventListener("click", function(event) {
-              openNewsItemFromTicker(event.target.closest(".delta-news-slide"));
+              const slide = event.target.closest(".delta-news-slide");
+              if (slide) {
+                openNewsItemFromTicker(slide);
+              } else if (event.target.closest(".delta-news-empty-link")) {
+                navigateToDashboardSection("newsEvents", '#newsEventsCard [data-news-events-tab="news"]');
+              }
             });
             deltaNewsViewport.addEventListener("keydown", function(event) {
               if (event.key === "Enter" || event.key === " ") {
                 const slide = event.target.closest(".delta-news-slide");
-                if (!slide) return;
-                event.preventDefault();
-                openNewsItemFromTicker(slide);
+                if (slide) {
+                  event.preventDefault();
+                  openNewsItemFromTicker(slide);
+                } else if (event.target.closest(".delta-news-empty-link")) {
+                  event.preventDefault();
+                  navigateToDashboardSection("newsEvents", '#newsEventsCard [data-news-events-tab="news"]');
+                }
               }
             });
           }

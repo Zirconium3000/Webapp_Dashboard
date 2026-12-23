@@ -133,6 +133,67 @@
 
     .app-topbar { display: none !important; }
     .dashboard-app-nav { display: none; }
+    .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys {
+      justify-content: space-around;
+      gap: 8px;
+      width: min(540px, calc(100vw - 20px));
+      min-height: 54px;
+      padding: 6px 10px;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys .dashboard-nav-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+      min-height: 40px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: rgba(255,255,255,.78);
+      box-shadow: none;
+      transition: color .18s ease, opacity .18s ease, transform .18s ease;
+    }
+    .dashboard-app-nav.dashboard-modern-function-keys #menuAuthBadge { display: none; }
+    .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys .dashboard-nav-btn svg {
+      width: 22px;
+      height: 22px;
+      filter: none;
+    }
+    .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys .dashboard-function-home { color: rgba(255,255,255,.96); }
+    .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys .dashboard-nav-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      color: #ffffff;
+      background: transparent;
+      box-shadow: none;
+    }
+    .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys .dashboard-nav-btn:active:not(:disabled) { transform: scale(.94); }
+    .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys .dashboard-nav-btn:focus-visible {
+      outline: 1px solid rgba(255,255,255,.55);
+      outline-offset: -7px;
+      border-radius: 50%;
+    }
+    @media (min-width: 650px) and (max-width: 1100px) {
+      .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys .dashboard-nav-btn { min-height: 42px; }
+    }
+    @media (min-width: 1101px) {
+      .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys {
+        min-height: 48px;
+        padding: 4px 8px;
+      }
+      .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys .dashboard-nav-btn {
+        flex: 0 1 44px;
+        min-width: 40px;
+        max-width: 52px;
+        min-height: 40px;
+      }
+      .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys .dashboard-nav-settings { flex-basis: 48px; }
+    }
 
     #dashboardTiles { display: flex; flex-direction: column; gap: 17px; }
     #dashboardTiles > [data-dashboard-tile] { min-width: 0; }
@@ -934,6 +995,11 @@
       }
       .dashboard-nav-btn:active { transform: scale(.92); }
       .dashboard-nav-settings { position: relative; flex: 0 0 40px; margin-left: 4px; border-left-color: rgba(255,255,255,.20); border-radius: 15px; }
+      .dashboard-app-nav.dashboard-function-keys { justify-content: space-around; gap: 8px; overflow: hidden; padding: 6px 10px; }
+      .dashboard-function-keys .dashboard-nav-btn { flex: 1 1 0; max-width: none; min-width: 0; gap: 5px; flex-direction: column; border-radius: 15px; color: rgba(255,255,255,.78); }
+      .dashboard-function-keys .dashboard-nav-btn svg { width: 18px; height: 18px; }
+      .dashboard-function-keys .dashboard-nav-settings { flex: 1 1 0; margin-left: 0; border-left-color: rgba(255,255,255,.13); }
+      .dashboard-function-keys .dashboard-nav-btn:disabled { cursor: default; opacity: .38; }
       .footer { display: none; }
       #error { position: fixed; z-index: 20; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); }
       .delta-card, .chart-card { flex: 0 0 auto; width: 100%; margin-top: 0; }
@@ -945,6 +1011,7 @@
         .dashboard-app-nav { justify-content: center; flex-wrap: nowrap; gap: 5px; min-height: 56px; }
         .dashboard-nav-btn { flex: 0 0 40px; min-width: 40px; min-height: 42px; }
         .dashboard-nav-settings { flex: 0 0 42px; }
+        .dashboard-function-keys .dashboard-nav-btn, .dashboard-function-keys .dashboard-nav-settings { flex: 1 1 0; min-width: 0; }
       }
     }
 
@@ -2074,6 +2141,13 @@
     width: min(540px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     border-radius: 24px;
   }
+  html.ios-standalone .dashboard-app-nav.dashboard-function-keys {
+    border-bottom-left-radius: max(24px, calc(env(safe-area-inset-bottom) + 12px));
+    border-bottom-right-radius: max(24px, calc(env(safe-area-inset-bottom) + 12px));
+  }
+  html.ios-standalone .dashboard-app-nav.dashboard-function-keys.dashboard-modern-function-keys {
+    width: min(540px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
 }
 
 /* L&S Kurs links in der Intraday-Delta-Kachel */
@@ -2654,6 +2728,18 @@
 
           <div class="setting-item">
             <div class="setting-item-info">
+              <strong>Navigation</strong>
+              <small>Wird auf diesem Gerät gespeichert</small>
+            </div>
+            <select id="dashboardNavigationModeSelect" class="setting-select" aria-label="Navigationsart auswählen">
+              <option value="function-keys">Funktionstasten (Standard)</option>
+              <option value="modern-function-keys">Funktionstasten · frei</option>
+              <option value="navigation-bar">Navigationsleiste</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-item-info">
               <strong>Aktualisierungsintervall</strong>
               <small>Automatische Datenabfrage</small>
             </div>
@@ -2738,7 +2824,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.54</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.55</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -5441,8 +5527,10 @@ function hideError() {
         const DASHBOARD_TILE_SETTINGS_KEY = "dashboard_tile_settings_v1";
         const DASHBOARD_ACTIVE_TILE_KEY = "dashboard_active_tile_v1";
         const DASHBOARD_START_TILE_KEY = "dashboard_start_tile_v1";
+        const DASHBOARD_NAVIGATION_MODE_KEY = "dashboard_navigation_mode_v1";
         const DEFAULT_DASHBOARD_START_TILE = "intradayDelta";
         const dashboardTileTransitionAnimations = new WeakMap();
+        const dashboardNavigationHistory = [];
         const DASHBOARD_TILE_NAV_LABELS = {
           intradayDelta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
           compactPerformance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 5-7"/></svg>',
@@ -5460,7 +5548,18 @@ function hideError() {
           return window.matchMedia("(max-width: 1100px)").matches;
         }
 
-        function activateDashboardTile(key, persist) {
+        function getDashboardNavigationMode() {
+          try {
+            const mode = localStorage.getItem(DASHBOARD_NAVIGATION_MODE_KEY);
+            return mode === "navigation-bar" || mode === "modern-function-keys"
+              ? mode
+              : "function-keys";
+          } catch (error) {
+            return "function-keys";
+          }
+        }
+
+        function activateDashboardTile(key, persist, trackHistory) {
           const visibleCards = getDashboardTileCards().filter(function(card) {
             return !card.classList.contains("dashboard-user-hidden");
           });
@@ -5468,6 +5567,10 @@ function hideError() {
           const activeCard = visibleCards.find(function(card) { return card.dataset.dashboardTile === key; }) || visibleCards[0];
           const previousCard = visibleCards.find(function(card) { return card.classList.contains("app-view-active"); });
           const activeKey = activeCard.dataset.dashboardTile;
+          if (persist && trackHistory !== false && isAppNavigationLayout() && previousCard &&
+              previousCard.dataset.dashboardTile !== activeKey) {
+            dashboardNavigationHistory.push(previousCard.dataset.dashboardTile);
+          }
 
           getDashboardTileCards().forEach(function(card) {
             const previousAnimation = dashboardTileTransitionAnimations.get(card);
@@ -5488,8 +5591,10 @@ function hideError() {
             const active = button.dataset.tileKey === activeKey;
             button.classList.toggle("is-active", active);
             button.setAttribute("aria-current", active ? "page" : "false");
-            if (active && isAppNavigationLayout()) button.scrollIntoView({ block: "nearest", inline: "nearest" });
+            if (active && button.dataset.tileKey && isAppNavigationLayout()) button.scrollIntoView({ block: "nearest", inline: "nearest" });
           });
+          const backButton = document.querySelector(".dashboard-function-back");
+          if (backButton) backButton.disabled = dashboardNavigationHistory.length === 0;
           if (activeKey === "intradayGraph" && isAppNavigationLayout()) {
             window.requestAnimationFrame(function() {
               if (selectedIntradayStockName === PORTFOLIO_INTRADAY_KEY) {
@@ -5515,23 +5620,62 @@ function hideError() {
           });
           const currentActiveKey = currentActiveCard ? currentActiveCard.dataset.dashboardTile : "";
           document.body.classList.toggle("app-shell-active", isAppNavigationLayout());
+          const navigationMode = getDashboardNavigationMode();
+          const functionKeys = navigationMode !== "navigation-bar";
+          nav.classList.toggle("dashboard-function-keys", functionKeys);
+          nav.classList.toggle("dashboard-modern-function-keys", navigationMode === "modern-function-keys");
+          nav.setAttribute("aria-label", functionKeys ? "Funktionstasten" : "Dashboard-Bereiche");
           const cards = getDashboardTileCards().filter(function(card) {
             return !card.classList.contains("dashboard-user-hidden");
           });
-          nav.innerHTML = cards.map(function(card) {
-            const key = card.dataset.dashboardTile;
-            const icon = DASHBOARD_TILE_NAV_LABELS[key] || "";
-            const label = card.dataset.dashboardTitle || key;
-            return '<button type="button" class="dashboard-nav-btn" data-tile-key="' + escapeHtml(key) + '" aria-label="' + escapeHtml(label) + '" title="' + escapeHtml(label) + '">' + icon + '</button>';
-          }).join("");
+          if (functionKeys) {
+            nav.innerHTML =
+              '<button type="button" class="dashboard-nav-btn dashboard-function-back" aria-label="Zurück" title="Zurück">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></svg>' +
+              '</button>' +
+              '<button type="button" class="dashboard-nav-btn dashboard-function-home" aria-label="Zur Startkachel" title="Zur Startkachel">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg>' +
+              '</button>';
+          } else {
+            nav.innerHTML = cards.map(function(card) {
+              const key = card.dataset.dashboardTile;
+              const icon = DASHBOARD_TILE_NAV_LABELS[key] || "";
+              const label = card.dataset.dashboardTitle || key;
+              return '<button type="button" class="dashboard-nav-btn" data-tile-key="' + escapeHtml(key) + '" aria-label="' + escapeHtml(label) + '" title="' + escapeHtml(label) + '">' + icon + '</button>';
+            }).join("");
+          }
           if (menuButton) {
             nav.appendChild(menuButton);
           } else {
             nav.insertAdjacentHTML("beforeend", '<button type="button" id="openMenuBtn" class="dashboard-nav-btn dashboard-nav-settings" aria-label="Einstellungen öffnen" title="Einstellungen öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span id="menuAuthBadge" class="menu-auth-badge" title="Authentifizierungsstatus"></span></button>');
           }
-          nav.querySelectorAll(".dashboard-nav-btn").forEach(function(button) {
+          const settingsButton = nav.querySelector("#openMenuBtn");
+          settingsButton.classList.toggle("dashboard-nav-function-settings", functionKeys);
+          nav.querySelectorAll(".dashboard-nav-btn[data-tile-key]").forEach(function(button) {
             button.addEventListener("click", function() { activateDashboardTile(button.dataset.tileKey, true); });
           });
+          const backButton = nav.querySelector(".dashboard-function-back");
+          if (backButton) {
+            backButton.disabled = dashboardNavigationHistory.length === 0;
+            backButton.addEventListener("click", function() {
+              const visibleKeys = getVisibleDashboardTileCards().map(function(card) { return card.dataset.dashboardTile; });
+              let previousKey = "";
+              while (dashboardNavigationHistory.length && !previousKey) {
+                const candidate = dashboardNavigationHistory.pop();
+                if (visibleKeys.indexOf(candidate) !== -1) previousKey = candidate;
+              }
+              if (previousKey) activateDashboardTile(previousKey, true, false);
+              renderDashboardAppNavigation();
+            });
+          }
+          const homeButton = nav.querySelector(".dashboard-function-home");
+          if (homeButton) {
+            homeButton.addEventListener("click", function() {
+              dashboardNavigationHistory.length = 0;
+              activateDashboardTile(getDashboardStartTileKey(), true, false);
+              renderDashboardAppNavigation();
+            });
+          }
           const selectedKey = currentActiveKey || getDashboardStartTileKey();
           activateDashboardTile(selectedKey, false);
           renderDashboardStartTileOptions();
@@ -5747,6 +5891,7 @@ function hideError() {
           const eyeClosed = document.getElementById("eyeIconClosed");
           const logoutBtn = document.getElementById("logoutAuthBtn");
           const intervalSelect = document.getElementById("refreshIntervalSelect");
+          const navigationModeSelect = document.getElementById("dashboardNavigationModeSelect");
           const moverSortSelect = document.getElementById("intradayMoverSortSelect");
           const manualSyncBtn = document.getElementById("manualSyncBtn");
 
@@ -5769,6 +5914,17 @@ function hideError() {
               refreshIntervalMs = Number(this.value) || 0;
               localStorage.setItem("dashboard_refresh_interval", String(refreshIntervalMs));
               startAutoRefresh();
+            });
+          }
+
+          if (navigationModeSelect) {
+            navigationModeSelect.value = getDashboardNavigationMode();
+            navigationModeSelect.addEventListener("change", function() {
+              const mode = this.value === "navigation-bar" || this.value === "modern-function-keys"
+                ? this.value
+                : "function-keys";
+              try { localStorage.setItem(DASHBOARD_NAVIGATION_MODE_KEY, mode); } catch (error) {}
+              renderDashboardAppNavigation();
             });
           }
 

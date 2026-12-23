@@ -259,8 +259,26 @@
     .delta-card-header > .card-label { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
     .delta-heading-title { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
     .delta-heading-title::after { content: ""; position: absolute; left: 0; bottom: -5px; width: calc(100% + 8px); height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(83,250,162,0.95), rgba(83,250,162,0.38)); transform: scaleX(var(--refresh-progress, 1)); transform-origin: left center; transition: transform 1s linear; pointer-events: none; }
-    .delta-card .main-value { margin-top: 0; }
-    .delta-card > .comparison { margin-top: 16px; }
+    .delta-card .main-value { position: relative; top: -8px; margin-top: 0; }
+    .intraday-delta-indicators { display: none; position: absolute; top: 0.1em; right: 0; grid-auto-flow: column; grid-auto-columns: min-content; gap: 1px; height: 0.72em; }
+    .intraday-delta-indicators.has-data { display: grid; }
+    .intraday-delta-indicator { width: auto; height: 100%; aspect-ratio: 1; border-radius: 1px; }
+    .intraday-delta-indicator.positive { background: #53faa2; }
+    .intraday-delta-indicator.negative { background: #ff5169; }
+    .intraday-delta-indicator.neutral { background: #858b95; }
+    .intraday-delta-indicators:focus-visible { outline: 1px solid rgba(255,255,255,0.65); outline-offset: 3px; border-radius: 2px; }
+    .intraday-summary-row { display: flex; gap: 15px; align-items: flex-start; margin-top: 3px; }
+    .intraday-movers { display: grid; flex: 1 1 0; min-width: 0; gap: 0; }
+    .intraday-mover { display: grid; grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 4px; align-items: center; min-width: 0; height: 13px; line-height: 12px; font-variant-numeric: tabular-nums; }
+    .intraday-mover-rank { color: rgba(255,255,255,0.48); font-size: clamp(8px, 2.4vw, 10.5px); font-weight: 700; text-align: left; }
+    .intraday-mover-name { min-width: 0; overflow: hidden; color: #8ec5ff; font-size: clamp(8px, 2.4vw, 10.5px); font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .intraday-mover-change { overflow: hidden; font-size: clamp(8px, 2.4vw, 10.5px); font-weight: 650; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+    .intraday-mover-change span { color: inherit; font-size: clamp(8px, 2.4vw, 10.5px); font-weight: 500; }
+    .intraday-mover { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; appearance: none; -webkit-appearance: none; }
+    .intraday-mover:focus-visible { outline: 1px solid rgba(255,255,255,0.45); outline-offset: 1px; border-radius: 3px; }
+    .intraday-mover-separator { display: flex; align-items: center; height: 6.5px; }
+    .intraday-mover-separator::before { width: 14px; border-top: 1px dashed rgba(255,255,255,0.28); content: ""; }
+    .delta-card .intraday-summary-row > .comparison { flex: 0 0 auto; align-items: flex-end; flex-direction: column; gap: 4px; justify-content: flex-start; margin-top: 0; }
     .delta-card > .weekly-summary { margin-top: 16px; padding-top: 12px; }
     .delta-card .weekly-summary-values { margin-top: 6px; }
     .delta-card .menu-trigger-btn {
@@ -978,7 +996,7 @@
       .delta-card { --delta-card-padding: 18px; }
       .main-value { margin-top: 12px; }
       #intradayDelta { font-size: clamp(42px, 3.2vw, 65px); }
-      .delta-card > .comparison, .delta-card > .weekly-summary { margin-top: 10px; }
+      .delta-card > .weekly-summary { margin-top: 10px; }
       .previous-weeks-summary { margin-top: 10px; }
       .chart-header { margin-bottom: 10px; }
       .ytd-donut { width: min(190px, 45%); height: auto; aspect-ratio: 1; flex-basis: auto; }
@@ -1065,6 +1083,16 @@
         font-size: 10px;
         line-height: 1.2;
         white-space: nowrap;
+      }
+
+      .delta-card .intraday-summary-row > .comparison .comparison-text {
+        font-size: 10px;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+
+      .delta-card .intraday-summary-row > .comparison .comparison-value {
+        padding: 6px 9px;
       }
     }
 
@@ -1402,8 +1430,9 @@
       18%, 72% { background: rgba(255,81,105,0.42); color: #ff6b81; box-shadow: 0 0 9px rgba(255,81,105,0.76); }
     }
     .previous-weeks-summary { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
-    .previous-week-tiles { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin-top: 9px; }
-    .previous-week-tile { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 9px 4px; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; background: rgba(255,255,255,0.045); text-align: center; }
+    .previous-week-tiles { display: flex; gap: 7px; margin-top: 9px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .previous-week-tiles::-webkit-scrollbar { display: none; }
+    .previous-week-tile { display: flex; flex: 0 0 calc((100% - 14px) / 3); flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 9px 4px; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; background: rgba(255,255,255,0.045); text-align: center; scroll-snap-align: start; }
     .previous-week-label { color: rgba(255,255,255,0.68); font-size: 9px; font-weight: 600; }
     .previous-week-dates { color: rgba(255,255,255,0.48); font-size: 8px; white-space: nowrap; }
     .previous-week-tile strong { max-width: 100%; overflow: hidden; font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -2115,7 +2144,7 @@
       <div class="main-value">
 
         <span id="intradayDelta">
-          –
+          <span id="intradayDeltaAmount">–</span><span id="intradayDeltaIndicators" class="intraday-delta-indicators" aria-label="Performance Intraday nach Tabellenreihenfolge"></span>
         </span>
 
         <span class="currency">
@@ -2124,21 +2153,23 @@
 
       </div>
 
+      <div class="intraday-summary-row">
+        <div id="intradayMovers" class="intraday-movers" aria-label="Veränderung nach Rang sortiert"></div>
+        <div class="comparison">
 
-      <div class="comparison">
+          <span
+            id="previousDayDelta"
+            class="comparison-value neutral">
 
-        <span
-          id="previousDayDelta"
-          class="comparison-value neutral">
+            –
 
-          –
+          </span>
 
-        </span>
+          <span class="comparison-text">
+            vs. Vortag
+          </span>
 
-        <span class="comparison-text">
-          vs. Vortag
-        </span>
-
+        </div>
       </div>
 
       <div class="weekly-summary">
@@ -2150,14 +2181,14 @@
           </div>
           <div class="comparison weekly-comparison">
             <span id="weekPercentage" class="comparison-value neutral">–</span>
-            <span class="comparison-text">vs. Freitag der Vorwoche</span>
+            <span class="comparison-text">vs. Freitag</span>
           </div>
         </div>
       </div>
 
       <div class="previous-weeks-summary">
-        <div class="card-label">VORHERIGE WOCHEN</div>
-        <div id="previousWeekTiles" class="previous-week-tiles"></div>
+        <div class="card-label">VORHERIGE PERFORMANCE</div>
+        <div id="previousWeekTiles" class="previous-week-tiles" role="list" aria-label="Vorwochen und Performance-Zeiträume, horizontal wischbar"></div>
       </div>
 
       <div id="todayEventsSummary" class="today-events-summary" hidden>
@@ -2636,6 +2667,17 @@
 
           <div class="setting-item">
             <div class="setting-item-info">
+              <strong>Top/Flops ermitteln nach</strong>
+              <small>Auswahl wird auf diesem Gerät gespeichert</small>
+            </div>
+            <select id="intradayMoverSortSelect" class="setting-select" aria-label="Top- und Flop-Titel sortieren nach">
+              <option value="euro">Veränderung in €</option>
+              <option value="percent">Veränderung in %</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-item-info">
               <strong>Manueller Abruf</strong>
               <small>Sofort neue Daten anfordern</small>
             </div>
@@ -2696,7 +2738,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.50</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.54</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2733,6 +2775,9 @@
 const NEWS_UPDATE_URL = APPS_SCRIPT_URL; // Läuft im selben Apps-Script-Projekt wie code.gs.
 let dashboardRequestId = 0;
 
+const INTRADAY_MOVER_SORT_KEY = "dashboard_intraday_mover_sort_v1";
+let intradayMoverSortMode = localStorage.getItem(INTRADAY_MOVER_SORT_KEY) === "percent" ? "percent" : "euro";
+let latestIntradayMoverData = [];
 let currentAuthToken = localStorage.getItem("dashboard_auth_token") || sessionStorage.getItem("dashboard_session_token") || "";
 const savedRefreshInterval = localStorage.getItem("dashboard_refresh_interval");
 let refreshIntervalMs = savedRefreshInterval === null ? 10000 : Number(savedRefreshInterval);
@@ -2806,8 +2851,9 @@ function loadDashboard(isManual) {
       }
 
       const intradayElement = document.getElementById("intradayDelta");
-      intradayElement.innerText = formatNumber(data.intradayDelta);
+      document.getElementById("intradayDeltaAmount").innerText = formatNumber(data.intradayDelta);
       setValueColor(intradayElement, data.intradayDelta);
+      renderIntradayMovers(data.chartData);
 
       const comparison = document.getElementById("previousDayDelta");
       comparison.innerText = formatSignedPercent(data.previousDayDelta);
@@ -2833,7 +2879,7 @@ function loadDashboard(isManual) {
       renderCompactPeriod(data.chartData, "compactIntradayList", "intraday");
       renderCompactPeriod(data.weeklyData, "weeklyOnlyList", "week");
       renderTrendGraph(data.trendData);
-      renderPreviousWeekTiles(data.trendData);
+      renderPreviousWeekTiles(data.trendData, data.ytdTotal, data.totalPortfolio);
       renderMenuHoldings(data.holdingsData || data.chartData);
       renderPortfolioAllocation(data.chartData);
       renderPortfolioHeatmap(data.chartData);
@@ -3088,6 +3134,71 @@ function loadDashboard(isManual) {
   const percentElement = document.getElementById(percentId);
   percentElement.innerText = '(' + formatSignedPercent(Number(percent) || 0) + ')';
   setValueColor(percentElement, percent);
+}
+
+function renderIntradayMovers(data) {
+  const container = document.getElementById("intradayMovers");
+  if (!container) return;
+  latestIntradayMoverData = Array.isArray(data) ? data : [];
+
+  const entries = latestIntradayMoverData.filter(function(item) {
+    return item && String(item.name || "").trim() !== "" && isFinite(Number(item.value));
+  }).map(function(item) {
+    return {
+      name: String(item.name).trim(),
+      value: Number(item.value),
+      percentage: Number(item.percentage) || 0
+    };
+  });
+  const indicators = document.getElementById("intradayDeltaIndicators");
+  const indicatorRows = Math.min(7, entries.length);
+  const indicatorColumns = Math.min(3, Math.ceil(entries.length / Math.max(1, indicatorRows)));
+  indicators.innerHTML = entries.map(function(item) {
+    const valueClass = item.value > 0 ? "positive" : item.value < 0 ? "negative" : "neutral";
+    return '<span class="intraday-delta-indicator ' + valueClass + '" title="' +
+      escapeHtml(item.name + ": " + formatSignedEuro(item.value)) + '" aria-hidden="true"></span>';
+  }).join("");
+  indicators.classList.toggle("has-data", entries.length > 0);
+  indicators.style.gridTemplateRows = entries.length
+    ? "repeat(" + indicatorRows + ", minmax(0, 1fr))"
+    : "";
+  indicators.style.gridTemplateColumns = entries.length
+    ? "repeat(" + indicatorColumns + ", min-content)"
+    : "";
+  indicators.setAttribute("aria-label", "Performance Intraday: " + entries.map(function(item) {
+    return item.name + " " + formatSignedEuro(item.value);
+  }).join(", ") + ". Heatmap öffnen.");
+
+  if (!entries.length) {
+    container.innerHTML = "";
+    return;
+  }
+
+  const ranked = entries.slice().sort(function(a, b) {
+    const aValue = intradayMoverSortMode === "percent" ? a.percentage : a.value;
+    const bValue = intradayMoverSortMode === "percent" ? b.percentage : b.value;
+    return bValue - aValue;
+  });
+  const worstStart = Math.max(2, ranked.length - 2);
+  const displayed = ranked.slice(0, 2).map(function(item, index) {
+    return { item: item, rank: index + 1 };
+  }).concat(ranked.slice(worstStart).map(function(item, index) {
+    return { item: item, rank: worstStart + index + 1 };
+  }));
+
+  container.innerHTML = displayed.map(function(entry) {
+    const item = entry.item;
+    const valueClass = item.value > 0 ? "positive" : item.value < 0 ? "negative" : "neutral";
+    const rankLabel = (entry.rank < 10 ? "0" : "") + entry.rank + ".";
+    const separator = entry.rank === worstStart + 1 ? '<div class="intraday-mover-separator" role="separator" aria-label="Weitere Titel"></div>' : '';
+    return separator + '<button type="button" class="intraday-mover" aria-label="' +
+      escapeHtml(item.name + ", Veränderung " + formatSignedEuro(item.value) + " " + formatSignedPercent(item.percentage / 100)) + '">' +
+      '<span class="intraday-mover-rank">' + rankLabel + '</span>' +
+      '<span class="intraday-mover-name" title="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</span>' +
+      '<strong class="intraday-mover-change ' + valueClass + '">' + formatSignedEuro(item.value) +
+        ' <span>(' + escapeHtml(formatSignedPercent(item.percentage / 100)) + ')</span></strong>' +
+    '</button>';
+  }).join("");
 }
 
 function renderPortfolioDonut(data, totalValue, totalPercentage, prefix) {
@@ -3402,26 +3513,47 @@ function getLsCurrentPrice(data) {
   return null;
 }
 
-function renderPreviousWeekTiles(trendData) {
+function renderPreviousWeekTiles(trendData, ytdTotal, totalPortfolio) {
   const container = document.getElementById("previousWeekTiles");
-  if (!trendData || trendData.length < 20) {
-    container.innerHTML = '';
-    return;
-  }
+  if (!container) return;
 
+  const scrollLeft = container.scrollLeft;
   const labels = ["Vor 1 Woche", "Vor 2 Wochen", "Vor 3 Wochen"];
-  container.innerHTML = labels.map(function(label, index) {
+  const weeklyTiles = trendData && trendData.length >= 20 ? labels.map(function(label, index) {
     const column = 3 - index;
     const total = Number(trendData[15][column]) || 0;
     const valueClass = total > 0 ? "positive" : total < 0 ? "negative" : "neutral";
     const from = formatTrendDate(trendData[16][column]);
     const to = formatTrendDate(trendData[17][column]);
-    return '<div class="previous-week-tile">' +
+    return '<div class="previous-week-tile is-weekly-tile" role="listitem">' +
       '<span class="previous-week-label">' + label + '</span>' +
       '<span class="previous-week-dates">' + escapeHtml(from + (from && to ? "–" : "") + to || "–") + '</span>' +
       '<strong class="' + valueClass + '">' + formatSignedEuro(total) + '</strong>' +
     '</div>';
+  }).join("") : "";
+
+  const today = new Date();
+  const todayLabel = formatTrendDate(today);
+  const berlinYear = Number(new Intl.DateTimeFormat("en", {
+    year: "numeric",
+    timeZone: "Europe/Berlin"
+  }).format(today));
+  const periodTiles = [
+    { key: "ytd", label: "YTD", start: new Date(Date.UTC(berlinYear, 0, 1, 12)), value: ytdTotal },
+    { key: "total", label: "Gesamt", start: new Date(Date.UTC(2020, 0, 1, 12)), value: totalPortfolio }
+  ].map(function(period) {
+    const value = Number(period.value) || 0;
+    const valueClass = value > 0 ? "positive" : value < 0 ? "negative" : "neutral";
+    const dateRange = formatTrendDate(period.start) + "–" + todayLabel;
+    return '<div class="previous-week-tile is-period-tile" data-portfolio-period="' + period.key + '" role="listitem">' +
+      '<span class="previous-week-label">' + period.label + '</span>' +
+      '<span class="previous-week-dates">' + escapeHtml(dateRange) + '</span>' +
+      '<strong class="' + valueClass + '">' + formatSignedEuro(value) + '</strong>' +
+    '</div>';
   }).join("");
+
+  container.innerHTML = weeklyTiles + periodTiles;
+  container.scrollLeft = scrollLeft;
 }
 
 function formatTrendDate(value) {
@@ -5346,44 +5478,11 @@ function hideError() {
             card.classList.remove("app-view-exit");
           });
 
-          const shouldAnimate = isAppNavigationLayout() && previousCard && previousCard !== activeCard &&
-            typeof activeCard.animate === "function" &&
-            !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          let slideDirection = 1;
-          if (shouldAnimate && visibleCards.indexOf(activeCard) < visibleCards.indexOf(previousCard)) slideDirection = -1;
-          if (shouldAnimate) previousCard.classList.add("app-view-exit");
-
           getDashboardTileCards().forEach(function(card) {
             const active = isAppNavigationLayout() && card === activeCard;
             card.classList.toggle("app-view-active", active);
             card.setAttribute("aria-hidden", isAppNavigationLayout() && !active && !card.classList.contains("dashboard-user-hidden") ? "true" : "false");
           });
-
-          if (shouldAnimate) {
-            const duration = 280;
-            const easing = "cubic-bezier(0.22, 0.61, 0.36, 1)";
-            const outgoingAnimation = previousCard.animate([
-              { transform: "translateX(0)", opacity: 1 },
-              { transform: "translateX(" + (-slideDirection * 100) + "%)", opacity: 0.72 }
-            ], { duration: duration, easing: easing });
-            dashboardTileTransitionAnimations.set(previousCard, outgoingAnimation);
-            outgoingAnimation.onfinish = function() {
-              if (dashboardTileTransitionAnimations.get(previousCard) !== outgoingAnimation) return;
-              dashboardTileTransitionAnimations.delete(previousCard);
-              previousCard.classList.remove("app-view-exit");
-            };
-
-            const incomingAnimation = activeCard.animate([
-              { transform: "translateX(" + (slideDirection * 100) + "%)", opacity: 0.72 },
-              { transform: "translateX(0)", opacity: 1 }
-            ], { duration: duration, easing: easing });
-            dashboardTileTransitionAnimations.set(activeCard, incomingAnimation);
-            incomingAnimation.onfinish = function() {
-              if (dashboardTileTransitionAnimations.get(activeCard) === incomingAnimation) {
-                dashboardTileTransitionAnimations.delete(activeCard);
-              }
-            };
-          }
 
           document.querySelectorAll(".dashboard-nav-btn").forEach(function(button) {
             const active = button.dataset.tileKey === activeKey;
@@ -5444,99 +5543,6 @@ function hideError() {
               resizeTimer = window.setTimeout(renderDashboardAppNavigation, 120);
             });
           }
-        }
-
-        function initializeDashboardSwipeNavigation() {
-          const tiles = document.getElementById("dashboardTiles");
-          if (!tiles || tiles.dataset.swipeNavigationBound === "true") return;
-          tiles.dataset.swipeNavigationBound = "true";
-
-          let startX = 0;
-          let startY = 0;
-          let swipeStartedOnCard = false;
-
-          tiles.addEventListener("touchstart", function(event) {
-            if (!isAppNavigationLayout() || event.touches.length !== 1) {
-              swipeStartedOnCard = false;
-              return;
-            }
-            const target = event.target;
-            swipeStartedOnCard = !!(target.closest("[data-dashboard-tile].app-view-active") &&
-              !target.closest("button, a, input, select, textarea, svg, .news-list, .events-list, .watchlist-list, .ytd-pie-legend"));
-            if (!swipeStartedOnCard) return;
-            startX = event.touches[0].clientX;
-            startY = event.touches[0].clientY;
-          }, { passive: true });
-
-          tiles.addEventListener("touchend", function(event) {
-            if (!swipeStartedOnCard || !isAppNavigationLayout() || event.changedTouches.length !== 1) return;
-            swipeStartedOnCard = false;
-            const deltaX = event.changedTouches[0].clientX - startX;
-            const deltaY = event.changedTouches[0].clientY - startY;
-            if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
-
-            const visibleCards = getVisibleDashboardTileCards();
-            const activeCard = visibleCards.find(function(card) { return card.classList.contains("app-view-active"); });
-            const activeIndex = visibleCards.indexOf(activeCard);
-            if (activeIndex < 0) return;
-            const nextIndex = Math.max(0, Math.min(visibleCards.length - 1, activeIndex + (deltaX < 0 ? 1 : -1)));
-            if (nextIndex !== activeIndex) activateDashboardTile(visibleCards[nextIndex].dataset.dashboardTile, true);
-          }, { passive: true });
-
-          tiles.addEventListener("touchcancel", function() { swipeStartedOnCard = false; }, { passive: true });
-
-          const nav = document.getElementById("dashboardAppNav");
-          if (!nav || nav.dataset.dragNavigationBound === "true") return;
-          nav.dataset.dragNavigationBound = "true";
-
-          let navTouchId = null;
-          let navStartX = 0;
-          let navStartY = 0;
-          let navDragging = false;
-          let lastDraggedKey = "";
-
-          nav.addEventListener("touchstart", function(event) {
-            if (!isAppNavigationLayout() || event.touches.length !== 1) {
-              navTouchId = null;
-              return;
-            }
-            const button = event.target.closest(".dashboard-nav-btn[data-tile-key]");
-            if (!button || !nav.contains(button)) {
-              navTouchId = null;
-              return;
-            }
-            navTouchId = event.touches[0].identifier;
-            navStartX = event.touches[0].clientX;
-            navStartY = event.touches[0].clientY;
-            navDragging = false;
-            lastDraggedKey = button.dataset.tileKey;
-          }, { passive: true });
-
-          nav.addEventListener("touchmove", function(event) {
-            if (navTouchId === null || event.touches.length !== 1) return;
-            const touch = Array.from(event.touches).find(function(item) { return item.identifier === navTouchId; });
-            if (!touch) return;
-            const dx = touch.clientX - navStartX;
-            const dy = touch.clientY - navStartY;
-            if (!navDragging && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy)) navDragging = true;
-            if (!navDragging) return;
-
-            event.preventDefault();
-            const element = document.elementFromPoint(touch.clientX, touch.clientY);
-            const button = element && element.closest(".dashboard-nav-btn[data-tile-key]");
-            if (button && nav.contains(button) && button.dataset.tileKey !== lastDraggedKey) {
-              lastDraggedKey = button.dataset.tileKey;
-              activateDashboardTile(lastDraggedKey, true);
-            }
-          }, { passive: false });
-
-          function finishNavTouch() {
-            navTouchId = null;
-            navDragging = false;
-            lastDraggedKey = "";
-          }
-          nav.addEventListener("touchend", finishNavTouch, { passive: true });
-          nav.addEventListener("touchcancel", finishNavTouch, { passive: true });
         }
 
         const DEFAULT_DASHBOARD_TILE_ORDER = [
@@ -5741,6 +5747,7 @@ function hideError() {
           const eyeClosed = document.getElementById("eyeIconClosed");
           const logoutBtn = document.getElementById("logoutAuthBtn");
           const intervalSelect = document.getElementById("refreshIntervalSelect");
+          const moverSortSelect = document.getElementById("intradayMoverSortSelect");
           const manualSyncBtn = document.getElementById("manualSyncBtn");
 
           // Initialen Zustand befüllen
@@ -5762,6 +5769,15 @@ function hideError() {
               refreshIntervalMs = Number(this.value) || 0;
               localStorage.setItem("dashboard_refresh_interval", String(refreshIntervalMs));
               startAutoRefresh();
+            });
+          }
+
+          if (moverSortSelect) {
+            moverSortSelect.value = intradayMoverSortMode;
+            moverSortSelect.addEventListener("change", function() {
+              intradayMoverSortMode = this.value === "percent" ? "percent" : "euro";
+              localStorage.setItem(INTRADAY_MOVER_SORT_KEY, intradayMoverSortMode);
+              renderIntradayMovers(latestIntradayMoverData);
             });
           }
 
@@ -6013,6 +6029,23 @@ function hideError() {
             }
           );
 
+          const intradayIndicators = document.getElementById("intradayDeltaIndicators");
+          if (intradayIndicators) {
+            intradayIndicators.classList.add("delta-jump-target");
+            intradayIndicators.setAttribute("role", "button");
+            intradayIndicators.setAttribute("tabindex", "0");
+            intradayIndicators.setAttribute("aria-label", "Zur Heatmap wechseln");
+            function openHeatmap(event) {
+              event.preventDefault();
+              event.stopPropagation();
+              navigateToDashboardSection("allocation", '#allocationMergedCard [data-alloc-tab="heat"]');
+            }
+            intradayIndicators.addEventListener("click", openHeatmap);
+            intradayIndicators.addEventListener("keydown", function(event) {
+              if (event.key === "Enter" || event.key === " ") openHeatmap(event);
+            });
+          }
+
           bindJumpElement(
             deltaCard.querySelector(".weekly-main-value"),
             "Zur Kachel Performance Woche wechseln",
@@ -6021,10 +6054,27 @@ function hideError() {
             }
           );
 
+          const intradayMovers = document.getElementById("intradayMovers");
+          if (intradayMovers) {
+            intradayMovers.addEventListener("click", function(event) {
+              if (!event.target.closest(".intraday-mover")) return;
+              navigateToDashboardSection("compactPerformance", '#compactPerformanceCard [data-compact-tab="intraday"]');
+            });
+          }
+
           const previousWeeksEl = document.getElementById("previousWeekTiles");
           if (previousWeeksEl) {
             previousWeeksEl.addEventListener("click", function(event) {
-              if (!event.target.closest(".previous-week-tile")) return;
+              const periodTile = event.target.closest(".previous-week-tile[data-portfolio-period]");
+              if (periodTile) {
+                const period = periodTile.dataset.portfolioPeriod;
+                if (period !== "ytd" && period !== "total") return;
+                const portfolioCard = document.getElementById("portfolioMergedCard");
+                if (portfolioCard) portfolioCard.classList.remove("dashboard-user-hidden");
+                navigateToDashboardSection("portfolioPerformance", '#portfolioMergedCard [data-portfolio-tab="' + period + '"]');
+                return;
+              }
+              if (!event.target.closest(".previous-week-tile.is-weekly-tile")) return;
               navigateToDashboardSection("fourWeekTrend");
             });
           }
@@ -6145,7 +6195,6 @@ function hideError() {
         initializeNewsEventsToggle();
         initializeDeltaCardJumpLinks();
         initializeDashboardTileSettings();
-        initializeDashboardSwipeNavigation();
         initializeNewsControls();
         initializeSideMenu();
         loadDashboard();

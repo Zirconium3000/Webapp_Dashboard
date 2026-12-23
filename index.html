@@ -259,7 +259,14 @@
     .delta-card-header > .card-label { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
     .delta-heading-title { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
     .delta-heading-title::after { content: ""; position: absolute; left: 0; bottom: -5px; width: calc(100% + 8px); height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(83,250,162,0.95), rgba(83,250,162,0.38)); transform: scaleX(var(--refresh-progress, 1)); transform-origin: left center; transition: transform 1s linear; pointer-events: none; }
-    .delta-card .main-value { margin-top: 0; }
+    .delta-card .main-value { position: relative; top: -8px; margin-top: 0; }
+    .intraday-delta-indicators { display: none; position: absolute; top: 0.1em; right: 0; grid-auto-flow: column; grid-auto-columns: min-content; gap: 1px; height: 0.72em; }
+    .intraday-delta-indicators.has-data { display: grid; }
+    .intraday-delta-indicator { width: auto; height: 100%; aspect-ratio: 1; border-radius: 1px; }
+    .intraday-delta-indicator.positive { background: #53faa2; }
+    .intraday-delta-indicator.negative { background: #ff5169; }
+    .intraday-delta-indicator.neutral { background: #858b95; }
+    .intraday-delta-indicators:focus-visible { outline: 1px solid rgba(255,255,255,0.65); outline-offset: 3px; border-radius: 2px; }
     .intraday-summary-row { display: flex; gap: 15px; align-items: flex-start; margin-top: 3px; }
     .intraday-movers { display: grid; flex: 1 1 0; min-width: 0; gap: 0; }
     .intraday-mover { display: grid; grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 4px; align-items: center; min-width: 0; height: 13px; line-height: 12px; font-variant-numeric: tabular-nums; }
@@ -2137,7 +2144,7 @@
       <div class="main-value">
 
         <span id="intradayDelta">
-          –
+          <span id="intradayDeltaAmount">–</span><span id="intradayDeltaIndicators" class="intraday-delta-indicators" aria-label="Performance Intraday nach Tabellenreihenfolge"></span>
         </span>
 
         <span class="currency">
@@ -2731,7 +2738,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.53</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.54</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2844,7 +2851,7 @@ function loadDashboard(isManual) {
       }
 
       const intradayElement = document.getElementById("intradayDelta");
-      intradayElement.innerText = formatNumber(data.intradayDelta);
+      document.getElementById("intradayDeltaAmount").innerText = formatNumber(data.intradayDelta);
       setValueColor(intradayElement, data.intradayDelta);
       renderIntradayMovers(data.chartData);
 
@@ -3143,6 +3150,24 @@ function renderIntradayMovers(data) {
       percentage: Number(item.percentage) || 0
     };
   });
+  const indicators = document.getElementById("intradayDeltaIndicators");
+  const indicatorRows = Math.min(7, entries.length);
+  const indicatorColumns = Math.min(3, Math.ceil(entries.length / Math.max(1, indicatorRows)));
+  indicators.innerHTML = entries.map(function(item) {
+    const valueClass = item.value > 0 ? "positive" : item.value < 0 ? "negative" : "neutral";
+    return '<span class="intraday-delta-indicator ' + valueClass + '" title="' +
+      escapeHtml(item.name + ": " + formatSignedEuro(item.value)) + '" aria-hidden="true"></span>';
+  }).join("");
+  indicators.classList.toggle("has-data", entries.length > 0);
+  indicators.style.gridTemplateRows = entries.length
+    ? "repeat(" + indicatorRows + ", minmax(0, 1fr))"
+    : "";
+  indicators.style.gridTemplateColumns = entries.length
+    ? "repeat(" + indicatorColumns + ", min-content)"
+    : "";
+  indicators.setAttribute("aria-label", "Performance Intraday: " + entries.map(function(item) {
+    return item.name + " " + formatSignedEuro(item.value);
+  }).join(", ") + ". Heatmap öffnen.");
 
   if (!entries.length) {
     container.innerHTML = "";
@@ -6004,6 +6029,23 @@ function hideError() {
             }
           );
 
+          const intradayIndicators = document.getElementById("intradayDeltaIndicators");
+          if (intradayIndicators) {
+            intradayIndicators.classList.add("delta-jump-target");
+            intradayIndicators.setAttribute("role", "button");
+            intradayIndicators.setAttribute("tabindex", "0");
+            intradayIndicators.setAttribute("aria-label", "Zur Heatmap wechseln");
+            function openHeatmap(event) {
+              event.preventDefault();
+              event.stopPropagation();
+              navigateToDashboardSection("allocation", '#allocationMergedCard [data-alloc-tab="heat"]');
+            }
+            intradayIndicators.addEventListener("click", openHeatmap);
+            intradayIndicators.addEventListener("keydown", function(event) {
+              if (event.key === "Enter" || event.key === " ") openHeatmap(event);
+            });
+          }
+
           bindJumpElement(
             deltaCard.querySelector(".weekly-main-value"),
             "Zur Kachel Performance Woche wechseln",
@@ -6016,7 +6058,7 @@ function hideError() {
           if (intradayMovers) {
             intradayMovers.addEventListener("click", function(event) {
               if (!event.target.closest(".intraday-mover")) return;
-              navigateToDashboardSection("allocation", '#allocationMergedCard [data-alloc-tab="heat"]');
+              navigateToDashboardSection("compactPerformance", '#compactPerformanceCard [data-compact-tab="intraday"]');
             });
           }
 

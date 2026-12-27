@@ -1204,8 +1204,11 @@
     .ytd-legend-dot { width: 10px; height: 10px; flex: 0 0 10px; margin-top: 3px; border-radius: 50%; }
     @media (max-width: 380px) { .ytd-donut { width: 242px; height: 242px; flex-basis: 242px; } .ytd-donut-center { width: 141px; height: 141px; } .ytd-pie-legend { grid-template-columns: 1fr; } }    .standalone-card { margin-top: 17px; }
     .standalone-row { margin-bottom: 16px; }
-    .compact-intraday-card { margin-top: 17px; }
-    .compact-intraday-card .chart-header { margin-bottom: 10px; }
+    .compact-intraday-card { margin-top: 17px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .compact-intraday-card .chart-header { flex: 0 0 auto; margin-bottom: 10px; }
+    .compact-intraday-list { flex: 1 1 auto; min-height: 0; max-height: 55vh; max-height: 55dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent; }
+    .compact-intraday-list::-webkit-scrollbar { width: 5px; }
+    .compact-intraday-list::-webkit-scrollbar-thumb { border-radius: 5px; background: rgba(255,255,255,0.22); }
     .performance-swipe-carousel { margin-top: 17px; touch-action: pan-y; }
     .performance-swipe-viewport { margin-top: 0; padding: 0; }
     .performance-swipe-track { display: flex; width: 200%; transition: transform 240ms ease; will-change: transform; }
@@ -1323,7 +1326,12 @@
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
-    .allocation-card { margin-top: 17px; }
+    .allocation-card { margin-top: 17px; display: flex; flex-direction: column; min-height: 0; }
+    .allocation-card > .chart-header { flex: 0 0 auto; }
+    #allocationPanelHeat { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+    #allocationPanelHeat > .trend-graph-summary { flex: 0 0 auto; }
+    #heatmapContainer { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: hidden; }
+    #heatmapSelectedInfo { flex: 0 0 auto; }
     .allocation-stage { position: relative; width: 100%; margin-top: 6px; }
     .allocation-svg { position: absolute; left: 0; top: 0; width: 72px; height: 100%; display: block; overflow: visible; }
     .allocation-seg { cursor: pointer; transition: opacity 0.18s ease; }
@@ -1351,8 +1359,7 @@
     .allocation-row-sub { display: flex; justify-content: space-between; gap: 6px; margin-top: 1px; padding-left: 12px; font-size: 9.5px; color: rgba(255,255,255,0.48); font-variant-numeric: tabular-nums; }
     .allocation-row-sub-left { display: inline-flex; gap: 6px; min-width: 0; }
     .allocation-previous-value { flex: 0 0 auto; white-space: nowrap; }
-    .heatmap-card { margin-top: 17px; }
-    .heatmap-stage { position: relative; width: 100%; height: 340px; margin-top: 6px; border-radius: 14px; overflow: hidden; }
+    .heatmap-stage { position: relative; width: 100%; height: auto; flex: 1 1 340px; min-height: 0; margin-top: 6px; border-radius: 14px; overflow: hidden; }
     .watchlist-card { margin-top: 17px; display: flex; flex-direction: column; overflow: hidden; }
     .watchlist-card .chart-header { flex: 0 0 auto; margin-bottom: 10px; }
     .watchlist-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent; }
@@ -2072,6 +2079,17 @@
     width: 100%;
     align-self: stretch;
     margin-top: 0 !important;
+  }
+  .compact-intraday-card.app-view-active {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .compact-intraday-card.app-view-active .compact-intraday-list { max-height: none; }
+  #dashboardTiles > [data-dashboard-tile="allocation"].app-view-active {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
   }
 }
 @media (min-width: 1101px) {
@@ -2830,7 +2848,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.56</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.57</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2936,6 +2954,18 @@ function loadDashboard(isManual) {
       if (data.error) throw new Error(data.error);
 
       setAuthUIState(true);
+      const visibleNamedItems = function(items) {
+        return Array.isArray(items) ? items.filter(function(item) {
+          const name = String((item && item.name) || "").trim();
+          return name !== "" && name.toLowerCase() !== "empty";
+        }) : [];
+      };
+      const chartData = visibleNamedItems(data.chartData);
+      const weeklyData = visibleNamedItems(data.weeklyData);
+      const ytdData = visibleNamedItems(data.ytdData);
+      const totalData = visibleNamedItems(data.totalData);
+      const holdingsData = visibleNamedItems(data.holdingsData || chartData);
+      const watchlistData = visibleNamedItems(data.watchlistData);
       const updateEl = document.getElementById("menuLastUpdateTime");
       if (updateEl) {
         const now = new Date();
@@ -2945,7 +2975,7 @@ function loadDashboard(isManual) {
       const intradayElement = document.getElementById("intradayDelta");
       document.getElementById("intradayDeltaAmount").innerText = formatNumber(data.intradayDelta);
       setValueColor(intradayElement, data.intradayDelta);
-      renderIntradayMovers(data.chartData);
+      renderIntradayMovers(chartData);
 
       const comparison = document.getElementById("previousDayDelta");
       comparison.innerText = formatSignedPercent(data.previousDayDelta);
@@ -2962,23 +2992,23 @@ function loadDashboard(isManual) {
 
       updatePortfolioTotal("ytdTotal", "ytdTotalPercentage", data.ytdTotal, data.ytdTotalPercentage);
       updatePortfolioTotal("totalPortfolio", "totalPortfolioPercentage", data.totalPortfolio, data.totalPortfolioPercentage);
-      renderPerformanceBreakdown("ytdChart", data.ytdData);
-      renderPortfolioDonut(data.ytdData, data.ytdTotal, data.ytdTotalPercentage, "ytd");
-      renderPerformanceBreakdown("totalChart", data.totalData);
-      renderPortfolioDonut(data.totalData, data.totalPortfolio, data.totalPortfolioPercentage, "total");
-      renderCombinedChart(data.chartData, data.weeklyData);
-      renderStandalonePeriodChart("intradayOnlyChart", data.chartData, "intraday");
-      renderCompactPeriod(data.chartData, "compactIntradayList", "intraday");
-      renderCompactPeriod(data.weeklyData, "weeklyOnlyList", "week");
+      renderPerformanceBreakdown("ytdChart", ytdData);
+      renderPortfolioDonut(ytdData, data.ytdTotal, data.ytdTotalPercentage, "ytd");
+      renderPerformanceBreakdown("totalChart", totalData);
+      renderPortfolioDonut(totalData, data.totalPortfolio, data.totalPortfolioPercentage, "total");
+      renderCombinedChart(chartData, weeklyData);
+      renderStandalonePeriodChart("intradayOnlyChart", chartData, "intraday");
+      renderCompactPeriod(chartData, "compactIntradayList", "intraday");
+      renderCompactPeriod(weeklyData, "weeklyOnlyList", "week");
       renderTrendGraph(data.trendData);
       renderPreviousWeekTiles(data.trendData, data.ytdTotal, data.totalPortfolio);
-      renderMenuHoldings(data.holdingsData || data.chartData);
-      renderPortfolioAllocation(data.chartData);
-      renderPortfolioHeatmap(data.chartData);
-      renderWatchlist(data.watchlistData || []);
+      renderMenuHoldings(holdingsData);
+      renderPortfolioAllocation(chartData);
+      renderPortfolioHeatmap(chartData);
+      renderWatchlist(watchlistData);
       loadNewsData(false).catch(function() {});
       renderEvents(data.eventsData || []);
-      renderIntradayStockPicker(data.ytdData, data.lsIds || {});
+      renderIntradayStockPicker(ytdData, data.lsIds || {});
       renderPortfolioIntradayGraph();
     })
     .catch(function(error) {
@@ -3611,12 +3641,12 @@ function renderPreviousWeekTiles(trendData, ytdTotal, totalPortfolio) {
 
   const scrollLeft = container.scrollLeft;
   const labels = ["Vor 1 Woche", "Vor 2 Wochen", "Vor 3 Wochen"];
-  const weeklyTiles = trendData && trendData.length >= 20 ? labels.map(function(label, index) {
+  const weeklyTiles = trendData && trendData.length >= 26 ? labels.map(function(label, index) {
     const column = 3 - index;
-    const total = Number(trendData[15][column]) || 0;
+    const total = Number(trendData[21][column]) || 0;
     const valueClass = total > 0 ? "positive" : total < 0 ? "negative" : "neutral";
-    const from = formatTrendDate(trendData[16][column]);
-    const to = formatTrendDate(trendData[17][column]);
+    const from = formatTrendDate(trendData[22][column]);
+    const to = formatTrendDate(trendData[23][column]);
     return '<div class="previous-week-tile is-weekly-tile" role="listitem">' +
       '<span class="previous-week-label">' + label + '</span>' +
       '<span class="previous-week-dates">' + escapeHtml(from + (from && to ? "–" : "") + to || "–") + '</span>' +
@@ -3665,15 +3695,15 @@ let selectedTrendTickerIndex = 0;
 
 function renderTrendGraph(trendData) {
   const picker = document.getElementById("trendStockPicker");
-  if (!trendData || trendData.length < 20) {
+  if (!trendData || trendData.length < 26) {
     document.getElementById("trendSelectedChart").innerHTML = '<div class="chart-loading">Keine Daten vorhanden</div>';
     picker.innerHTML = '';
     return;
   }
 
   trendTickerData = trendData;
-  const overall = Number(trendData[19][4]) || 0;
-  const overallPercent = Number(trendData[19][5]) || 0;
+  const overall = Number(trendData[25][4]) || 0;
+  const overallPercent = Number(trendData[25][5]) || 0;
   const totalElement = document.getElementById("trendGraphTotal");
   const percentElement = document.getElementById("trendGraphPercentage");
   totalElement.innerText = formatSignedEuro(overall);
@@ -3681,7 +3711,10 @@ function renderTrendGraph(trendData) {
   setValueColor(totalElement, overall);
   setValueColor(percentElement, overallPercent);
 
-  picker.innerHTML = trendData.slice(0, 14).map(function(row, index) {
+  const tickerIndices = [];
+  picker.innerHTML = trendData.slice(0, 20).map(function(row, index) {
+    if (!row || !String(row[0] || "").trim() || String(row[0]).trim().toLowerCase() === "empty") return "";
+    tickerIndices.push(index);
     const total = Number(row[5]) || 0;
     const valueClass = total > 0 ? "positive" : total < 0 ? "negative" : "neutral";
     const dotColor = total >= 0 ? "#53faa2" : "#ff5169";
@@ -3691,6 +3724,13 @@ function renderTrendGraph(trendData) {
       '<span class="trend-stock-option-total ' + valueClass + '">' + formatSignedEuro(total) + '</span>' +
     '</button>';
   }).join("");
+  if (!tickerIndices.length) {
+    document.getElementById("trendSelectedName").innerText = "–";
+    document.getElementById("trendSelectedTotal").innerText = "–";
+    document.getElementById("trendSelectedChart").innerHTML = '<div class="chart-loading">Keine Titel vorhanden</div>';
+    document.getElementById("trendSelectedWeeks").innerHTML = "";
+    return;
+  }
 
   picker.onclick = function(event) {
     const button = event.target.closest("[data-trend-index]");
@@ -3699,18 +3739,29 @@ function renderTrendGraph(trendData) {
     renderSelectedTrendTicker();
   };
 
-  selectedTrendTickerIndex = Math.min(selectedTrendTickerIndex, 13);
+  if (tickerIndices.indexOf(selectedTrendTickerIndex) === -1) {
+    selectedTrendTickerIndex = tickerIndices.length ? tickerIndices[0] : 0;
+  }
   renderSelectedTrendTicker();
 }
 
 function renderSelectedTrendTicker() {
   if (!trendTickerData || !trendTickerData.length) return;
+  if (!String((trendTickerData[selectedTrendTickerIndex] || [])[0] || "").trim() ||
+      String((trendTickerData[selectedTrendTickerIndex] || [])[0]).trim().toLowerCase() === "empty") {
+    const firstTickerIndex = trendTickerData.slice(0, 20).findIndex(function(row) {
+      const name = String((row && row[0]) || "").trim();
+      return name !== "" && name.toLowerCase() !== "empty";
+    });
+    if (firstTickerIndex === -1) return;
+    selectedTrendTickerIndex = firstTickerIndex;
+  }
   const row = trendTickerData[selectedTrendTickerIndex] || trendTickerData[0];
   const weeks = [
-    { label: "Vor 3 Wochen", from: trendTickerData[16][1], to: trendTickerData[17][1] },
-    { label: "Vor 2 Wochen", from: trendTickerData[16][2], to: trendTickerData[17][2] },
-    { label: "Vor 1 Woche", from: trendTickerData[16][3], to: trendTickerData[17][3] },
-    { label: "Akt. Woche", from: trendTickerData[16][4], to: trendTickerData[17][4] }
+    { label: "Vor 3 Wochen", from: trendTickerData[22][1], to: trendTickerData[23][1] },
+    { label: "Vor 2 Wochen", from: trendTickerData[22][2], to: trendTickerData[23][2] },
+    { label: "Vor 1 Woche", from: trendTickerData[22][3], to: trendTickerData[23][3] },
+    { label: "Akt. Woche", from: trendTickerData[22][4], to: trendTickerData[23][4] }
   ];
   const values = row.slice(1, 5).map(function(value) { return Number(value) || 0; });
   const total = Number(row[5]) || 0;
@@ -3754,8 +3805,8 @@ function renderSelectedTrendTicker() {
     '</div>';
   }).join("");
 
-  document.querySelectorAll("#trendStockPicker .trend-stock-option").forEach(function(button, index) {
-    const selected = index === selectedTrendTickerIndex;
+  document.querySelectorAll("#trendStockPicker .trend-stock-option").forEach(function(button) {
+    const selected = Number(button.getAttribute("data-trend-index")) === selectedTrendTickerIndex;
     button.classList.toggle("is-selected", selected);
     button.setAttribute("aria-pressed", selected ? "true" : "false");
   });
@@ -4488,39 +4539,6 @@ function renderEvents(data) {
 
 let lastHeatmapChartData = null;
 let selectedHeatmapName = "";
-let heatmapHeightSyncFrame = 0;
-
-function syncHeatmapCardHeight() {
-  if (heatmapHeightSyncFrame) cancelAnimationFrame(heatmapHeightSyncFrame);
-  heatmapHeightSyncFrame = requestAnimationFrame(function() {
-    heatmapHeightSyncFrame = 0;
-    const allocationCard = document.querySelector(".allocation-card");
-    const heatmapCard = document.querySelector(".heatmap-card");
-    const heatmapStage = heatmapCard && heatmapCard.querySelector(".heatmap-stage");
-    if (!allocationCard || !heatmapCard || !heatmapStage) return;
-
-    if (typeof isAppNavigationLayout === "function" && isAppNavigationLayout()) {
-      heatmapStage.style.removeProperty("height");
-      return;
-    }
-
-    const allocHeight = allocationCard.getBoundingClientRect().height;
-    const heatmapHeight = heatmapCard.getBoundingClientRect().height;
-    if (allocHeight <= 0 || heatmapHeight <= 0) {
-      heatmapStage.style.removeProperty("height");
-      return;
-    }
-
-    const heightDifference = allocHeight - heatmapHeight;
-    const adjustedStageHeight = heatmapStage.getBoundingClientRect().height + heightDifference;
-    if (Math.abs(heightDifference) > 1) {
-      heatmapStage.style.height = Math.max(300, Math.min(460, adjustedStageHeight)) + "px";
-    }
-  });
-}
-
-window.addEventListener("resize", syncHeatmapCardHeight);
-
 function getHeatmapColors(pct) {
   const intensity = Math.min(1, Math.abs(pct) / 5);
   if (pct > 0.02) {
@@ -4711,7 +4729,6 @@ function renderPortfolioHeatmap(chartData) {
     });
     updateSelectedInfo(selectedHeatmapName);
   });
-  syncHeatmapCardHeight();
 }
 
 function formatClockTime(tsMs) {

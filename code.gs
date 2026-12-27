@@ -163,7 +163,7 @@ function getDashboardData() {
   const trendSheet = getSheet(spreadsheet, 'MSD_trend');
   const watchlistSheet = getSheet(spreadsheet, 'Beobachtung');
   const eventsSheet = getSheet(spreadsheet, 'Termine');
-  const trendData = trendSheet.getRange('A2:F21').getValues();
+  const trendData = trendSheet.getRange('A2:F27').getValues();
   const eventValues = eventsSheet.getRange('B2:E200').getValues();
   const eventDisplayValues = eventsSheet.getRange('B2:E200').getDisplayValues();
   const todayBerlin = Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd');
@@ -202,64 +202,65 @@ function getDashboardData() {
   // ----------------------------------------------------------
   // INTRADAY DELTA
   //
-  // E17 = Hauptwert
-  // F17 = Veränderung zum Vortag
+  // E23 = Hauptwert
+  // F23 = Veränderung zum Vortag
   // ----------------------------------------------------------
 
   const intradayDelta =
     Number(
       sheet
-        .getRange('E17')
+        .getRange('E23')
         .getValue()
     ) || 0;
 
   const previousDayDelta =
     Number(
       sheet
-        .getRange('F17')
+        .getRange('F23')
         .getValue()
     ) || 0;
-  const weekPerformance = Number(sheet.getRange('D38').getValue()) || 0;
-  const weekPercentage = Number(sheet.getRange('F38').getValue()) || 0;
+  const weekPerformance = Number(sheet.getRange('D44').getValue()) || 0;
+  const weekPercentage = Number(sheet.getRange('F44').getValue()) || 0;
+  const titleCount = 20;
 
   // ----------------------------------------------------------
   // PERFORMANCE-DIAGRAMM
   //
-  // A2:A15 = Namen
-  // E2:E15 = Werte in €
-  // F2:F15 = Werte in %
+  // A2:A21 = Namen
+  // E2:E21 = Werte in €
+  // F2:F21 = Werte in %
   // ----------------------------------------------------------
 
   const names =
     sheet
-      .getRange('A2:A15')
+      .getRange('A2:A21')
       .getDisplayValues();
 
   const values =
     sheet
-      .getRange('E2:E15')
+      .getRange('E2:E21')
       .getValues();
 
   const percentages =
     sheet
-      .getRange('F2:F15')
+      .getRange('F2:F21')
       .getValues();
 
-  const prices = sheet.getRange('B2:C15').getValues();
-  const quantities = sheet.getRange('O2:O15').getValues();
-  const weeklyNames = sheet.getRange('A23:A36').getDisplayValues();
-  const weeklyPrices = sheet.getRange('B23:C36').getValues();
-  const weeklyPerformance = sheet.getRange('D23:D36').getValues();
-  const weeklyPercentages = sheet.getRange('F23:F36').getValues();
-  const tradeTime = sheet.getRange('D17').getDisplayValue();
-  const ytdValues = sheet.getRange('H2:H15').getValues();
-  const ytdPercentages = sheet.getRange('I2:I15').getValues();
-  const ytdTotal = Number(sheet.getRange('H17').getValue()) || 0;
-  const ytdTotalPercentage = Number(sheet.getRange('I17').getValue()) || 0;
-  const totalValues = sheet.getRange('K2:K15').getValues();
-  const totalPercentages = sheet.getRange('L2:L15').getValues();
-  const totalPortfolio = Number(sheet.getRange('K17').getValue()) || 0;
-  const totalPortfolioPercentage = Number(sheet.getRange('L17').getValue()) || 0;
+  const prices = sheet.getRange('B2:C21').getValues();
+  const quantities = sheet.getRange('O2:O21').getValues();
+  const weeklyNames = sheet.getRange('A29:A48').getDisplayValues();
+  const weeklyPrices = sheet.getRange('B29:C48').getValues();
+  const weeklyPerformance = sheet.getRange('D29:D48').getValues();
+  const weeklyPercentages = sheet.getRange('F29:F48').getValues();
+  const tradeTime = sheet.getRange('D23').getDisplayValue();
+  const ytdValues = sheet.getRange('H2:H21').getValues();
+  const ytdPercentages = sheet.getRange('I2:I21').getValues();
+  const ytdTotal = Number(sheet.getRange('H23').getValue()) || 0;
+  const ytdTotalPercentage = Number(sheet.getRange('I23').getValue()) || 0;
+  const totalValues = sheet.getRange('K2:K21').getValues();
+  const totalPercentages = sheet.getRange('L2:L21').getValues();
+  const totalPortfolio = Number(sheet.getRange('K23').getValue()) || 0;
+  const totalPortfolioPercentage = Number(sheet.getRange('L23').getValue()) || 0;
 
   // ----------------------------------------------------------
   // DATEN FÜR DIAGRAMM AUFBEREITEN
@@ -271,7 +272,7 @@ function getDashboardData() {
   const weeklyData = [];
   const holdingsData = [];
 
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < titleCount; i++) {
 
     const name =
       names[i][0];
@@ -313,7 +314,7 @@ function getDashboardData() {
   }
 
   // ----------------------------------------------------------
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < titleCount; i++) {
     weeklyData.push({
       name: weeklyNames[i][0],
       previousPrice: Number(weeklyPrices[i][0]) || 0,
@@ -324,7 +325,7 @@ function getDashboardData() {
   }
 
   
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < titleCount; i++) {
     ytdData.push({
       name: names[i][0],
       value: Number(ytdValues[i][0]) || 0,

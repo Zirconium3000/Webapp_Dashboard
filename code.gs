@@ -159,9 +159,9 @@ function getSheet(spreadsheet, sheetName) {
 function getDashboardData() {
 
   const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const sheet = getSheet(spreadsheet, 'MSD_small_2026');
-  const trendSheet = getSheet(spreadsheet, 'MSD_trend_2026');
-  const watchlistSheet = getSheet(spreadsheet, 'Beobachtung_2026');
+  const sheet = getSheet(spreadsheet, 'MSD_small');
+  const trendSheet = getSheet(spreadsheet, 'MSD_trend');
+  const watchlistSheet = getSheet(spreadsheet, 'Beobachtung');
   const eventsSheet = getSheet(spreadsheet, 'Termine');
   const trendData = trendSheet.getRange('A2:F21').getValues();
   const eventValues = eventsSheet.getRange('B2:E200').getValues();

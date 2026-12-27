@@ -1069,7 +1069,7 @@
       .ytd-donut { width: min(190px, 45%); height: auto; aspect-ratio: 1; flex-basis: auto; }
       .ytd-donut-center { width: 58%; height: auto; aspect-ratio: 1; }
       .ytd-pie-layout { gap: 8px; margin-top: -6px; }
-      .ytd-pie-legend { max-height: 110px; }
+      .ytd-pie-legend { max-height: none; }
       .chart-row { margin-bottom: 8px; }
     }
 
@@ -1177,13 +1177,16 @@
     .combined-period-label { flex: 0 0 auto; padding-top: 1px; color: rgba(255,255,255,0.48); font-size: 10px; }
     .combined-period-values { text-align: right; font-size: 12px; line-height: 1.25; font-weight: 650; font-variant-numeric: tabular-nums; }
     .combined-prices { display: block; margin-top: 2px; color: rgba(255,255,255,0.48); font-size: 10px; font-weight: 400; }
-    .portfolio-card { margin-top: 17px; }
+    .portfolio-card { margin-top: 17px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .portfolio-card .chart-header { margin-bottom: 13px; }
+    .portfolio-card > .chart-header { flex: 0 0 auto; }
+    .portfolio-card .ytd-pie-layout { flex: 1 1 auto; min-height: 0; overflow: hidden; }
     .portfolio-total { display: flex; align-items: baseline; gap: 9px; margin: 0 4px 22px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.13); }
     .portfolio-total-label { color: rgba(255,255,255,0.5); font-size: 12px; }
     .portfolio-total-value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .portfolio-total-percent { margin-left: auto; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
     .portfolio-row { margin-bottom: 16px; }
-    .ytd-pie-layout { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: -14px; padding: 0 0 8px; }
+    .ytd-pie-layout { display: flex; flex-direction: column; align-items: center; gap: 7px; margin-top: -7px; padding: 0 0 8px; }
     .ytd-donut { position: relative; width: 266px; height: 266px; flex: 0 0 266px; }
     .ytd-donut svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .ytd-donut-slice { cursor: pointer; stroke: rgba(12,17,29,0.88); stroke-width: 1.5; transition: transform 140ms ease, opacity 120ms ease, filter 120ms ease; }
@@ -1195,13 +1198,18 @@
     .ytd-selected-value { min-height: 44px; width: 100%; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.74); text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
     .ytd-selected-value strong, .ytd-selected-value span { display: block; }
     .ytd-selected-value strong { color: #fff; margin-bottom: 3px; }
-    .ytd-pie-legend { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 12px; width: 100%; max-height: 240px; overflow-y: auto; }
-    .ytd-legend-item { display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding: 6px 4px; border: 0; border-radius: 8px; background: transparent; color: rgba(255,255,255,0.72); text-align: left; font: inherit; font-size: 11px; cursor: pointer; }
+    .ytd-pie-legend { display: grid; grid-template-columns: minmax(0,1fr); grid-auto-rows: 22px; align-content: start; flex: 1 1 auto; gap: 2px; width: 100%; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent; }
+    .ytd-pie-legend::-webkit-scrollbar { width: 5px; }
+    .ytd-pie-legend::-webkit-scrollbar-thumb { border-radius: 5px; background: rgba(255,255,255,0.22); }
+    .ytd-legend-item { display: grid; grid-template-columns: 10px minmax(0,1fr) 90px 72px; align-items: center; column-gap: 8px; width: 100%; height: 22px; box-sizing: border-box; min-width: 0; padding: 2px 4px; border: 0; border-radius: 8px; background: transparent; color: rgba(255,255,255,0.72); text-align: left; font: inherit; font-size: 11px; cursor: pointer; }
     .ytd-legend-item:hover, .ytd-legend-item:focus, .ytd-legend-item.is-selected { background: rgba(255,255,255,0.10); outline: none; }
-    .ytd-legend-copy { min-width: 0; overflow-wrap: anywhere; }
-    .ytd-legend-copy strong { display: block; margin-top: 3px; color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; }
-    .ytd-legend-percent { display: block; margin-top: 2px; font-size: 10px; font-variant-numeric: tabular-nums; }
-    .ytd-legend-dot { width: 10px; height: 10px; flex: 0 0 10px; margin-top: 3px; border-radius: 50%; }
+    .ytd-legend-copy { display: contents; }
+    .ytd-legend-copy > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ytd-legend-copy strong { font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .ytd-legend-percent { display: inline; font-size: 10px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .ytd-legend-percent::before { content: "("; }
+    .ytd-legend-percent::after { content: ")"; }
+    .ytd-legend-dot { width: 10px; height: 10px; border-radius: 50%; }
     @media (max-width: 380px) { .ytd-donut { width: 242px; height: 242px; flex-basis: 242px; } .ytd-donut-center { width: 141px; height: 141px; } .ytd-pie-legend { grid-template-columns: 1fr; } }    .standalone-card { margin-top: 17px; }
     .standalone-row { margin-bottom: 16px; }
     .compact-intraday-card { margin-top: 17px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
@@ -2091,6 +2099,14 @@
     min-height: 0;
     overflow: hidden;
   }
+  .portfolio-card.app-view-active {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #dashboardTiles > [data-dashboard-tile="portfolioPerformance"].app-view-active {
+    overflow: hidden;
+  }
 }
 @media (min-width: 1101px) {
   #dashboardTiles > [data-dashboard-tile] { margin: 0 !important; }
@@ -2848,7 +2864,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.57</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.58</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -3373,7 +3389,6 @@ function renderPortfolioDonut(data, totalValue, totalPercentage, prefix) {
 
   let cursor = 0;
   let svgMarkup = '';
-  let legendHtml = '';
   entries.forEach(function(item) {
     const share = item.amount / sum * 100;
     const end = cursor + share * 3.6;
@@ -3383,17 +3398,21 @@ function renderPortfolioDonut(data, totalValue, totalPercentage, prefix) {
       '" fill="' + color + '" tabindex="0" role="button" aria-label="' + escapeHtml(item.name) +
       ': ' + escapeHtml(formatSignedEuro(item.value)) + '"><title>' + escapeHtml(item.name) +
       ' · ' + escapeHtml(formatSignedEuro(item.value)) + ' · ' + escapeHtml(formatSignedPercent(item.percentage)) + '</title></path>';
-    legendHtml += '<button type="button" class="ytd-legend-item" data-index="' + item.index + '">' +
-      '<span class="ytd-legend-dot" style="background:' + color + '"></span>' +
-      '<span class="ytd-legend-copy"><span>' + escapeHtml(item.name) + '</span><strong>' +
-      formatSignedEuro(item.value) + '</strong><span class="ytd-legend-percent ' + (item.percentage > 0 ? 'positive' : item.percentage < 0 ? 'negative' : 'neutral') + '">' +
-      formatSignedPercent(item.percentage) + '</span></span></button>';
     item.color = color;
     cursor = end;
   });
 
   svg.innerHTML = svgMarkup;
-  legend.innerHTML = legendHtml;
+  legend.innerHTML = entries.slice().sort(function(a, b) {
+    return b.value - a.value || a.name.localeCompare(b.name, "de");
+  }).map(function(item) {
+    const valueClass = item.percentage > 0 ? "positive" : item.percentage < 0 ? "negative" : "neutral";
+    return '<button type="button" class="ytd-legend-item" data-index="' + item.index + '">' +
+      '<span class="ytd-legend-dot" style="background:' + item.color + '"></span>' +
+      '<span class="ytd-legend-copy"><span>' + escapeHtml(item.name) + '</span><strong class="' + valueClass + '">' +
+      formatSignedEuro(item.value) + '</strong><span class="ytd-legend-percent ' + valueClass + '">' +
+      formatSignedPercent(item.percentage) + '</span></span></button>';
+  }).join("");
   function choose(index) {
     const selectedIndex = Number(index);
     const item = entries.find(function(entry) { return entry.index === selectedIndex; });

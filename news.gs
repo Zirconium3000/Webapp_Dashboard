@@ -5,7 +5,7 @@
  * Google News RSS
  *
  * Speicherzeitraum: maximal letzte 24 Stunden (Anzeigezeitraum pro Gerät)
- * Aktien: 14 Depotwerte
+ * Aktien: 15 Titel
  * Zielblatt: Newsfeed
  *
  * Ergänzt code.gs um einen authentifizierten News-Endpunkt.
@@ -159,6 +159,23 @@ const NEWS_STOCKS = [
       "Sensex",
       "Nifty 50",
       "Indien Wirtschaft"
+    ]
+  },
+
+  {
+    name: "NVIDIA",
+    isin: "US67066G1040",
+    sectorName: "Halbleiter & KI",
+    aliases: ["NVIDIA", "NVIDIA Corporation", "Nvidia Corp"],
+    sector: [
+      "Grafikprozessoren",
+      "GPU",
+      "KI-Chips",
+      "AI Chips",
+      "Rechenzentren",
+      "Datacenter",
+      "Halbleiter",
+      "Semiconductor"
     ]
   },
 

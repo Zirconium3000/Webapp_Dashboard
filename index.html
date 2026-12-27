@@ -558,6 +558,19 @@
       cursor: pointer;
       transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
+    select.chart-sort-control {
+      box-sizing: border-box;
+      padding: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      text-align: center;
+      font: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    select.chart-sort-control option { color: #172033; }
 
     .chart-unit:hover {
       background: rgba(255,255,255,0.16);
@@ -2334,7 +2347,13 @@
         <button type="button" class="portfolio-toggle-btn is-active" data-compact-tab="intraday" aria-pressed="true">Intraday</button>
         <button type="button" class="portfolio-toggle-btn" data-compact-tab="week" aria-pressed="false">Woche</button>
       </div>
-      <div class="chart-unit">€</div>
+      <select id="compactPerformanceSortControl" class="chart-unit chart-sort-control" aria-label="Performance Intraday sortieren" title="Performance Intraday sortieren">
+        <option value="alphabetical">A</option>
+        <option value="euro-desc">€↓</option>
+        <option value="euro-asc">€↑</option>
+        <option value="percent-desc">%↓</option>
+        <option value="percent-asc">%↑</option>
+      </select>
     </div>
   </div>
   <div id="compactIntradayList" class="compact-intraday-list">
@@ -2423,7 +2442,13 @@
             <button type="button" class="portfolio-toggle-btn is-active" data-portfolio-tab="total" aria-pressed="true">Gesamt</button>
             <button type="button" class="portfolio-toggle-btn" data-portfolio-tab="ytd" aria-pressed="false">YTD</button>
           </div>
-          <div class="chart-unit">€</div>
+          <select id="portfolioPickerSortControl" class="chart-unit chart-sort-control" aria-label="Performance Gesamt sortieren" title="Performance Gesamt sortieren">
+            <option value="alphabetical">A</option>
+            <option value="euro-desc">€↓</option>
+            <option value="euro-asc">€↑</option>
+            <option value="percent-desc">%↓</option>
+            <option value="percent-asc">%↑</option>
+          </select>
         </div>
       </div>
       <div id="portfolioPanelYtd" class="ytd-pie-layout" style="display:none;">
@@ -2496,7 +2521,13 @@
       <div class="card-label"><span class="indicator"></span>BEOBACHTUNG</div>
       <div class="chart-title">Watchlist</div>
     </div>
-    <div class="chart-unit">€</div>
+    <select id="watchlistSortControl" class="chart-unit chart-sort-control" aria-label="Watchlist sortieren" title="Watchlist sortieren">
+      <option value="alphabetical">A</option>
+      <option value="euro-desc">€↓</option>
+      <option value="euro-asc">€↑</option>
+      <option value="percent-desc">%↓</option>
+      <option value="percent-asc">%↑</option>
+    </select>
   </div>
   <div id="watchlistList" class="watchlist-list">
     <div class="chart-loading">Daten werden geladen...</div>
@@ -2804,6 +2835,62 @@
 
           <div class="setting-item">
             <div class="setting-item-info">
+              <strong>Sortierung · Intraday</strong>
+              <small>Auswahl wird auf diesem Gerät gespeichert</small>
+            </div>
+            <select id="compactPerformanceSortSetting" class="setting-select" aria-label="Sortierung Intraday">
+              <option value="alphabetical">Alphabetisch</option>
+              <option value="euro-desc">€-Wert absteigend</option>
+              <option value="euro-asc">€-Wert aufsteigend</option>
+              <option value="percent-desc">%-Wert absteigend</option>
+              <option value="percent-asc">%-Wert aufsteigend</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-item-info">
+              <strong>Sortierung · Watchlist</strong>
+              <small>ATX, DAX, Nasdaq-100 und Dow Jones bleiben oben</small>
+            </div>
+            <select id="watchlistSortSetting" class="setting-select" aria-label="Sortierung Watchlist">
+              <option value="alphabetical">Alphabetisch</option>
+              <option value="euro-desc">€-Wert absteigend</option>
+              <option value="euro-asc">€-Wert aufsteigend</option>
+              <option value="percent-desc">%-Wert absteigend</option>
+              <option value="percent-asc">%-Wert aufsteigend</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-item-info">
+              <strong>Sortierung · Gesamt</strong>
+              <small>Auswahl wird auf diesem Gerät gespeichert</small>
+            </div>
+            <select id="totalPerformanceSortSetting" class="setting-select" aria-label="Sortierung Gesamt">
+              <option value="alphabetical">Alphabetisch</option>
+              <option value="euro-desc">€-Wert absteigend</option>
+              <option value="euro-asc">€-Wert aufsteigend</option>
+              <option value="percent-desc">%-Wert absteigend</option>
+              <option value="percent-asc">%-Wert aufsteigend</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-item-info">
+              <strong>Sortierung · YTD</strong>
+              <small>Auswahl wird auf diesem Gerät gespeichert</small>
+            </div>
+            <select id="ytdPerformanceSortSetting" class="setting-select" aria-label="Sortierung YTD">
+              <option value="alphabetical">Alphabetisch</option>
+              <option value="euro-desc">€-Wert absteigend</option>
+              <option value="euro-asc">€-Wert aufsteigend</option>
+              <option value="percent-desc">%-Wert absteigend</option>
+              <option value="percent-asc">%-Wert aufsteigend</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-item-info">
               <strong>Manueller Abruf</strong>
               <small>Sofort neue Daten anfordern</small>
             </div>
@@ -2864,7 +2951,7 @@
           </div>
           <div class="menu-info-row">
             <span>App-Version</span>
-            <strong id="appVersionDisplay" class="font-tabular">V0.58</strong>
+            <strong id="appVersionDisplay" class="font-tabular">V0.59</strong>
           </div>
           <div class="menu-info-row">
             <span>Backend</span>
@@ -2903,7 +2990,189 @@ let dashboardRequestId = 0;
 
 const INTRADAY_MOVER_SORT_KEY = "dashboard_intraday_mover_sort_v1";
 let intradayMoverSortMode = localStorage.getItem(INTRADAY_MOVER_SORT_KEY) === "percent" ? "percent" : "euro";
+const TILE_SORT_MODES = {
+  alphabetical: { label: "Alphabetisch" },
+  "euro-desc": { label: "€-Wert absteigend" },
+  "euro-asc": { label: "€-Wert aufsteigend" },
+  "percent-desc": { label: "%-Wert absteigend" },
+  "percent-asc": { label: "%-Wert aufsteigend" }
+};
+const COMPACT_PERFORMANCE_SORT_KEY = "dashboard_compact_performance_sort_v1";
+const WATCHLIST_SORT_KEY = "dashboard_watchlist_sort_v1";
+const TOTAL_PERFORMANCE_SORT_KEY = "dashboard_total_performance_sort_v1";
+const YTD_PERFORMANCE_SORT_KEY = "dashboard_ytd_performance_sort_v1";
+const PORTFOLIO_SORT_ALIGNMENT_KEY = "dashboard_portfolio_sort_alignment_v1";
+function getStoredTileSortMode(key) {
+  const mode = localStorage.getItem(key);
+  return Object.prototype.hasOwnProperty.call(TILE_SORT_MODES, mode) ? mode : "alphabetical";
+}
+function getStoredPortfolioSortMode(key, fallbackMode) {
+  const mode = localStorage.getItem(key);
+  return Object.prototype.hasOwnProperty.call(TILE_SORT_MODES, mode) ? mode : fallbackMode;
+}
+let compactPerformanceSortMode = getStoredTileSortMode(COMPACT_PERFORMANCE_SORT_KEY);
+let watchlistSortMode = getStoredTileSortMode(WATCHLIST_SORT_KEY);
+const savedYtdPerformanceSortMode = getStoredPortfolioSortMode(YTD_PERFORMANCE_SORT_KEY, "euro-desc");
+let savedTotalPerformanceSortMode = getStoredPortfolioSortMode(TOTAL_PERFORMANCE_SORT_KEY, savedYtdPerformanceSortMode);
+if (localStorage.getItem(PORTFOLIO_SORT_ALIGNMENT_KEY) !== "true") {
+  savedTotalPerformanceSortMode = savedYtdPerformanceSortMode;
+  localStorage.setItem(TOTAL_PERFORMANCE_SORT_KEY, savedTotalPerformanceSortMode);
+  localStorage.setItem(PORTFOLIO_SORT_ALIGNMENT_KEY, "true");
+}
+let portfolioPickerSortModes = {
+  total: savedTotalPerformanceSortMode,
+  ytd: savedYtdPerformanceSortMode
+};
+let latestCompactPerformanceData = { intraday: [], week: [] };
+let latestWatchlistData = [];
+let latestPortfolioDonutData = { total: null, ytd: null };
 let latestIntradayMoverData = [];
+
+function compareTileSortValues(a, b, mode, getEuroValue, getPercentValue, getName) {
+  if (mode === "alphabetical") return getName(a).localeCompare(getName(b), "de", { sensitivity: "base" });
+  const getValue = mode.indexOf("percent-") === 0 ? getPercentValue : getEuroValue;
+  const direction = mode.endsWith("-asc") ? 1 : -1;
+  const valueDifference = (Number(getValue(a)) || 0) - (Number(getValue(b)) || 0);
+  return valueDifference ? valueDifference * direction : getName(a).localeCompare(getName(b), "de", { sensitivity: "base" });
+}
+
+function sortPerformanceItems(items, period) {
+  const valueKey = period === "week" ? "performance" : "value";
+  return items.slice().sort(function(a, b) {
+    return compareTileSortValues(
+      a,
+      b,
+      compactPerformanceSortMode,
+      function(item) { return item[valueKey]; },
+      function(item) { return item.percentage; },
+      function(item) { return String(item.name || "").trim(); }
+    );
+  });
+}
+
+function getPinnedWatchlistIndexOrder(name) {
+  const normalized = String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return ["atx", "dax", "nasdaq100", "dowjones"].indexOf(normalized);
+}
+
+function sortWatchlistItems(items) {
+  const pinnedByOrder = [[], [], [], []];
+  const sortable = [];
+  items.forEach(function(item) {
+    const indexOrder = getPinnedWatchlistIndexOrder(item.name);
+    if (indexOrder === -1) sortable.push(item);
+    else pinnedByOrder[indexOrder].push(item);
+  });
+  sortable.sort(function(a, b) {
+    return compareTileSortValues(
+      a,
+      b,
+      watchlistSortMode,
+      function(item) { return item.changeEuro; },
+      function(item) { return item.changePercent; },
+      function(item) { return String(item.name || "").trim(); }
+    );
+  });
+  const pinned = [];
+  pinnedByOrder.forEach(function(group) {
+    group.forEach(function(item) { pinned.push(item); });
+  });
+  return pinned.concat(sortable);
+}
+
+function initializeTileSortControls() {
+  const controls = [
+    { key: COMPACT_PERFORMANCE_SORT_KEY, settingId: "compactPerformanceSortSetting", controlId: "compactPerformanceSortControl", getMode: function() { return compactPerformanceSortMode; }, setMode: function(mode) { compactPerformanceSortMode = mode; } },
+    { key: WATCHLIST_SORT_KEY, settingId: "watchlistSortSetting", controlId: "watchlistSortControl", getMode: function() { return watchlistSortMode; }, setMode: function(mode) { watchlistSortMode = mode; } }
+  ];
+
+  controls.forEach(function(config) {
+    const setting = document.getElementById(config.settingId);
+    const control = document.getElementById(config.controlId);
+    const syncControls = function() {
+      const mode = config.getMode();
+      [setting, control].forEach(function(element) {
+        if (!element) return;
+        element.value = mode;
+        element.title = config.key === COMPACT_PERFORMANCE_SORT_KEY
+          ? "Performance Intraday sortieren: " + TILE_SORT_MODES[mode].label
+          : "Watchlist sortieren: " + TILE_SORT_MODES[mode].label;
+      });
+    };
+    const changeMode = function(value) {
+      const mode = Object.prototype.hasOwnProperty.call(TILE_SORT_MODES, value) ? value : "alphabetical";
+      config.setMode(mode);
+      localStorage.setItem(config.key, mode);
+      syncControls();
+      if (config.key === COMPACT_PERFORMANCE_SORT_KEY) {
+        renderCompactPeriod(latestCompactPerformanceData.intraday, "compactIntradayList", "intraday");
+        renderCompactPeriod(latestCompactPerformanceData.week, "weeklyOnlyList", "week");
+      } else {
+        renderWatchlist(latestWatchlistData);
+      }
+    };
+    syncControls();
+    if (setting) setting.addEventListener("change", function() { changeMode(this.value); });
+    if (control) control.addEventListener("change", function() { changeMode(this.value); });
+  });
+
+  const portfolioSortConfig = {
+    total: { key: TOTAL_PERFORMANCE_SORT_KEY, settingId: "totalPerformanceSortSetting", label: "Performance Gesamt" },
+    ytd: { key: YTD_PERFORMANCE_SORT_KEY, settingId: "ytdPerformanceSortSetting", label: "YTD" }
+  };
+  const portfolioControl = document.getElementById("portfolioPickerSortControl");
+  const portfolioSettings = {};
+  Object.keys(portfolioSortConfig).forEach(function(period) {
+    const setting = document.getElementById(portfolioSortConfig[period].settingId);
+    portfolioSettings[period] = setting;
+    if (setting) {
+      setting.value = portfolioPickerSortModes[period];
+      setting.addEventListener("change", function() {
+        setPortfolioPickerSortMode(period, this.value);
+      });
+    }
+  });
+
+  function getActivePortfolioPeriod() {
+    const activeButton = document.querySelector('#portfolioMergedCard [data-portfolio-tab].is-active');
+    return activeButton ? activeButton.getAttribute("data-portfolio-tab") : "total";
+  }
+
+  function syncPortfolioSortControls() {
+    const period = getActivePortfolioPeriod();
+    const config = portfolioSortConfig[period] || portfolioSortConfig.total;
+    const mode = portfolioPickerSortModes[period] || "euro-desc";
+    if (portfolioControl) {
+      portfolioControl.value = mode;
+      portfolioControl.title = config.label + " sortieren: " + TILE_SORT_MODES[mode].label;
+      portfolioControl.setAttribute("aria-label", config.label + " sortieren");
+    }
+  }
+
+  function setPortfolioPickerSortMode(period, value) {
+    const config = portfolioSortConfig[period];
+    if (!config) return;
+    const mode = Object.prototype.hasOwnProperty.call(TILE_SORT_MODES, value) ? value : "euro-desc";
+    portfolioPickerSortModes[period] = mode;
+    localStorage.setItem(config.key, mode);
+    if (portfolioSettings[period]) portfolioSettings[period].value = mode;
+    syncPortfolioSortControls();
+
+    const cached = latestPortfolioDonutData[period];
+    if (cached) renderPortfolioDonut(cached.data, cached.totalValue, cached.totalPercentage, period);
+  }
+
+  if (portfolioControl) {
+    syncPortfolioSortControls();
+    portfolioControl.addEventListener("change", function() {
+      setPortfolioPickerSortMode(getActivePortfolioPeriod(), this.value);
+    });
+  }
+  document.querySelectorAll('#portfolioMergedCard [data-portfolio-tab]').forEach(function(button) {
+    button.addEventListener("click", syncPortfolioSortControls);
+  });
+}
+
 let currentAuthToken = localStorage.getItem("dashboard_auth_token") || sessionStorage.getItem("dashboard_session_token") || "";
 const savedRefreshInterval = localStorage.getItem("dashboard_refresh_interval");
 let refreshIntervalMs = savedRefreshInterval === null ? 10000 : Number(savedRefreshInterval);
@@ -3340,6 +3609,11 @@ function renderIntradayMovers(data) {
 }
 
 function renderPortfolioDonut(data, totalValue, totalPercentage, prefix) {
+  latestPortfolioDonutData[prefix] = {
+    data: Array.isArray(data) ? data : [],
+    totalValue: totalValue,
+    totalPercentage: totalPercentage
+  };
   const svg = document.getElementById(prefix + "DonutSvg");
   const legend = document.getElementById(prefix + "PieLegend");
   const selected = document.getElementById(prefix + "SelectedValue");
@@ -3404,7 +3678,14 @@ function renderPortfolioDonut(data, totalValue, totalPercentage, prefix) {
 
   svg.innerHTML = svgMarkup;
   legend.innerHTML = entries.slice().sort(function(a, b) {
-    return b.value - a.value || a.name.localeCompare(b.name, "de");
+    return compareTileSortValues(
+      a,
+      b,
+      portfolioPickerSortModes[prefix] || "euro-desc",
+      function(item) { return item.value; },
+      function(item) { return item.percentage; },
+      function(item) { return String(item.name || "").trim(); }
+    );
   }).map(function(item) {
     const valueClass = item.percentage > 0 ? "positive" : item.percentage < 0 ? "negative" : "neutral";
     return '<button type="button" class="ytd-legend-item" data-index="' + item.index + '">' +
@@ -3540,11 +3821,13 @@ function buildCompactSparklineSvg(points, previousDay) {
 
 function renderCompactPeriod(data, listId, period) {
   const list = document.getElementById(listId);
+  latestCompactPerformanceData[period] = Array.isArray(data) ? data : [];
   if (!data || !data.length) {
     list.innerHTML = '<div class="chart-loading">Keine Daten vorhanden</div>';
     return;
   }
 
+  data = sortPerformanceItems(data, period);
   let maxPercent = 0;
   data.forEach(function(item) {
     maxPercent = Math.max(maxPercent, Math.abs(Number(item.percentage) || 0));
@@ -4041,6 +4324,7 @@ window.addEventListener("resize", syncWatchlistCardHeight);
 function renderWatchlist(data) {
   const list = document.getElementById("watchlistList");
   if (!list) return;
+  latestWatchlistData = Array.isArray(data) ? data : [];
   const entries = (Array.isArray(data) ? data : []).filter(function(item) {
     return item && String(item.name || "").trim() !== "";
   });
@@ -4051,13 +4335,14 @@ function renderWatchlist(data) {
     return;
   }
 
+  const sortedEntries = sortWatchlistItems(entries);
   let maxAbsolutePercent = 0;
-  entries.forEach(function(item) {
+  sortedEntries.forEach(function(item) {
     maxAbsolutePercent = Math.max(maxAbsolutePercent, Math.abs(Number(item.changePercent) || 0));
   });
   if (!maxAbsolutePercent) maxAbsolutePercent = 1;
 
-  list.innerHTML = entries.map(function(item) {
+  list.innerHTML = sortedEntries.map(function(item) {
     const name = String(item.name || "").trim();
     const previousPrice = Number(item.previousPrice) || 0;
     const currentPrice = Number(item.currentPrice) || 0;
@@ -4079,7 +4364,7 @@ function renderWatchlist(data) {
       '<div class="watchlist-bar"><span class="compact-bar-zero"></span>' + bar + '</div>' +
     '</div>';
   }).join("");
-  renderDeltaWatchlistMarquee(entries);
+  renderDeltaWatchlistMarquee(sortedEntries);
   syncWatchlistCardHeight();
 }
 
@@ -6076,7 +6361,7 @@ function hideError() {
           }
 
           // Dashboard-Daten aktualisieren; der News-Kreis startet separat Google News.
-          document.querySelectorAll(".chart-unit").forEach(function(unitBtn) {
+          document.querySelectorAll(".chart-unit:not(.chart-sort-control)").forEach(function(unitBtn) {
             unitBtn.setAttribute("role", "button");
             unitBtn.setAttribute("tabindex", "0");
             if (unitBtn.id !== "newsRefreshButton") {
@@ -6415,6 +6700,7 @@ function hideError() {
         initializeDashboardTileSettings();
         initializeNewsControls();
         initializeSideMenu();
+        initializeTileSortControls();
         loadDashboard();
         startAutoRefresh();
 
